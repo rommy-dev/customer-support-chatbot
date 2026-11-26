@@ -1,0 +1,96 @@
+# Catalogue des événements
+
+**Projet 8 – Chatbot d'assistance client événementiel**
+
+Le projet manipule trois familles d'événements :
+1. les **événements Rasa**, qui forment le *tracker* d'une conversation côté NLU ;
+2. les **événements applicatifs**, publiés sur le bus du backend (le cœur du projet) ;
+3. les **messages WebSocket**, échangés en temps réel avec le navigateur.
+
+**Convention de nommage :** `domaine.action` au passé (`message.received`, `conversation.escalated`). Dans le code : `EventType.MESSAGE_RECEIVED = "message.received"`.
+
+## 1. Événements Rasa (tracker)
+
+Rasa enregistre chaque conversation comme une **suite d'événements** (*event sourcing*) : l'état courant (slots, formulaire actif, dernière intention) est reconstruit en rejouant cette suite.
+
+| Événement Rasa | Signification | Exemple dans le projet |
+|---|---|---|
+| `SessionStarted` | Début d'une session Rasa | Déclenche `action_session_start` |
+| `UserUttered` | Message du client, avec intention, entités et confiance | Lu par le backend pour appliquer RM1 |
+| `BotUttered` | Réponse du bot | Réponse FAQ, demande de reformulation |
+| `ActionExecuted` | Une action a été exécutée | `action_answer_faq`, `action_escalate` |
+| `SlotSet` | Un slot change de valeur | `order_id`, `fallback_count`, `escalated` |
+| `ActiveLoop` | Un formulaire démarre ou s'arrête | `order_status_form` |
+| `FollowupAction` | Force la prochaine action | Fallback → `action_escalate` au 2e échec |
+| `ConversationPaused` / `ConversationResumed` | Le bot cesse ou reprend de répondre | Après une escalade |
+
+## 2. Événements applicatifs (bus du backend)
+
+Chaque événement est un objet `Event(type, conversation_id, actor_role, actor_id, data, ts)`. Tous les événements sont **journalisés** dans `conversation_events` (RM5), sauf mention contraire.
+
+| Événement | Émis par | Quand | `data` | Abonnés | Transition |
+|---|---|---|---|---|---|
+| `session.started` | `conversation_service` | Ouverture d'une conversation (RM4) | `{client_id}` | Journal, WebSocket (admin) | → `NOUVELLE` |
+| `message.received` | `message_service` | Message du client reçu | `{message_id, content}` | Journal, machine à états, WebSocket (conversation) | `NOUVELLE → EN_COURS_BOT` |
+| `message.sent` | `message_service` | Réponse du bot ou de l'agent enregistrée | `{message_id, sender, content}` | Journal, WebSocket (conversation) | — |
+| `nlu.understood` | `message_service` | Intention reconnue avec confiance ≥ 0,4 | `{intent, confidence}` | Journal, machine à états | `CLARIFICATION → EN_COURS_BOT` |
+| `nlu.low_confidence` | `message_service` | Confiance < 0,4 | `{intent, confidence, fallback_count}` | Journal, machine à états | `EN_COURS_BOT → CLARIFICATION`, `CLARIFICATION → EN_ATTENTE_AGENT` |
+| `escalation.requested` | `message_service` | Intention `request_human` ou `complain` | `{reason}` | Journal, machine à états | `EN_COURS_BOT` / `CLARIFICATION → EN_ATTENTE_AGENT` |
+| `conversation.state_changed` | Abonné machine à états | Après toute transition | `{from, to, trigger}` | Journal, WebSocket (conversation, agents, admin) | — |
+| `conversation.escalated` | Abonné machine à états | Entrée dans `EN_ATTENTE_AGENT` | `{escalation_id, reason}` | Journal, affectation (RM2), WebSocket (agents) | — |
+| `agent.assigned` | Abonné affectation, ou route « prendre en charge » | Un agent est affecté | `{escalation_id, agent_id, mode: auto\|manuel}` | Journal, machine à états, WebSocket (conversation, agents) | `EN_ATTENTE_AGENT → EN_COURS_AGENT` |
+| `agent.availability_changed` | Route agent | Un agent change de disponibilité | `{agent_id, is_available}` | Affectation (RM2 : traite la file d'attente), WebSocket (admin) | — *(non journalisé : pas lié à une conversation)* |
+| `conversation.closed` | Route agent, ou `message_service` (intention `goodbye`) | Fin de la demande | `{closed_by}` | Journal, machine à états, statistiques, WebSocket (conversation) | `EN_COURS_BOT` / `EN_COURS_AGENT → RESOLUE` |
+| `feedback.submitted` | Route client | Évaluation de la conversation | `{satisfaction}` | Journal, machine à états, statistiques | `RESOLUE → FERMEE` |
+| `session.timeout` | `SessionWatcher` | Inactivité > 15 min (RM3) | `{inactive_minutes}` | Journal, machine à états, WebSocket (conversation) | États actifs sans agent → `ABANDONNEE`, `RESOLUE → FERMEE` |
+
+**Auteur (`actor_role`)** : `client` pour `message.received` et `feedback.submitted`, `agent` pour une réponse, une prise en charge ou une clôture, `system` pour le bot, la machine à états et les tâches de fond.
+
+### Exemple de chaîne d'événements : escalade après deux incompréhensions
+
+```mermaid
+sequenceDiagram
+    participant MS as message_service
+    participant Bus as EventBus
+    participant SM as Machine à états
+    participant AF as Affectation (RM2)
+    participant WS as WebSocket
+
+    MS->>Bus: message.received
+    MS->>Bus: nlu.low_confidence (1)
+    Bus->>SM: EN_COURS_BOT → CLARIFICATION
+    SM->>Bus: conversation.state_changed
+    MS->>Bus: message.received
+    MS->>Bus: nlu.low_confidence (2)
+    Bus->>SM: CLARIFICATION → EN_ATTENTE_AGENT
+    SM->>Bus: conversation.state_changed
+    SM->>Bus: conversation.escalated
+    Bus->>AF: choisit l'agent le moins chargé
+    AF->>Bus: agent.assigned
+    Bus->>SM: EN_ATTENTE_AGENT → EN_COURS_AGENT
+    Bus->>WS: notifie le client et l'agent
+```
+
+## 3. Messages WebSocket
+
+Connexion : `GET /ws?token=<JWT>`. Le rôle contenu dans le jeton détermine les **salles** rejointes automatiquement :
+
+| Salle | Membres | Reçoit |
+|---|---|---|
+| `conversation:{id}` | Le client propriétaire, l'agent affecté | Messages, changements d'état, indicateur de saisie |
+| `role:agent` | Tous les agents connectés | Nouvelles escalades, affectations |
+| `role:admin` | Tous les admins connectés | Ouvertures, changements d'état (journal en direct) |
+
+**Enveloppe commune** (dans les deux sens) :
+
+```json
+{ "type": "message.sent", "conversation_id": 12, "data": { "...": "..." }, "ts": "2026-11-29T10:12:00Z" }
+```
+
+| Sens | Type | Rôle |
+|---|---|---|
+| Client → serveur | `message.send` | Envoyer un message (devient `message.received` sur le bus) |
+| Client → serveur | `typing.start` / `typing.stop` | Indicateur « en train d'écrire » (relayé, non journalisé) |
+| Client → serveur | `conversation.join` | Rejoindre la salle d'une conversation (agent) |
+| Serveur → client | Événements du bus | `message.sent`, `conversation.state_changed`, `conversation.escalated`, `agent.assigned`, `conversation.closed`, `session.timeout` |
+| Serveur → client | `error` | Requête refusée (rôle non autorisé, transition invalide) |
