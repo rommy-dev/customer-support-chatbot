@@ -151,6 +151,7 @@ classDiagram
         CONVERSATION_CLOSED
         FEEDBACK_SUBMITTED
         SESSION_TIMEOUT
+        AGENT_AVAILABILITY_CHANGED
     }
     class Event {
         <<dataclass>>

@@ -169,11 +169,13 @@ customer-support-chatbot/
 │   ├── 02-structure-projet.md
 │   ├── 03-sprints.md
 │   ├── conception/
+│   │   ├── domaine-metier.md      # Contexte fictif, acteurs, règles RM1–RM5
 │   │   ├── cas-utilisation.md     # Diagrammes Mermaid
 │   │   ├── classes.md
 │   │   ├── sequences.md
 │   │   ├── etats-conversation.md
-│   │   ├── evenements.md          # Catalogue des événements
+│   │   ├── intentions.md          # Catalogue des intentions, entités, slots
+│   │   ├── evenements.md          # Catalogue des événements (Rasa, bus, WebSocket)
 │   │   ├── architecture.md
 │   │   └── img/                   # Exports PNG pour le livre
 │   └── livre/

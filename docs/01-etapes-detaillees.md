@@ -141,10 +141,12 @@ flowchart LR
 
 **Objectif :** le bot comprend les demandes courantes du domaine.
 
+> Référence détaillée : [`docs/conception/intentions.md`](conception/intentions.md).
+
 1. **Intentions** (minimum 10–15 exemples chacune)
    - `greet`, `goodbye`, `thank`, `affirm`, `deny`
    - `ask_faq` (questions couvertes par la base JSON : livraison, retours, paiement, horaires, compte…)
-   - `ask_order_status`
+   - `ask_order_status`, `inform` (réponse au formulaire : numéro de commande, email)
    - `request_human`
    - `complain` (mécontentement, déclencheur d'escalade)
    - `out_of_scope`
@@ -207,38 +209,13 @@ flowchart LR
 ### 5.2 Bus d'événements applicatif (backend)
 Implémenter un bus *publish/subscribe* asynchrone (pattern Observer) dans `backend/app/events/` :
 
-| Événement | Émis quand | Abonnés |
-|---|---|---|
-| `session.started` | Ouverture d'une conversation | Journal, WebSocket (admin) |
-| `message.received` | Message client reçu | Journal, machine à états, appel Rasa |
-| `message.sent` | Réponse bot/agent envoyée | Journal, WebSocket (client) |
-| `nlu.low_confidence` | Confiance < seuil | Machine à états (compteur de fallback) |
-| `conversation.state_changed` | Toute transition d'état | Journal, WebSocket (tous) |
-| `conversation.escalated` | Escalade déclenchée | Service d'affectation, WebSocket (agents) |
-| `agent.assigned` | Agent affecté | Journal, WebSocket (client + agent) |
-| `conversation.closed` | Clôture | Journal, statistiques |
-| `session.timeout` | Inactivité > 15 min | Machine à états |
+Catalogue complet (émetteur, données, abonnés, transition, diffusion WebSocket) : [`docs/conception/evenements.md`](conception/evenements.md).
+
+Événements : `session.started`, `message.received`, `message.sent`, `nlu.understood`, `nlu.low_confidence`, `escalation.requested`, `conversation.state_changed`, `conversation.escalated`, `agent.assigned`, `agent.availability_changed`, `conversation.closed`, `feedback.submitted`, `session.timeout`.
 
 ### 5.3 Machine à états métier
 
-```mermaid
-stateDiagram-v2
-    [*] --> NOUVELLE : session.started
-    NOUVELLE --> EN_COURS_BOT : message.received
-    EN_COURS_BOT --> EN_COURS_BOT : réponse comprise
-    EN_COURS_BOT --> CLARIFICATION : nlu.low_confidence
-    CLARIFICATION --> EN_COURS_BOT : intention comprise
-    CLARIFICATION --> EN_ATTENTE_AGENT : 2e low_confidence
-    EN_COURS_BOT --> EN_ATTENTE_AGENT : request_human / complain
-    EN_ATTENTE_AGENT --> EN_COURS_AGENT : agent.assigned
-    EN_COURS_AGENT --> RESOLUE : agent clôture
-    EN_COURS_BOT --> RESOLUE : goodbye
-    RESOLUE --> FERMEE : feedback / délai
-    EN_COURS_BOT --> ABANDONNEE : session.timeout
-    EN_ATTENTE_AGENT --> ABANDONNEE : session.timeout
-    FERMEE --> [*]
-    ABANDONNEE --> [*]
-```
+Diagramme d'états et table des transitions de référence : [`docs/conception/etats-conversation.md`](conception/etats-conversation.md).
 
 - Implémenter la table des transitions autorisées (`TRANSITIONS: dict[State, dict[EventType, State]]`).
 - Toute transition interdite lève une exception `InvalidTransition` (testée unitairement).
