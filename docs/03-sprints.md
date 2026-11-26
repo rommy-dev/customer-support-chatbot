@@ -82,8 +82,8 @@ En cas de retard, on sacrifie d'abord les « Could », puis les « Should ». **
 
 | # | Tâche | Branche | Durée | Fait |
 |---|---|---|---|---|
-| 0.1 | Dépôt Git/GitHub, `main` + `develop`, `.gitignore`, protection de `main` | — (sur `main`) | 0,5 h | ☐ |
-| 0.2 | Projet `rasa/` (uv, Python 3.10, `rasa init`), vérifier `rasa train` | `chore/init-rasa` | 1,5 h | ☐ |
+| 0.1 | Dépôt Git/GitHub, `main` + `develop`, `.gitignore`, protection de `main` | — (sur `main`) | 0,5 h | ☑ |
+| 0.2 | Projet `rasa/` (uv, Python 3.10, `rasa init`), vérifier `rasa train` | `chore/init-rasa` | 1,5 h | ☑ |
 | 0.3 | Projet `backend/` (uv, Python 3.12, FastAPI `/health`) | `chore/init-backend` | 0,5 h | ☐ |
 | 0.4 | Projet `frontend/` (Vite, Tailwind, shadcn, dépendances) | `chore/init-frontend` | 1 h | ☐ |
 | 0.5 | Domaine métier fictif + règles RM1–RM5 | `docs/conception` | 0,5 h | ☐ |
