@@ -87,7 +87,7 @@ En cas de retard, on sacrifie d'abord les « Could », puis les « Should ». **
 | 0.3 | Projet `backend/` (uv, Python 3.12, FastAPI `/health`) | `chore/init-backend` | 0,5 h | ☑ |
 | 0.4 | Projet `frontend/` (Vite, Tailwind, shadcn, dépendances) | `chore/init-frontend` | 1 h | ☑ |
 | 0.5 | Domaine métier fictif + règles RM1–RM5 | `docs/conception` | 0,5 h | ☑ |
-| 0.6 | Diagrammes : cas d'utilisation, classes, états, architecture | `docs/conception` | 2 h | ☐ |
+| 0.6 | Diagrammes : cas d'utilisation, classes, états, architecture | `docs/conception` | 2 h | ☑ |
 | 0.7 | Catalogue des intentions et des événements | `docs/conception` | 0,5 h | ☐ |
 | 0.8 | Squelette du livre IMRED + Introduction (soir) | `docs/livre-introduction` | 1 h | ☐ |
 
