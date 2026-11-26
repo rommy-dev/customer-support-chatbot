@@ -179,7 +179,7 @@ customer-support-chatbot/
 │   │   ├── architecture.md
 │   │   └── img/                   # Exports PNG pour le livre
 │   └── livre/
-│       ├── livre.md               # Source du livre (IMRED)
+│       ├── livre.docx             # Source du livre (IMRED, Word)
 │       └── livre.pdf              # Export final
 │
 ├── captures/                     # ★ Captures d'écran (livrable)
