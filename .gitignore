@@ -1,0 +1,33 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Rasa
+rasa/models/
+rasa/.rasa/
+.rasa/
+
+# Node / Vite
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Env
+.env
+.env.*
+!.env.example
+
+# Base SQLite (régénérée par le seed)
+backend/db/*.sqlite
+backend/db/*.sqlite-journal
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+*.log
