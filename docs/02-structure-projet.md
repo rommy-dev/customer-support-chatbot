@@ -204,10 +204,10 @@ erDiagram
 
     USERS { int id PK; string name; string email UK; string password_hash; string role; bool is_available; bool is_active; datetime created_at }
     ORDERS { string id PK; int client_id FK; string status; float amount; datetime ordered_at; datetime delivered_at }
-    CONVERSATIONS { int id PK; int client_id FK; int agent_id FK; string state; int satisfaction; datetime started_at; datetime last_activity_at; datetime ended_at }
+    CONVERSATIONS { int id PK; int client_id FK; int agent_id FK; string state; int fallback_count; int satisfaction; datetime started_at; datetime last_activity_at; datetime ended_at }
     MESSAGES { int id PK; int conversation_id FK; string sender; text content; string intent; float confidence; datetime created_at }
     ESCALATIONS { int id PK; int conversation_id FK; int agent_id FK; string reason; string status; datetime created_at; datetime assigned_at; datetime resolved_at }
-    CONVERSATION_EVENTS { int id PK; int conversation_id FK; string type; json payload; datetime created_at }
+    CONVERSATION_EVENTS { int id PK; int conversation_id FK; string type; string actor_role; int actor_id FK; json payload; datetime created_at }
 ```
 
 ---
