@@ -1,0 +1,376 @@
+{
+  "$schema": "./faq.schema.json",
+  "version": "1.0.0",
+  "updated_at": "2026-11-27",
+  "language": "fr",
+  "topics": {
+    "livraison": "Livraison",
+    "commande": "Commande",
+    "retour": "Retour",
+    "paiement": "Paiement",
+    "compte": "Compte",
+    "horaires": "Horaires"
+  },
+  "entries": [
+    {
+      "id": "livraison-delais",
+      "topic": "livraison",
+      "questions": [
+        "Quels sont les délais de livraison ?",
+        "Combien de temps pour recevoir ma commande ?",
+        "Mon colis arrive quand ?",
+        "Vous livrez en combien de jours ?"
+      ],
+      "answer": "À Antananarivo et en périphérie, la livraison se fait sous 24 à 48 h après l'expédition. En province, comptez 3 à 7 jours ouvrés selon la ville.",
+      "keywords": ["délai", "délais", "combien de temps", "jours", "quand", "recevoir", "arrive", "colis"]
+    },
+    {
+      "id": "livraison-zones",
+      "topic": "livraison",
+      "questions": [
+        "Où livrez-vous ?",
+        "Vous livrez en province ?",
+        "Est-ce que vous livrez à Toamasina ?",
+        "Quelles sont les zones de livraison ?"
+      ],
+      "answer": "Nous livrons à domicile à Antananarivo et dans les grandes villes : Toamasina, Mahajanga, Fianarantsoa, Antsirabe, Toliara et Antsiranana. Pour les autres localités, le colis est déposé à l'agence du transporteur la plus proche.",
+      "keywords": ["zone", "zones", "province", "ville", "villes", "où", "domicile", "toamasina", "mahajanga", "fianarantsoa", "antsirabe", "toliara", "antsiranana"]
+    },
+    {
+      "id": "livraison-frais",
+      "topic": "livraison",
+      "questions": [
+        "Combien coûte la livraison ?",
+        "Quels sont les frais de livraison ?",
+        "La livraison est gratuite ?",
+        "C'est combien pour livrer en province ?"
+      ],
+      "answer": "À Antananarivo, la livraison coûte 5 000 Ar et devient gratuite dès 200 000 Ar d'achat. En province, les frais commencent à 15 000 Ar selon la distance ; le montant exact est affiché avant la validation de la commande.",
+      "keywords": ["frais", "coût", "coûte", "prix", "tarif", "gratuit", "gratuite", "combien", "ariary"]
+    },
+    {
+      "id": "livraison-absent",
+      "topic": "livraison",
+      "questions": [
+        "Que se passe-t-il si je suis absent à la livraison ?",
+        "Le livreur est passé mais je n'étais pas là",
+        "J'ai raté le livreur, comment faire ?",
+        "Le livreur m'appelle avant de passer ?"
+      ],
+      "answer": "Le livreur vous appelle avant de passer. Si vous êtes absent, il fait une seconde tentative le jour ouvré suivant. Après deux tentatives, le colis revient à notre entrepôt et un conseiller vous contacte pour fixer une nouvelle date.",
+      "keywords": ["absent", "absente", "raté", "livreur", "tentative", "appelle", "pas là", "repasser"]
+    },
+    {
+      "id": "livraison-horaires",
+      "topic": "livraison",
+      "questions": [
+        "À quelle heure passe le livreur ?",
+        "Vous livrez le dimanche ?",
+        "Quels sont les horaires de livraison ?",
+        "Je peux choisir l'heure de livraison ?"
+      ],
+      "answer": "Les livraisons ont lieu du lundi au samedi, de 8 h à 17 h. Il n'y a pas de livraison le dimanche ni les jours fériés. Le livreur vous appelle pour convenir d'un créneau dans la journée.",
+      "keywords": ["heure", "horaire", "horaires", "créneau", "dimanche", "samedi", "férié", "livreur"]
+    },
+    {
+      "id": "commande-suivi",
+      "topic": "commande",
+      "questions": [
+        "Comment suivre ma commande ?",
+        "Je veux savoir où en est mon colis",
+        "Où voir le statut de ma commande ?",
+        "Comment savoir si ma commande est expédiée ?"
+      ],
+      "answer": "Donnez-moi simplement votre numéro de commande (format CMD-12345) : je vous dirai si elle est en préparation, expédiée, livrée ou annulée.",
+      "keywords": ["suivre", "suivi", "statut", "où en est", "expédiée", "état", "tracking"]
+    },
+    {
+      "id": "commande-numero",
+      "topic": "commande",
+      "questions": [
+        "Où trouver mon numéro de commande ?",
+        "Je n'ai pas mon numéro de commande",
+        "C'est quoi le numéro CMD ?",
+        "J'ai perdu mon numéro de commande"
+      ],
+      "answer": "Votre numéro de commande commence par CMD- suivi de 5 chiffres, par exemple CMD-12345. Il figure dans l'email de confirmation envoyé après votre achat. Si vous ne le retrouvez pas, demandez un conseiller : il le retrouvera à partir de votre compte.",
+      "keywords": ["numéro", "cmd", "référence", "trouver", "perdu", "email de confirmation", "confirmation"]
+    },
+    {
+      "id": "commande-preparation",
+      "topic": "commande",
+      "questions": [
+        "Combien de temps pour préparer ma commande ?",
+        "Quand ma commande sera-t-elle expédiée ?",
+        "Ma commande est en préparation, c'est normal ?",
+        "Que veut dire en préparation ?"
+      ],
+      "answer": "Une commande reste « en préparation » pendant 24 h ouvrées en moyenne, le temps de vérifier le paiement et d'emballer les articles. Elle passe ensuite à « expédiée » et le délai de livraison commence.",
+      "keywords": ["préparation", "préparer", "expédition", "expédiée", "emballer", "normal", "attente"]
+    },
+    {
+      "id": "commande-modifier",
+      "topic": "commande",
+      "questions": [
+        "Puis-je modifier ma commande ?",
+        "Je veux changer l'adresse de livraison",
+        "Comment ajouter un article à ma commande ?",
+        "Je me suis trompé d'article"
+      ],
+      "answer": "Une commande peut être modifiée (adresse, article, quantité) tant qu'elle est en préparation. Je ne peux pas le faire moi-même : demandez un conseiller, il effectuera la modification pour vous.",
+      "keywords": ["modifier", "modification", "changer", "adresse", "ajouter", "trompé", "quantité"]
+    },
+    {
+      "id": "commande-annuler",
+      "topic": "commande",
+      "questions": [
+        "Comment annuler ma commande ?",
+        "Je veux annuler mon achat",
+        "Est-ce que je peux annuler une commande expédiée ?",
+        "Annulation de commande possible ?"
+      ],
+      "answer": "L'annulation est gratuite tant que la commande est en préparation : demandez un conseiller pour qu'il l'annule. Une fois la commande expédiée, elle ne peut plus être annulée, mais vous pourrez la retourner sous 14 jours après réception.",
+      "keywords": ["annuler", "annulation", "annulée", "renoncer", "plus besoin"]
+    },
+    {
+      "id": "retour-conditions",
+      "topic": "retour",
+      "questions": [
+        "Quelles sont les conditions de retour ?",
+        "Puis-je retourner un article ?",
+        "J'ai combien de temps pour retourner un produit ?",
+        "Le produit ne me plaît pas, je peux le rendre ?"
+      ],
+      "answer": "Vous pouvez retourner un article dans les 14 jours suivant la réception, à condition qu'il soit inutilisé, complet (accessoires et notice) et dans son emballage d'origine.",
+      "keywords": ["retour", "retourner", "rendre", "conditions", "14 jours", "plaît", "rétractation"]
+    },
+    {
+      "id": "retour-procedure",
+      "topic": "retour",
+      "questions": [
+        "Comment faire un retour ?",
+        "Quelle est la procédure de retour ?",
+        "Comment renvoyer mon colis ?",
+        "Où déposer un article à retourner ?"
+      ],
+      "answer": "Demandez un conseiller : il enregistre le retour et vous envoie un bon de retour. À Antananarivo, un livreur vient récupérer le colis chez vous. En province, déposez-le à l'agence du transporteur indiquée sur le bon.",
+      "keywords": ["procédure", "comment", "renvoyer", "déposer", "bon de retour", "récupérer", "faire un retour"]
+    },
+    {
+      "id": "retour-remboursement",
+      "topic": "retour",
+      "questions": [
+        "Quand serai-je remboursé ?",
+        "Comment se passe le remboursement ?",
+        "Je n'ai pas encore reçu mon remboursement",
+        "Vous remboursez sur quel moyen de paiement ?"
+      ],
+      "answer": "Le remboursement est fait sous 5 jours ouvrés après la réception et le contrôle de l'article retourné, sur le moyen de paiement utilisé à l'achat. Si vous aviez payé à la livraison, il est versé sur le compte Mobile Money de votre choix.",
+      "keywords": ["remboursement", "remboursé", "rembourser", "argent", "rendre l'argent", "reçu"]
+    },
+    {
+      "id": "retour-frais",
+      "topic": "retour",
+      "questions": [
+        "Le retour est-il gratuit ?",
+        "Qui paie les frais de retour ?",
+        "Combien coûte un retour ?",
+        "Je dois payer pour renvoyer un article ?"
+      ],
+      "answer": "Le retour est gratuit si l'article est défectueux ou si nous nous sommes trompés. Dans les autres cas, les frais de retour sont à votre charge et correspondent aux frais de livraison de votre zone.",
+      "keywords": ["frais", "gratuit", "payer", "coût", "coûte", "charge", "combien"]
+    },
+    {
+      "id": "retour-echange",
+      "topic": "retour",
+      "questions": [
+        "Puis-je échanger un article ?",
+        "Je voudrais un autre modèle à la place",
+        "Échange possible contre un autre produit ?",
+        "Comment échanger ma commande ?"
+      ],
+      "answer": "Oui, un article peut être échangé contre un autre produit du catalogue dans les mêmes conditions qu'un retour (14 jours, article inutilisé et complet). Si le nouveau produit est plus cher, la différence vous est demandée ; s'il est moins cher, elle vous est remboursée.",
+      "keywords": ["échange", "échanger", "autre modèle", "à la place", "remplacer", "différence"]
+    },
+    {
+      "id": "paiement-moyens",
+      "topic": "paiement",
+      "questions": [
+        "Quels moyens de paiement acceptez-vous ?",
+        "Vous prenez MVola ?",
+        "Je peux payer avec Orange Money ?",
+        "Comment puis-je payer ?"
+      ],
+      "answer": "Nous acceptons MVola, Orange Money, Airtel Money, la carte bancaire (Visa et Mastercard) et le paiement à la livraison.",
+      "keywords": ["moyen", "moyens", "payer", "paiement", "mvola", "orange money", "airtel money", "mobile money", "carte", "visa", "mastercard"]
+    },
+    {
+      "id": "paiement-mobile-money",
+      "topic": "paiement",
+      "questions": [
+        "Comment payer par Mobile Money ?",
+        "Comment ça marche le paiement MVola ?",
+        "Je n'ai pas reçu la demande de paiement sur mon téléphone",
+        "Payer avec Airtel Money, comment faire ?"
+      ],
+      "answer": "Au moment de valider la commande, choisissez votre opérateur (MVola, Orange Money ou Airtel Money) et saisissez votre numéro. Vous recevez une demande de paiement sur votre téléphone : confirmez-la avec votre code secret. Ne communiquez jamais ce code, même à un conseiller Tsenako.",
+      "keywords": ["mobile money", "mvola", "orange money", "airtel money", "téléphone", "code secret", "opérateur", "demande de paiement"]
+    },
+    {
+      "id": "paiement-livraison",
+      "topic": "paiement",
+      "questions": [
+        "Puis-je payer à la livraison ?",
+        "Le paiement à la réception est possible ?",
+        "Je peux payer en espèces au livreur ?",
+        "Paiement à la livraison en province ?"
+      ],
+      "answer": "Oui, le paiement à la livraison est possible à Antananarivo et en périphérie : vous réglez le livreur en espèces ou par Mobile Money à la réception. En province, la commande doit être payée en ligne avant l'expédition.",
+      "keywords": ["à la livraison", "réception", "espèces", "cash", "livreur", "liquide"]
+    },
+    {
+      "id": "paiement-securite",
+      "topic": "paiement",
+      "questions": [
+        "Le paiement par carte est-il sécurisé ?",
+        "Vous gardez mes informations bancaires ?",
+        "Est-ce que je peux payer en toute sécurité ?",
+        "Quelqu'un me demande mon code, c'est normal ?"
+      ],
+      "answer": "Le paiement par carte passe par un prestataire de paiement sécurisé : Tsenako ne voit ni ne conserve votre numéro de carte. Nous ne vous demanderons jamais votre code secret, votre mot de passe ou votre code Mobile Money, ni par chat ni par téléphone.",
+      "keywords": ["sécurité", "sécurisé", "carte", "bancaire", "données", "informations", "code", "arnaque"]
+    },
+    {
+      "id": "paiement-echec",
+      "topic": "paiement",
+      "questions": [
+        "Mon paiement a été refusé",
+        "J'ai été débité deux fois",
+        "Le paiement n'est pas passé, que faire ?",
+        "J'ai payé mais la commande n'est pas validée"
+      ],
+      "answer": "Si votre paiement a échoué, vérifiez votre solde ou votre plafond puis réessayez. Si vous avez été débité sans que la commande soit validée, ou débité deux fois, demandez un conseiller avec la date et le montant du paiement : il vérifiera la transaction.",
+      "keywords": ["refusé", "échec", "échoué", "débité", "deux fois", "pas passé", "erreur", "validée"]
+    },
+    {
+      "id": "paiement-facture",
+      "topic": "paiement",
+      "questions": [
+        "Comment obtenir ma facture ?",
+        "Je peux avoir une facture ?",
+        "Où trouver le reçu de mon achat ?",
+        "Vous envoyez une facture par email ?"
+      ],
+      "answer": "La facture vous est envoyée par email dès l'expédition de la commande, à l'adresse de votre compte. Si vous ne l'avez pas reçue, pensez à vérifier vos courriers indésirables ou demandez un conseiller pour qu'il vous la renvoie.",
+      "keywords": ["facture", "reçu", "justificatif", "email", "preuve d'achat"]
+    },
+    {
+      "id": "compte-creer",
+      "topic": "compte",
+      "questions": [
+        "Comment créer un compte ?",
+        "Je veux m'inscrire",
+        "Comment ouvrir un compte Tsenako ?",
+        "L'inscription est gratuite ?"
+      ],
+      "answer": "Cliquez sur « Créer un compte » en haut de la page, puis indiquez votre nom, votre email et un mot de passe d'au moins 8 caractères. L'inscription est gratuite et vous êtes connecté directement.",
+      "keywords": ["créer", "inscrire", "inscription", "ouvrir", "nouveau compte", "s'inscrire"]
+    },
+    {
+      "id": "compte-connexion",
+      "topic": "compte",
+      "questions": [
+        "Je n'arrive pas à me connecter",
+        "Mon identifiant ne marche pas",
+        "Pourquoi je suis déconnecté ?",
+        "Comment me connecter à mon compte ?"
+      ],
+      "answer": "Cliquez sur « Se connecter » et saisissez l'email et le mot de passe de votre compte ; le mot de passe tient compte des majuscules. Par sécurité, la session se ferme automatiquement après 8 heures : il suffit alors de vous reconnecter.",
+      "keywords": ["connecter", "connexion", "identifiant", "déconnecté", "login", "accès", "marche pas"]
+    },
+    {
+      "id": "compte-mot-de-passe",
+      "topic": "compte",
+      "questions": [
+        "J'ai oublié mon mot de passe",
+        "Comment changer mon mot de passe ?",
+        "Réinitialiser le mot de passe",
+        "Mot de passe perdu, que faire ?"
+      ],
+      "answer": "La réinitialisation automatique du mot de passe n'est pas encore disponible. Demandez un conseiller : après avoir vérifié votre identité, il vous aidera à retrouver l'accès à votre compte.",
+      "keywords": ["mot de passe", "oublié", "oubli", "réinitialiser", "changer", "perdu", "password"]
+    },
+    {
+      "id": "compte-modifier",
+      "topic": "compte",
+      "questions": [
+        "Comment modifier mes informations ?",
+        "Je veux changer mon adresse email",
+        "Comment supprimer mon compte ?",
+        "Mettre à jour mon nom sur le compte"
+      ],
+      "answer": "La modification de votre nom ou de votre email, comme la suppression du compte, se fait pour l'instant par un conseiller. Demandez-en un et indiquez la modification souhaitée.",
+      "keywords": ["modifier", "informations", "changer", "email", "nom", "supprimer", "suppression", "mettre à jour"]
+    },
+    {
+      "id": "compte-avantages",
+      "topic": "compte",
+      "questions": [
+        "Pourquoi créer un compte ?",
+        "À quoi sert le compte client ?",
+        "Je suis obligé d'avoir un compte ?",
+        "Quels sont les avantages d'un compte ?"
+      ],
+      "answer": "Le compte vous permet de discuter avec l'assistant et les conseillers, de retrouver votre conversation en cours quand vous revenez, et de suivre vos commandes avec leur numéro.",
+      "keywords": ["pourquoi", "sert", "avantages", "obligé", "obligatoire", "utilité", "compte client"]
+    },
+    {
+      "id": "horaires-service-client",
+      "topic": "horaires",
+      "questions": [
+        "Quels sont vos horaires ?",
+        "Le service client est ouvert quand ?",
+        "À quelle heure je peux parler à un conseiller ?",
+        "Vous êtes ouverts le samedi ?"
+      ],
+      "answer": "Nos conseillers répondent du lundi au vendredi de 8 h à 18 h et le samedi de 8 h à 12 h (heure de Madagascar). L'assistant, lui, répond 24 h/24 et 7 j/7.",
+      "keywords": ["horaires", "horaire", "ouvert", "ouverts", "heure", "samedi", "service client", "disponible"]
+    },
+    {
+      "id": "horaires-contact",
+      "topic": "horaires",
+      "questions": [
+        "Comment vous contacter ?",
+        "Quel est votre numéro de téléphone ?",
+        "Je peux vous appeler ?",
+        "Avez-vous une adresse email ?"
+      ],
+      "answer": "Le service client Tsenako se joint par ce chat. Pour parler à une personne, écrivez simplement « je veux parler à un conseiller » : la conversation lui est transmise avec tout l'historique, sans que vous ayez à vous répéter.",
+      "keywords": ["contacter", "contact", "téléphone", "numéro", "appeler", "email", "joindre", "adresse email"]
+    },
+    {
+      "id": "horaires-hors-horaires",
+      "topic": "horaires",
+      "questions": [
+        "Que se passe-t-il si j'écris le soir ?",
+        "Je demande un conseiller le dimanche, qui me répond ?",
+        "Aucun conseiller n'est disponible",
+        "Combien de temps pour avoir un conseiller ?"
+      ],
+      "answer": "Si aucun conseiller n'est disponible, votre demande reste dans la file d'attente et le premier conseiller libre la prend en charge, au plus tard à la réouverture du service. Votre conversation et son historique sont conservés.",
+      "keywords": ["soir", "nuit", "dimanche", "attente", "file", "disponible", "personne", "réponse"]
+    },
+    {
+      "id": "horaires-boutique",
+      "topic": "horaires",
+      "questions": [
+        "Avez-vous un magasin physique ?",
+        "Où se trouve votre boutique ?",
+        "Je peux venir chercher ma commande ?",
+        "Quelle est votre adresse ?"
+      ],
+      "answer": "Tsenako est une boutique 100 % en ligne, basée à Antananarivo : nous n'avons pas de magasin ouvert au public et toutes les commandes sont livrées à domicile ou à l'agence du transporteur.",
+      "keywords": ["magasin", "boutique", "adresse", "physique", "venir", "chercher", "retrait", "où"]
+    }
+  ]
+}
