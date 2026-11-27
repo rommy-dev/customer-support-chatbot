@@ -126,7 +126,7 @@ En cas de retard, on sacrifie d'abord les « Could », puis les « Should ». **
 | # | Tâche | Branche | Durée | Fait |
 |---|---|---|---|---|
 | **Dimanche 29 – Cœur événementiel et API** | | | | |
-| 2.1 | `events/bus.py` + tests unitaires | `feat/event-bus` | 1,5 h | ☐ |
+| 2.1 | `events/bus.py` + tests unitaires | `feat/event-bus` | 1,5 h | ☑ |
 | 2.2 | `domain/state_machine.py` + tests unitaires | `feat/state-machine` | 1,5 h | ☐ |
 | 2.3 | Modèles restants (`Order`, `Conversation`, `Message`, `Escalation`, `ConversationEvent`) + migration | `feat/backend-models` | 1 h | ☐ |
 | 2.4 | Schémas Pydantic, services, routes REST protégées par rôle (conversations, messages, escalations, orders) | `feat/backend-api` | 2 h | ☐ |
