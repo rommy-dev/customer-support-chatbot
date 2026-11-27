@@ -348,3 +348,29 @@ def test_two_misunderstandings_lead_to_an_agent_and_silence_the_bot(
     assert len(fake_rasa.calls) == 2  # le 3e message va à l'agent, pas au bot
     senders = [m.sender for m in conversation.messages]
     assert senders.count(MessageSender.CLIENT) == 3
+
+
+# --- Bouton « Parler à un conseiller » -------------------------------------------
+
+
+@pytest.mark.parametrize("rasa_down", [False, True])
+def test_request_human_button_escalates_without_rasa(
+    client: TestClient,
+    db: Session,
+    client_user: User,
+    conversation: Conversation,
+    fake_rasa: FakeRasa,
+    bus_events: list[Event],
+    rasa_down: bool,
+) -> None:
+    """Recours quand l'assistant est indisponible : l'escalade ne dépend pas de Rasa."""
+    fake_rasa.down = rasa_down
+
+    client_msg, bot_msg = send(client, conversation, client_user, "/request_human").json()
+
+    assert fake_rasa.calls == []
+    assert types(bus_events) == [E.MESSAGE_RECEIVED, E.ESCALATION_REQUESTED, E.MESSAGE_SENT]
+    assert bus_events[1].data == {"reason": "request_human"}
+    assert (client_msg["intent"], client_msg["confidence"]) == ("request_human", 1.0)
+    assert bot_msg["sender"] == "bot"
+    assert bot_msg["content"].startswith("Je vous mets en relation avec un conseiller")
