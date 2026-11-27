@@ -21,8 +21,8 @@ Rasa enregistre chaque conversation comme une **suite d'événements** (*event s
 | `ActionExecuted` | Une action a été exécutée | `action_answer_faq`, `action_escalate` |
 | `SlotSet` | Un slot change de valeur | `order_id`, `fallback_count`, `escalated` |
 | `ActiveLoop` | Un formulaire démarre ou s'arrête | `order_status_form` |
-| `FollowupAction` | Force la prochaine action | Fallback → `action_escalate` au 2e échec |
-| `ConversationPaused` / `ConversationResumed` | Le bot cesse ou reprend de répondre | Après une escalade |
+| `FollowupAction` | Force la prochaine action | Non utilisé : au 2e échec, `action_handle_fallback` escalade elle-même |
+| `ConversationPaused` / `ConversationResumed` | Le bot cesse ou reprend de répondre | Émis par `action_escalate` et `action_handle_fallback` lors d'une escalade |
 
 ## 2. Événements applicatifs (bus du backend)
 
