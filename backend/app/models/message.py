@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from datetime import datetime
 from enum import StrEnum
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
-from sqlalchemy import CheckConstraint, ForeignKey, String, Text
+from sqlalchemy import JSON, CheckConstraint, ForeignKey, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base, TZDateTime, now, str_enum
@@ -42,6 +42,8 @@ class Message(Base):
     # Renseignés pour les messages du client analysés par Rasa (statistiques, RM1).
     intent: Mapped[str | None] = mapped_column(String(100), index=True)
     confidence: Mapped[float | None]
+    # Réponses rapides proposées par le bot : [{"title": ..., "payload": ...}].
+    buttons: Mapped[list[dict[str, Any]] | None] = mapped_column(JSON)
     created_at: Mapped[datetime] = mapped_column(TZDateTime(), default=now)
 
     conversation: Mapped[Conversation] = relationship(back_populates="messages")

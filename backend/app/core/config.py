@@ -24,6 +24,7 @@ class Settings(BaseSettings):
 
     # Services externes
     rasa_url: str = "http://localhost:5005"
+    rasa_timeout_seconds: float = 10.0
     faq_path: Path = Path("knowledge_base/faq.json")
     cors_origins: str = "http://localhost:5173"
 
