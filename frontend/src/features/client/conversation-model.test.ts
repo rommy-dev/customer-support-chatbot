@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest"
 import type { ConversationDetail, Message, WsEnvelope } from "@/types/conversation"
 
 import {
+  REQUEST_HUMAN,
   applyRealtimeEvent,
   buildTimeline,
   currentQuickReplies,
@@ -171,5 +172,21 @@ describe("currentQuickReplies", () => {
       messages: [message(1, "bot", "Bonjour", { buttons: GREETING_BUTTONS })],
     })
     expect(currentQuickReplies(handedOver)).toEqual([])
+  })
+
+  it("propose « Parler à un conseiller » après un message système ou une incompréhension", () => {
+    const down = conversation({ messages: [message(1, "system", "Notre assistant est momentanément indisponible.")] })
+    expect(currentQuickReplies(down)).toEqual([REQUEST_HUMAN])
+
+    const clarification = conversation({
+      state: "CLARIFICATION",
+      messages: [message(1, "bot", "Pouvez-vous reformuler ?")],
+    })
+    expect(currentQuickReplies(clarification)).toEqual([REQUEST_HUMAN])
+  })
+
+  it("affiche le titre du bouton conseiller dans l'historique", () => {
+    const timeline = buildTimeline(conversation({ messages: [message(1, "client", REQUEST_HUMAN.payload)] }))
+    expect(timeline[0]).toMatchObject({ text: "Parler à un conseiller" })
   })
 })

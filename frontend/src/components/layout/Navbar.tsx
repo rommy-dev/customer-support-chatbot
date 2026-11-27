@@ -20,17 +20,19 @@ interface NavbarProps {
   items: NavItem[]
   /** `ink` : navbar de scène, pour les espaces posés sur l'encre (chat client). */
   tone?: "light" | "ink"
+  /** Largeur du contenu, pour s'aligner sur la colonne de la page (par défaut `max-w-6xl`). */
+  containerClassName?: string
 }
 
 /** Barre du haut : marque, liens propres au rôle, utilisateur connecté, déconnexion. */
-export function Navbar({ items, tone = "light" }: NavbarProps) {
+export function Navbar({ items, tone = "light", containerClassName = "max-w-6xl" }: NavbarProps) {
   const ink = tone === "ink"
   const user = useAuthStore((state) => state.user)
   const { logout } = useAuthSession()
 
   return (
     <header className={cn("border-b", ink ? "border-ink-border bg-ink text-ink-foreground" : "bg-background")}>
-      <div className="mx-auto flex h-14 max-w-6xl items-center gap-4 px-4 sm:gap-6">
+      <div className={cn("mx-auto flex h-14 items-center gap-4 px-4 sm:gap-6", containerClassName)}>
         <Link to="/" aria-label="Tsenako, retour à l'accueil">
           <Wordmark className="text-lg" />
         </Link>
@@ -63,13 +65,8 @@ export function Navbar({ items, tone = "light" }: NavbarProps) {
         {user && (
           <div className="ml-auto flex items-center gap-3">
             <span className="hidden text-sm sm:inline">{user.name}</span>
-            {ink ? (
-              <span className="rounded-full border border-ink-border px-2 py-0.5 text-xs font-medium text-ink-muted">
-                {ROLE_LABEL[user.role]}
-              </span>
-            ) : (
-              <Badge variant="secondary">{ROLE_LABEL[user.role]}</Badge>
-            )}
+            {/* Sur la scène client, le rôle n'apprend rien au client : pas de badge. */}
+            {!ink && <Badge variant="secondary">{ROLE_LABEL[user.role]}</Badge>}
             <Button
               variant="ghost"
               size="sm"

@@ -4,6 +4,7 @@ import type {
   ConversationDetail,
   ConversationState,
   Message,
+  QuickReply,
   WsEnvelope,
 } from "@/types/conversation"
 
@@ -54,8 +55,11 @@ export function displayContent(message: Message, titles: Map<string, string>): s
   return message.content
 }
 
+/** Bouton « Parler à un conseiller » : escalade directe côté backend, même sans Rasa. */
+export const REQUEST_HUMAN: QuickReply = { title: "Parler à un conseiller", payload: "/request_human" }
+
 export function payloadTitles(messages: Message[]): Map<string, string> {
-  const titles = new Map<string, string>()
+  const titles = new Map<string, string>([[REQUEST_HUMAN.payload, REQUEST_HUMAN.title]])
   for (const message of messages) {
     for (const button of message.buttons) titles.set(button.payload, button.title)
   }
@@ -99,7 +103,13 @@ export function speakerFor(conversation: Pick<ConversationDetail, "state" | "age
         subtitle: "Service client Tsenako, tout l'échange lui a été transmis",
       }
     case "RESOLUE":
-      return { kind: "ended", title: "Demande traitée", subtitle: "Dites-nous comment s'est passé l'échange" }
+      return {
+        kind: "ended",
+        title: "Demande traitée",
+        subtitle: conversation.agent
+          ? `Clôturée par ${firstName(conversation.agent.name)}`
+          : "Clôturée par le service client",
+      }
     case "FERMEE":
       return { kind: "ended", title: "Conversation terminée", subtitle: "Merci d'avoir contacté Tsenako" }
     case "ABANDONNEE":
@@ -165,10 +175,19 @@ export function buildTimeline(conversation: ConversationDetail): TimelineItem[] 
   return items
 }
 
-/** Réponses rapides proposées : celles du dernier message, s'il vient du bot. */
-export function currentQuickReplies(conversation: ConversationDetail) {
+/**
+ * Réponses rapides proposées : celles du dernier message du bot. Après une
+ * incompréhension ou un message système (assistant indisponible), on ajoute
+ * « Parler à un conseiller » : l'humain reste à un clic.
+ */
+export function currentQuickReplies(conversation: ConversationDetail): QuickReply[] {
   const last = conversation.messages.at(-1)
-  if (!last || last.sender !== "bot" || !BOT_STATES.includes(conversation.state)) return []
+  if (!last || !BOT_STATES.includes(conversation.state)) return []
+  if (last.sender === "system") return [REQUEST_HUMAN]
+  if (last.sender !== "bot") return []
+  if (conversation.state === "CLARIFICATION" && !last.buttons.some((b) => b.payload === REQUEST_HUMAN.payload)) {
+    return [...last.buttons, REQUEST_HUMAN]
+  }
   return last.buttons
 }
 

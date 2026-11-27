@@ -29,8 +29,9 @@ function AppShell({ nav }: { nav: NavItem[] }) {
 export function ClientLayout() {
   return (
     <div className="bg-ink flex h-svh flex-col text-ink-foreground">
-      <Navbar items={CLIENT_NAV} tone="ink" />
-      <main className="flex min-h-0 flex-1 flex-col">
+      <Navbar items={CLIENT_NAV} tone="ink" containerClassName="max-w-[44rem] sm:px-6" />
+      {/* Faisceau de la scène (DESIGN.md) : une lumière douce tombe sur la colonne de conversation. */}
+      <main className="flex min-h-0 flex-1 flex-col bg-[radial-gradient(44rem_28rem_at_50%_-6rem,oklch(0.6_0.01_260/0.12),transparent_70%)]">
         <Outlet />
       </main>
     </div>

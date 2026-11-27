@@ -71,7 +71,7 @@ export function Composer({ placeholder, disabled, sending, onSend, onTyping }: C
         <Button
           type="submit"
           variant="inverse"
-          className="h-11 gap-2 px-4"
+          className="h-11 gap-2 px-4 disabled:border-ink-border disabled:bg-transparent disabled:text-ink-muted disabled:opacity-100"
           disabled={disabled || sending || !trimmed}
           aria-label="Envoyer le message"
         >
