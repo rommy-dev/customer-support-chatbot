@@ -109,7 +109,7 @@ En cas de retard, on sacrifie d'abord les « Could », puis les « Should ». **
 | 1.6 | Pages connexion et inscription (React Hook Form + Zod), `<ProtectedRoute roles={...}>`, redirection selon le rôle, layout par rôle (client / agent / admin) | `feat/auth-frontend` | 1,5 h | ☑ |
 | — | Livre (soir) : Méthodes, sécurité, rôles et autorisations | `docs/livre-methodes` | 0,5 h | ☐ |
 | **Samedi 28 – Rasa** | | | | |
-| 1.7 | `knowledge_base/faq.json` : ≥ 20 entrées sur 5–6 thèmes | `feat/knowledge-base` | 1,5 h | ☐ |
+| 1.7 | `knowledge_base/faq.json` : ≥ 20 entrées sur 5–6 thèmes | `feat/knowledge-base` | 1,5 h | ☑ |
 | 1.8 | `nlu.yml` : intentions, entités (regex `order_id`, `email`), lookup | `feat/rasa-nlu` | 2 h | ☐ |
 | 1.9 | `domain.yml`, `config.yml` (DIET + FallbackClassifier), `endpoints.yml` | `feat/rasa-nlu` | 1 h | ☐ |
 | 1.10 | Rules, stories, form `order_status_form` | `feat/rasa-dialogues` | 1,5 h | ☐ |
