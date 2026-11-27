@@ -89,6 +89,14 @@ sequenceDiagram
     Bus-->>C: message.sent (WebSocket)
 ```
 
+**Détails du pipeline** (`backend/app/services/message_service.py`) :
+- Une conversation du backend correspond à un *tracker* Rasa : `sender = "conversation-{id}"`.
+- Quand le FallbackClassifier répond `nlu_fallback`, la confiance enregistrée est celle de la meilleure vraie intention (celle qui était trop faible), et non le seuil.
+- Les intentions `request_human` et `complain`, ou le message *custom* `{type: escalation}` d'une action Rasa, publient `escalation.requested`. Le motif `complaint` de Rasa devient `complain` côté backend.
+- Les réponses rapides (boutons) du bot sont enregistrées dans `messages.buttons`.
+- Si Rasa ne répond pas, un message `system` invite à réessayer ou à demander un conseiller ; la conversation reste utilisable.
+- À l'ouverture d'une conversation, le backend envoie `/greet` pour afficher l'accueil et les thèmes.
+
 ## 3. Choix d'architecture
 
 - **Deux projets Python séparés.** Rasa 3.6 exige Python ≤ 3.10 et fige d'anciennes dépendances, incompatibles avec FastAPI et Pydantic v2.

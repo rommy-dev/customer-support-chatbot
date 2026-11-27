@@ -1,5 +1,6 @@
-"""Fixtures partagées : base SQLite en mémoire, client HTTP et utilisateurs par rôle."""
+"""Fixtures partagées : base SQLite en mémoire, client HTTP, faux Rasa et utilisateurs par rôle."""
 
+from collections import deque
 from collections.abc import Callable, Iterator
 
 import pytest
@@ -15,6 +16,14 @@ from app.core.security import create_access_token
 from app.events import Event, event_bus
 from app.main import app
 from app.models.user import User, UserRole  # charge aussi tous les modèles
+from app.services.rasa_client import (
+    BotReply,
+    NluResult,
+    QuickReply,
+    RasaResponse,
+    RasaUnavailableError,
+    get_rasa_client,
+)
 from app.services.user_service import create_user
 
 TEST_PASSWORD = "motdepasse-test"
@@ -59,10 +68,51 @@ def db() -> Iterator[Session]:
         engine.dispose()
 
 
+class FakeRasa:
+    """Remplace le serveur Rasa : renvoie les réponses programmées avec `reply()`."""
+
+    def __init__(self) -> None:
+        self.calls: list[tuple[str, str]] = []
+        self.down = False
+        self._queue: deque[RasaResponse] = deque()
+
+    def reply(
+        self,
+        *texts: str,
+        intent: str = "ask_faq",
+        confidence: float = 0.9,
+        escalation_reason: str | None = None,
+        buttons: list[tuple[str, str]] | None = None,
+    ) -> None:
+        """Programme la réponse au prochain message (les boutons vont sur la 1re réponse)."""
+        quick = [QuickReply(title, payload) for title, payload in buttons or []]
+        replies = [
+            BotReply(text, quick if index == 0 else [])
+            for index, text in enumerate(texts)
+        ]
+        self._queue.append(
+            RasaResponse(replies, NluResult(intent, confidence), escalation_reason)
+        )
+
+    async def process(self, sender_id: str, text: str) -> RasaResponse:
+        self.calls.append((sender_id, text))
+        if self.down:
+            raise RasaUnavailableError("Rasa arrêté (test)")
+        if self._queue:
+            return self._queue.popleft()
+        return RasaResponse([], NluResult("greet", 0.95))
+
+
 @pytest.fixture
-def client(db: Session) -> Iterator[TestClient]:
-    """Client HTTP dont les routes utilisent la base de test."""
+def fake_rasa() -> FakeRasa:
+    return FakeRasa()
+
+
+@pytest.fixture
+def client(db: Session, fake_rasa: FakeRasa) -> Iterator[TestClient]:
+    """Client HTTP dont les routes utilisent la base de test et le faux Rasa."""
     app.dependency_overrides[get_db] = lambda: db
+    app.dependency_overrides[get_rasa_client] = lambda: fake_rasa
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()

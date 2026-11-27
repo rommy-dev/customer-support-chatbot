@@ -247,8 +247,9 @@ def test_client_message_is_saved_and_published(
     assert message["sender"] == "client"
     assert message["content"] == "Où est ma commande ?"
 
-    [event] = bus_events
-    assert event.type is EventType.MESSAGE_RECEIVED
+    # le faux Rasa comprend le message par défaut (sans réponse du bot)
+    assert types(bus_events) == [EventType.MESSAGE_RECEIVED, EventType.NLU_UNDERSTOOD]
+    event = bus_events[0]
     assert event.data == {
         "message_id": message["id"],
         "content": "Où est ma commande ?",

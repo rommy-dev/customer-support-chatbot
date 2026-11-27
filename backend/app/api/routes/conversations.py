@@ -1,6 +1,8 @@
 """Routes des conversations : ouverture/reprise (RM4), historique, messages, clôture, évaluation."""
 
-from fastapi import APIRouter, Query, Response, status
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, Query, Response, status
 
 from app.api.deps import ClientUser, CurrentUser, DbSession, StaffUser
 from app.domain.state_machine import ConversationState
@@ -14,8 +16,11 @@ from app.schemas.conversation import (
 )
 from app.services import conversation_service, message_service
 from app.services.errors import ForbiddenError
+from app.services.rasa_client import RasaClient, get_rasa_client
 
 router = APIRouter(prefix="/conversations", tags=["conversations"])
+
+Rasa = Annotated[RasaClient, Depends(get_rasa_client)]
 
 
 @router.post(
@@ -25,11 +30,14 @@ router = APIRouter(prefix="/conversations", tags=["conversations"])
     responses={200: {"description": "Conversation active existante (RM4)"}},
 )
 async def open_conversation(
-    db: DbSession, client: ClientUser, response: Response
+    db: DbSession, client: ClientUser, rasa: Rasa, response: Response
 ) -> Conversation:
-    """Ouvre une conversation, ou renvoie la conversation active avec son historique (200)."""
+    """Ouvre une conversation avec l'accueil du bot, ou renvoie la conversation active (200)."""
     conversation, created = await conversation_service.open_or_resume(db, client)
-    if not created:
+    if created:
+        await message_service.send_greeting(db, conversation, rasa)
+        db.refresh(conversation)
+    else:
         response.status_code = status.HTTP_200_OK
     return conversation
 
@@ -75,13 +83,17 @@ def list_messages(
     status_code=status.HTTP_201_CREATED,
 )
 async def post_message(
-    conversation_id: int, data: MessageCreate, db: DbSession, user: CurrentUser
+    conversation_id: int,
+    data: MessageCreate,
+    db: DbSession,
+    user: CurrentUser,
+    rasa: Rasa,
 ) -> list[Message]:
     """Message du client (suivi des réponses du bot) ou réponse de l'agent affecté."""
     conversation = conversation_service.get_for_user(db, conversation_id, user)
     if user.role is UserRole.CLIENT:
         return await message_service.handle_client_message(
-            db, conversation, user, data.content
+            db, conversation, user, data.content, rasa
         )
     if user.role is UserRole.AGENT:
         return [

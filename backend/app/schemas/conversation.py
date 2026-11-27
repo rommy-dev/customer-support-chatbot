@@ -9,6 +9,13 @@ from app.models.message import MessageSender
 from app.schemas.user import UserSummary
 
 
+class QuickReplyRead(BaseModel):
+    """Bouton de réponse rapide ; son `payload` est envoyé comme message s'il est cliqué."""
+
+    title: str
+    payload: str
+
+
 class MessageRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -18,7 +25,13 @@ class MessageRead(BaseModel):
     content: str
     intent: str | None
     confidence: float | None
+    buttons: list[QuickReplyRead]
     created_at: datetime
+
+    @field_validator("buttons", mode="before")
+    @classmethod
+    def _no_buttons(cls, value: object) -> object:
+        return [] if value is None else value
 
 
 class MessageCreate(BaseModel):
