@@ -57,7 +57,9 @@ def test_order_defaults_and_relationship(db: Session, client_user: User) -> None
     assert db.get(Order, "CMD-10234").amount == Decimal("45000.00")
 
 
-@pytest.mark.parametrize("bad_id", ["CMD-123", "cmd-12345", "CMD-123456", "12345", "CMD-ABCDE"])
+@pytest.mark.parametrize(
+    "bad_id", ["CMD-123", "cmd-12345", "CMD-123456", "12345", "CMD-ABCDE"]
+)
 def test_order_id_must_follow_cmd_format(bad_id: str, client_user: User) -> None:
     with pytest.raises(ValueError, match="CMD-12345"):
         Order(id=bad_id, client_id=client_user.id, amount=Decimal(1000))
@@ -69,8 +71,18 @@ def test_order_amount_cannot_be_negative(db: Session, client_user: User) -> None
         db.commit()
 
 
-def test_order_status_is_stored_as_lowercase_value(db: Session, client_user: User) -> None:
-    add(db, Order(id="CMD-00002", client_id=client_user.id, amount=1, status=OrderStatus.LIVREE))
+def test_order_status_is_stored_as_lowercase_value(
+    db: Session, client_user: User
+) -> None:
+    add(
+        db,
+        Order(
+            id="CMD-00002",
+            client_id=client_user.id,
+            amount=1,
+            status=OrderStatus.LIVREE,
+        ),
+    )
 
     stored = db.connection().exec_driver_sql("SELECT status FROM orders").scalar_one()
     assert stored == "livree"
@@ -94,13 +106,20 @@ def test_conversation_defaults(db: Session, client_user: User) -> None:
 
 @pytest.mark.parametrize(
     ("state", "active"),
-    [(S.EN_COURS_AGENT, True), (S.RESOLUE, False), (S.FERMEE, False), (S.ABANDONNEE, False)],
+    [
+        (S.EN_COURS_AGENT, True),
+        (S.RESOLUE, False),
+        (S.FERMEE, False),
+        (S.ABANDONNEE, False),
+    ],
 )
 def test_conversation_is_active(state: ConversationState, active: bool) -> None:
     assert Conversation(state=state).is_active is active
 
 
-def test_client_and_agent_relationships(db: Session, client_user: User, agent_user: User) -> None:
+def test_client_and_agent_relationships(
+    db: Session, client_user: User, agent_user: User
+) -> None:
     conversation = Conversation(
         client_id=client_user.id, agent_id=agent_user.id, state=S.EN_COURS_AGENT
     )
@@ -110,7 +129,9 @@ def test_client_and_agent_relationships(db: Session, client_user: User, agent_us
     assert conversation.agent.role is UserRole.AGENT
 
 
-def test_rm4_only_one_active_conversation_per_client(db: Session, client_user: User) -> None:
+def test_rm4_only_one_active_conversation_per_client(
+    db: Session, client_user: User
+) -> None:
     add(db, Conversation(client_id=client_user.id, state=S.EN_COURS_BOT))
 
     db.add(Conversation(client_id=client_user.id))
@@ -142,12 +163,18 @@ def test_rm4_is_per_client(db: Session, make_user: Callable[..., User]) -> None:
 def test_satisfaction_must_be_between_1_and_5(
     db: Session, client_user: User, satisfaction: int
 ) -> None:
-    db.add(Conversation(client_id=client_user.id, state=S.FERMEE, satisfaction=satisfaction))
+    db.add(
+        Conversation(
+            client_id=client_user.id, state=S.FERMEE, satisfaction=satisfaction
+        )
+    )
     with pytest.raises(IntegrityError):
         db.commit()
 
 
-def test_invalid_state_value_is_rejected_by_the_database(db: Session, client_user: User) -> None:
+def test_invalid_state_value_is_rejected_by_the_database(
+    db: Session, client_user: User
+) -> None:
     with pytest.raises(IntegrityError):
         db.connection().exec_driver_sql(
             "INSERT INTO conversations (client_id, state, fallback_count, started_at, "
@@ -162,22 +189,35 @@ def test_invalid_state_value_is_rejected_by_the_database(db: Session, client_use
 def test_messages_are_ordered_and_keep_nlu_data(db: Session, client_user: User) -> None:
     conversation = Conversation(client_id=client_user.id)
     conversation.messages = [
-        Message(sender=MessageSender.CLIENT, content="Où est ma commande ?",
-                intent="ask_order_status", confidence=0.92),
-        Message(sender=MessageSender.BOT, content="Quel est le numéro de votre commande ?"),
+        Message(
+            sender=MessageSender.CLIENT,
+            content="Où est ma commande ?",
+            intent="ask_order_status",
+            confidence=0.92,
+        ),
+        Message(
+            sender=MessageSender.BOT, content="Quel est le numéro de votre commande ?"
+        ),
     ]
     add(db, conversation)
     db.expire_all()
 
     reloaded = db.get(Conversation, conversation.id)
-    assert [m.sender for m in reloaded.messages] == [MessageSender.CLIENT, MessageSender.BOT]
+    assert [m.sender for m in reloaded.messages] == [
+        MessageSender.CLIENT,
+        MessageSender.BOT,
+    ]
     assert reloaded.messages[0].intent == "ask_order_status"
     assert reloaded.messages[1].confidence is None
 
 
-def test_message_confidence_must_be_between_0_and_1(db: Session, client_user: User) -> None:
+def test_message_confidence_must_be_between_0_and_1(
+    db: Session, client_user: User
+) -> None:
     conversation = Conversation(client_id=client_user.id)
-    conversation.messages = [Message(sender=MessageSender.CLIENT, content="?", confidence=1.5)]
+    conversation.messages = [
+        Message(sender=MessageSender.CLIENT, content="?", confidence=1.5)
+    ]
     db.add(conversation)
     with pytest.raises(IntegrityError):
         db.commit()
@@ -185,7 +225,9 @@ def test_message_confidence_must_be_between_0_and_1(db: Session, client_user: Us
 
 def test_escalation_defaults_to_waiting(db: Session, client_user: User) -> None:
     conversation = Conversation(client_id=client_user.id, state=S.EN_ATTENTE_AGENT)
-    escalation = Escalation(conversation=conversation, reason=EscalationReason.REQUEST_HUMAN)
+    escalation = Escalation(
+        conversation=conversation, reason=EscalationReason.REQUEST_HUMAN
+    )
     add(db, escalation)
 
     assert escalation.status is EscalationStatus.EN_ATTENTE
@@ -234,7 +276,11 @@ def test_event_row_from_bus_event(db: Session, client_user: User) -> None:
     assert stored.type == "conversation.state_changed"
     assert stored.actor_role is ActorRole.SYSTEM
     assert stored.actor_id is None
-    assert stored.payload == {"from": "NOUVELLE", "to": "EN_COURS_BOT", "trigger": "message.received"}
+    assert stored.payload == {
+        "from": "NOUVELLE",
+        "to": "EN_COURS_BOT",
+        "trigger": "message.received",
+    }
     assert stored.created_at == event.ts  # date de l'événement, relue en GMT+3
     assert stored.conversation.events == [stored]
 
@@ -272,9 +318,13 @@ def test_non_journaled_events_are_refused(event: Event) -> None:
 # --- Composition -----------------------------------------------------------------
 
 
-def test_deleting_a_conversation_deletes_its_children(db: Session, client_user: User) -> None:
+def test_deleting_a_conversation_deletes_its_children(
+    db: Session, client_user: User
+) -> None:
     conversation = Conversation(client_id=client_user.id, state=S.EN_ATTENTE_AGENT)
-    conversation.messages = [Message(sender=MessageSender.CLIENT, content="Je veux un humain")]
+    conversation.messages = [
+        Message(sender=MessageSender.CLIENT, content="Je veux un humain")
+    ]
     conversation.escalations = [Escalation(reason=EscalationReason.REQUEST_HUMAN)]
     conversation.events = [
         ConversationEvent(type="escalation.requested", actor_role=ActorRole.CLIENT)

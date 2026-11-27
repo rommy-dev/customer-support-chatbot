@@ -64,7 +64,11 @@ def test_every_state_has_a_row() -> None:
 
 def test_active_and_terminal_states() -> None:
     assert ACTIVE_STATES == {
-        S.NOUVELLE, S.EN_COURS_BOT, S.CLARIFICATION, S.EN_ATTENTE_AGENT, S.EN_COURS_AGENT
+        S.NOUVELLE,
+        S.EN_COURS_BOT,
+        S.CLARIFICATION,
+        S.EN_ATTENTE_AGENT,
+        S.EN_COURS_AGENT,
     }
     assert TERMINAL_STATES == {S.FERMEE, S.ABANDONNEE}
     assert is_active(S.EN_COURS_AGENT)
@@ -88,7 +92,9 @@ def test_transition_takes_priority_over_neutral_event() -> None:
     assert state_machine.next_state(S.CLARIFICATION, E.NLU_UNDERSTOOD) is S.EN_COURS_BOT
     # mais les autres neutres restent neutres dans ces états
     assert state_machine.next_state(S.NOUVELLE, E.MESSAGE_SENT) is S.NOUVELLE
-    assert state_machine.next_state(S.CLARIFICATION, E.MESSAGE_RECEIVED) is S.CLARIFICATION
+    assert (
+        state_machine.next_state(S.CLARIFICATION, E.MESSAGE_RECEIVED) is S.CLARIFICATION
+    )
 
 
 @pytest.mark.parametrize("state", [S.RESOLUE, S.FERMEE, S.ABANDONNEE])
@@ -140,7 +146,9 @@ def test_terminal_states_accept_nothing(state) -> None:
 
 def test_allowed_events_of_an_active_state_include_neutral_ones() -> None:
     assert state_machine.allowed_events(S.EN_ATTENTE_AGENT) == {
-        E.AGENT_ASSIGNED, E.SESSION_TIMEOUT, *NEUTRAL
+        E.AGENT_ASSIGNED,
+        E.SESSION_TIMEOUT,
+        *NEUTRAL,
     }
 
 
@@ -163,7 +171,9 @@ def test_staying_in_waiting_state_is_not_a_new_escalation() -> None:
 
 def test_understood_after_clarification_resets_fallback_count() -> None:
     assert state_machine.apply(S.CLARIFICATION, E.NLU_UNDERSTOOD).resets_fallback_count
-    assert not state_machine.apply(S.EN_COURS_BOT, E.NLU_UNDERSTOOD).resets_fallback_count
+    assert not state_machine.apply(
+        S.EN_COURS_BOT, E.NLU_UNDERSTOOD
+    ).resets_fallback_count
 
 
 def test_transition_event_data() -> None:
@@ -190,17 +200,19 @@ def run(events: list[EventType]) -> list[ConversationState]:
 
 def test_scenario_escalation_after_two_misunderstandings() -> None:
     """Chaîne du catalogue des événements, jusqu'à l'évaluation du client."""
-    states = run([
-        E.SESSION_STARTED,
-        E.MESSAGE_RECEIVED,
-        E.NLU_LOW_CONFIDENCE,
-        E.MESSAGE_RECEIVED,
-        E.NLU_LOW_CONFIDENCE,
-        E.AGENT_ASSIGNED,
-        E.MESSAGE_SENT,
-        E.CONVERSATION_CLOSED,
-        E.FEEDBACK_SUBMITTED,
-    ])
+    states = run(
+        [
+            E.SESSION_STARTED,
+            E.MESSAGE_RECEIVED,
+            E.NLU_LOW_CONFIDENCE,
+            E.MESSAGE_RECEIVED,
+            E.NLU_LOW_CONFIDENCE,
+            E.AGENT_ASSIGNED,
+            E.MESSAGE_SENT,
+            E.CONVERSATION_CLOSED,
+            E.FEEDBACK_SUBMITTED,
+        ]
+    )
     assert states == [
         S.NOUVELLE,
         S.EN_COURS_BOT,
@@ -215,22 +227,26 @@ def test_scenario_escalation_after_two_misunderstandings() -> None:
 
 
 def test_scenario_bot_resolves_then_client_leaves() -> None:
-    states = run([
-        E.SESSION_STARTED,
-        E.MESSAGE_RECEIVED,
-        E.NLU_UNDERSTOOD,
-        E.MESSAGE_SENT,
-        E.CONVERSATION_CLOSED,
-        E.SESSION_TIMEOUT,
-    ])
+    states = run(
+        [
+            E.SESSION_STARTED,
+            E.MESSAGE_RECEIVED,
+            E.NLU_UNDERSTOOD,
+            E.MESSAGE_SENT,
+            E.CONVERSATION_CLOSED,
+            E.SESSION_TIMEOUT,
+        ]
+    )
     assert states[-3:] == [S.EN_COURS_BOT, S.RESOLUE, S.FERMEE]
 
 
 def test_scenario_client_abandons_while_waiting_for_an_agent() -> None:
-    states = run([
-        E.SESSION_STARTED,
-        E.MESSAGE_RECEIVED,
-        E.ESCALATION_REQUESTED,
-        E.SESSION_TIMEOUT,
-    ])
+    states = run(
+        [
+            E.SESSION_STARTED,
+            E.MESSAGE_RECEIVED,
+            E.ESCALATION_REQUESTED,
+            E.SESSION_TIMEOUT,
+        ]
+    )
     assert states[-1] is S.ABANDONNEE

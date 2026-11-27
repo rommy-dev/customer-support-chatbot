@@ -35,7 +35,9 @@ class Message(Base):
     conversation_id: Mapped[int] = mapped_column(
         ForeignKey("conversations.id", ondelete="CASCADE"), index=True
     )
-    sender: Mapped[MessageSender] = mapped_column(str_enum(MessageSender, "message_sender"))
+    sender: Mapped[MessageSender] = mapped_column(
+        str_enum(MessageSender, "message_sender")
+    )
     content: Mapped[str] = mapped_column(Text)
     # Renseignés pour les messages du client analysés par Rasa (statistiques, RM1).
     intent: Mapped[str | None] = mapped_column(String(100), index=True)

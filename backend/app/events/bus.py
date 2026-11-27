@@ -20,7 +20,9 @@ Handler = Callable[[Event], Awaitable[None] | None]
 class EventBus:
     def __init__(self) -> None:
         self._subscribers: dict[EventType, list[Handler]] = defaultdict(list)
-        self._wildcard: list[Handler] = []  # abonnés à tous les types (journal, WebSocket)
+        self._wildcard: list[
+            Handler
+        ] = []  # abonnés à tous les types (journal, WebSocket)
 
     def subscribe(self, event_type: EventType, handler: Handler) -> None:
         """Abonne `handler` à un type d'événement. Un même abonné n'est jamais ajouté deux fois."""

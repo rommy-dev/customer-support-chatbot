@@ -25,7 +25,8 @@ class Conversation(Base):
     __tablename__ = "conversations"
     __table_args__ = (
         CheckConstraint(
-            "satisfaction IS NULL OR satisfaction BETWEEN 1 AND 5", name="satisfaction_range"
+            "satisfaction IS NULL OR satisfaction BETWEEN 1 AND 5",
+            name="satisfaction_range",
         ),
         CheckConstraint("fallback_count >= 0", name="fallback_count_positive"),
         # RM4 garanti par la base : au plus une conversation active par client (index partiel).
@@ -53,7 +54,9 @@ class Conversation(Base):
     satisfaction: Mapped[int | None]
     started_at: Mapped[datetime] = mapped_column(TZDateTime(), default=now)
     # Lu toutes les 60 s par le session_watcher (RM3), d'où l'index.
-    last_activity_at: Mapped[datetime] = mapped_column(TZDateTime(), default=now, index=True)
+    last_activity_at: Mapped[datetime] = mapped_column(
+        TZDateTime(), default=now, index=True
+    )
     ended_at: Mapped[datetime | None] = mapped_column(TZDateTime())
 
     client: Mapped[User] = relationship(foreign_keys=[client_id])

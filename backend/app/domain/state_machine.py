@@ -122,7 +122,9 @@ class ConversationStateMachine:
 
     def __init__(
         self,
-        transitions: dict[ConversationState, dict[EventType, ConversationState]] = TRANSITIONS,
+        transitions: dict[
+            ConversationState, dict[EventType, ConversationState]
+        ] = TRANSITIONS,
     ) -> None:
         self.transitions = transitions
 
@@ -142,14 +144,18 @@ class ConversationStateMachine:
             return state
         raise InvalidTransition(state, event_type)
 
-    def can_transition(self, state: ConversationState | None, event_type: EventType) -> bool:
+    def can_transition(
+        self, state: ConversationState | None, event_type: EventType
+    ) -> bool:
         try:
             self.next_state(state, event_type)
         except InvalidTransition:
             return False
         return True
 
-    def apply(self, state: ConversationState | None, event_type: EventType) -> Transition:
+    def apply(
+        self, state: ConversationState | None, event_type: EventType
+    ) -> Transition:
         """Comme `next_state`, mais renvoie la transition complète pour l'abonné du bus."""
         target = self.next_state(state, event_type)
         return Transition(source=state, target=target, trigger=event_type)

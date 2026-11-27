@@ -11,7 +11,9 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 from app.core.database import Base, TZDateTime, now, str_enum
 from app.models.user import User
 
-ORDER_ID_PATTERN = re.compile(r"^CMD-\d{5}$")  # même format que la regex `order_id` de Rasa
+ORDER_ID_PATTERN = re.compile(
+    r"^CMD-\d{5}$"
+)  # même format que la regex `order_id` de Rasa
 
 
 class OrderStatus(StrEnum):
@@ -40,7 +42,9 @@ class Order(Base):
     @validates("id")
     def _validate_id(self, _key: str, value: str) -> str:
         if not ORDER_ID_PATTERN.match(value):
-            raise ValueError(f"Identifiant de commande invalide : {value!r} (attendu CMD-12345)")
+            raise ValueError(
+                f"Identifiant de commande invalide : {value!r} (attendu CMD-12345)"
+            )
         return value
 
     def __repr__(self) -> str:
