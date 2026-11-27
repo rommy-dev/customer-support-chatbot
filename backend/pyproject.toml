@@ -3,7 +3,10 @@ name = "chatbot-backend"
 version = "0.1.0"
 requires-python = ">=3.12"
 dependencies = [
+    "alembic>=1.20.1",
     "fastapi[standard]>=0.165.0",
+    "pydantic-settings>=2.16.3",
+    "sqlalchemy>=2.1.9",
 ]
 
 [dependency-groups]
@@ -11,6 +14,11 @@ dev = [
     "pytest>=9.2.0",
     "ruff>=0.17.6",
 ]
+
+[tool.ruff.lint.isort]
+# Le dossier local alembic/ (migrations) ne doit pas masquer le paquet alembic installé.
+known-first-party = ["app"]
+known-third-party = ["alembic"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
