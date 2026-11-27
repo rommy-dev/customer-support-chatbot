@@ -4,7 +4,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query, Response, status
 
-from app.api.deps import ClientUser, CurrentUser, DbSession, StaffUser
+from app.api.deps import ClientUser, CurrentUser, DbSession
 from app.domain.state_machine import ConversationState
 from app.models import Conversation, Message, UserRole
 from app.schemas.conversation import (
@@ -106,10 +106,11 @@ async def post_message(
 
 @router.post("/{conversation_id}/close", response_model=ConversationRead)
 async def close_conversation(
-    conversation_id: int, db: DbSession, staff: StaffUser
+    conversation_id: int, db: DbSession, user: CurrentUser
 ) -> Conversation:
-    conversation = conversation_service.get_for_user(db, conversation_id, staff)
-    await conversation_service.close(db, conversation, actor=staff)
+    """Clôture : agent affecté ou admin ; le client, tant que seul l'assistant répond."""
+    conversation = conversation_service.get_for_user(db, conversation_id, user)
+    await conversation_service.close(db, conversation, actor=user)
     return conversation
 
 

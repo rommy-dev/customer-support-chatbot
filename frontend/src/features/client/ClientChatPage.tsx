@@ -1,6 +1,8 @@
-import { RotateCwIcon } from "lucide-react"
+import { CircleStopIcon, RotateCwIcon } from "lucide-react"
+import { useState } from "react"
 
 import { ChatWindow } from "@/components/chat/ChatWindow"
+import { ConfirmDialog } from "@/components/chat/ConfirmDialog"
 import { Composer } from "@/components/chat/Composer"
 import { ConversationEnd } from "@/components/chat/ConversationEnd"
 import { StatusBanner } from "@/components/chat/StatusBanner"
@@ -25,6 +27,36 @@ function LoadingState() {
         <span key={width} className={`h-11 animate-pulse rounded-2xl bg-ink-foreground/9 ${width}`} />
       ))}
     </div>
+  )
+}
+
+/** Terminer sans dire « au revoir » : visible tant que seul l'assistant répond. */
+function EndConversationButton({ onConfirm, pending }: { onConfirm: () => void; pending: boolean }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <Button
+        variant="ink-outline"
+        size="sm"
+        className="size-8 shrink-0 px-0 sm:w-auto sm:px-2.5"
+        disabled={pending}
+        aria-label="Terminer la conversation"
+        onClick={() => setOpen(true)}
+      >
+        <CircleStopIcon aria-hidden />
+        {/* Sur mobile, l'icône seule laisse la place au nom de qui répond. */}
+        <span className="hidden sm:inline">Terminer</span>
+      </Button>
+      <ConfirmDialog
+        open={open}
+        onOpenChange={setOpen}
+        title="Terminer la conversation ?"
+        description="Vous pourrez ensuite noter l'échange ou poser une autre question."
+        confirmLabel="Terminer"
+        pending={pending}
+        onConfirm={onConfirm}
+      />
+    </>
   )
 }
 
@@ -60,7 +92,16 @@ export default function ClientChatPage() {
   return (
     <>
       <h1 className="sr-only">Assistance Tsenako</h1>
-      <StatusBanner speaker={speakerFor(conversation)} connection={chat.connection} leading={<ClientNavDrawer />} />
+      <StatusBanner
+        speaker={speakerFor(conversation)}
+        connection={chat.connection}
+        leading={<ClientNavDrawer />}
+        action={
+          chat.canEnd ? (
+            <EndConversationButton onConfirm={() => void chat.endConversation()} pending={chat.ending} />
+          ) : null
+        }
+      />
       <ChatWindow
         key={`chat-${conversation.id}`}
         conversation={conversation}

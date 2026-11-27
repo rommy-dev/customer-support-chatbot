@@ -32,6 +32,12 @@ ACTIVE_STATES: frozenset[ConversationState] = frozenset(
 # États de fin : plus aucun échange possible avec le client.
 TERMINAL_STATES: frozenset[ConversationState] = frozenset({S.FERMEE, S.ABANDONNEE})
 
+# États où le client peut terminer lui-même : seul l'assistant lui répond. Avec un
+# conseiller (en attente ou présent), c'est le conseiller qui clôture.
+CLIENT_CLOSABLE_STATES: frozenset[ConversationState] = frozenset(
+    {S.EN_COURS_BOT, S.CLARIFICATION}
+)
+
 # Le seul événement qui crée une conversation (état « aucun » → NOUVELLE).
 INITIAL_EVENT = E.SESSION_STARTED
 INITIAL_STATE = S.NOUVELLE
@@ -44,13 +50,14 @@ TRANSITIONS: dict[ConversationState, dict[EventType, ConversationState]] = {
     S.EN_COURS_BOT: {
         E.NLU_LOW_CONFIDENCE: S.CLARIFICATION,  # RM1, 1er échec
         E.ESCALATION_REQUESTED: S.EN_ATTENTE_AGENT,  # RM1
-        E.CONVERSATION_CLOSED: S.RESOLUE,  # « au revoir »
+        E.CONVERSATION_CLOSED: S.RESOLUE,  # « au revoir », ou le client termine
         E.SESSION_TIMEOUT: S.ABANDONNEE,  # RM3
     },
     S.CLARIFICATION: {
         E.NLU_UNDERSTOOD: S.EN_COURS_BOT,  # RM1, compteur remis à zéro
         E.NLU_LOW_CONFIDENCE: S.EN_ATTENTE_AGENT,  # RM1, 2e échec
         E.ESCALATION_REQUESTED: S.EN_ATTENTE_AGENT,  # RM1
+        E.CONVERSATION_CLOSED: S.RESOLUE,  # le client termine lui-même
         E.SESSION_TIMEOUT: S.ABANDONNEE,  # RM3
     },
     S.EN_ATTENTE_AGENT: {

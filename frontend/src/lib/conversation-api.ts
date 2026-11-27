@@ -27,6 +27,10 @@ export const conversationApi = {
   sendMessage: async (id: number, content: string) =>
     (await api.post<Message[]>(`/conversations/${id}/messages`, { content })).data,
 
+  /** Le client termine lui-même (tant que seul l'assistant répond). */
+  close: async (id: number) =>
+    (await api.post<Conversation>(`/conversations/${id}/close`)).data,
+
   submitFeedback: async (id: number, satisfaction: number) =>
     (await api.post<Conversation>(`/conversations/${id}/feedback`, { satisfaction })).data,
 }

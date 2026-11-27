@@ -10,6 +10,10 @@ import type {
 
 /** États où l'assistant répond (les boutons de réponse rapide ont un sens). */
 export const BOT_STATES: ConversationState[] = ["NOUVELLE", "EN_COURS_BOT", "CLARIFICATION"]
+/** États où le client peut terminer lui-même : seul l'assistant lui répond. */
+export const CLIENT_CLOSABLE_STATES: ConversationState[] = ["EN_COURS_BOT", "CLARIFICATION"]
+/** États où un conseiller est attendu ou présent : c'est lui qui clôture. */
+export const AGENT_STATES: ConversationState[] = ["EN_ATTENTE_AGENT", "EN_COURS_AGENT"]
 /** États où le client ne peut plus écrire. */
 export const ENDED_STATES: ConversationState[] = ["RESOLUE", "FERMEE", "ABANDONNEE"]
 
@@ -103,13 +107,15 @@ export function speakerFor(conversation: Pick<ConversationDetail, "state" | "age
         subtitle: "Service client Tsenako, tout l'échange lui a été transmis",
       }
     case "RESOLUE":
-      return {
-        kind: "ended",
-        title: "Demande traitée",
-        subtitle: conversation.agent
-          ? `Clôturée par ${firstName(conversation.agent.name)}`
-          : "Clôturée par le service client",
-      }
+      // Sans conseiller, c'est le client (bouton « Terminer ») ou un « au revoir » qui a
+      // terminé : on ne prétend pas que la demande a été traitée.
+      return conversation.agent
+        ? {
+            kind: "ended",
+            title: "Demande traitée",
+            subtitle: `Clôturée par ${firstName(conversation.agent.name)}`,
+          }
+        : { kind: "ended", title: "Conversation terminée", subtitle: "Échange avec l'assistant" }
     case "FERMEE":
       return { kind: "ended", title: "Conversation terminée", subtitle: "Merci d'avoir contacté Tsenako" }
     case "ABANDONNEE":

@@ -4,6 +4,7 @@ import pytest
 
 from app.domain.state_machine import (
     ACTIVE_STATES,
+    CLIENT_CLOSABLE_STATES,
     TERMINAL_STATES,
     TRANSITIONS,
     ConversationState,
@@ -27,6 +28,7 @@ EXPECTED_TRANSITIONS = [
     (S.CLARIFICATION, E.NLU_UNDERSTOOD, S.EN_COURS_BOT),
     (S.CLARIFICATION, E.NLU_LOW_CONFIDENCE, S.EN_ATTENTE_AGENT),
     (S.CLARIFICATION, E.ESCALATION_REQUESTED, S.EN_ATTENTE_AGENT),
+    (S.CLARIFICATION, E.CONVERSATION_CLOSED, S.RESOLUE),
     (S.CLARIFICATION, E.SESSION_TIMEOUT, S.ABANDONNEE),
     (S.NOUVELLE, E.SESSION_TIMEOUT, S.ABANDONNEE),
     (S.EN_ATTENTE_AGENT, E.AGENT_ASSIGNED, S.EN_COURS_AGENT),
@@ -250,3 +252,10 @@ def test_scenario_client_abandons_while_waiting_for_an_agent() -> None:
         ]
     )
     assert states[-1] is S.ABANDONNEE
+
+
+def test_client_can_close_only_while_the_bot_answers() -> None:
+    """Le client termine seul avec l'assistant ; avec un conseiller, c'est lui qui clôture."""
+    assert CLIENT_CLOSABLE_STATES == {S.EN_COURS_BOT, S.CLARIFICATION}
+    for state in CLIENT_CLOSABLE_STATES:
+        assert state_machine.next_state(state, E.CONVERSATION_CLOSED) is S.RESOLUE

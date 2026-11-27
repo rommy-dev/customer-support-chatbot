@@ -38,7 +38,7 @@ export function ConversationEnd({ state, satisfaction, onRate, rating, onNew, st
           >
             <fieldset className="flex flex-col gap-3">
               <legend className="text-sm font-medium">
-                Votre demande est traitée. Comment s'est passé cet échange&nbsp;?
+                Comment s'est passé cet échange&nbsp;?
               </legend>
               <div className="flex flex-col gap-1.5">
                 <div className="grid grid-cols-5 gap-2 sm:w-fit sm:grid-cols-[repeat(5,3rem)]">

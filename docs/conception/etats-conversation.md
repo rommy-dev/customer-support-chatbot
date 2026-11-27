@@ -19,7 +19,8 @@ stateDiagram-v2
 
     EN_ATTENTE_AGENT --> EN_COURS_AGENT : agent.assigned (RM2)
 
-    EN_COURS_BOT --> RESOLUE : conversation.closed (au revoir)
+    EN_COURS_BOT --> RESOLUE : conversation.closed (au revoir, ou le client termine)
+    CLARIFICATION --> RESOLUE : conversation.closed (au revoir, ou le client termine)
     EN_COURS_AGENT --> RESOLUE : conversation.closed (agent)
 
     RESOLUE --> FERMEE : feedback.submitted
@@ -69,6 +70,7 @@ C'est cette table qui sera codée dans `backend/app/domain/state_machine.py` (`T
 | `CLARIFICATION` | `nlu.understood` | `EN_COURS_BOT` | RM1 |
 | `CLARIFICATION` | `nlu.low_confidence` | `EN_ATTENTE_AGENT` | RM1 |
 | `CLARIFICATION` | `escalation.requested` | `EN_ATTENTE_AGENT` | RM1 |
+| `CLARIFICATION` | `conversation.closed` | `RESOLUE` | |
 | `CLARIFICATION` | `session.timeout` | `ABANDONNEE` | RM3 |
 | `NOUVELLE` | `session.timeout` | `ABANDONNEE` | RM3 |
 | `EN_ATTENTE_AGENT` | `agent.assigned` | `EN_COURS_AGENT` | RM2 |
@@ -78,6 +80,8 @@ C'est cette table qui sera codée dans `backend/app/domain/state_machine.py` (`T
 | `RESOLUE` | `session.timeout` | `FERMEE` | |
 
 **Événements sans changement d'état.** `message.received`, `message.sent` et `nlu.understood` sont acceptés dans tous les états actifs sans changer l'état (par exemple, un client qui écrit en `EN_COURS_BOT` y reste). Ils sont journalisés mais ne publient pas `conversation.state_changed`.
+
+**Qui peut clôturer.** Le bot, quand il comprend « au revoir ». Le conseiller affecté, ou un administrateur. Et le client lui-même, avec le bouton « Terminer » de son espace, **seulement tant que l'assistant lui répond** (`EN_COURS_BOT`, `CLARIFICATION`). Ce bouton ne passe pas par Rasa : il fonctionne même quand l'assistant est indisponible. Dès qu'un conseiller est attendu ou présent, c'est lui qui clôture. Le client n'est donc jamais bloqué dans une conversation qu'il ne peut ni poursuivre ni quitter (RM4).
 
 **Effets de bord des transitions.**
 - Chaque transition publie `conversation.state_changed` et crée une ligne dans `conversation_events` (RM5).

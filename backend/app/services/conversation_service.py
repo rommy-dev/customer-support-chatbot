@@ -9,7 +9,12 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.database import now
-from app.domain.state_machine import ACTIVE_STATES, ConversationState, state_machine
+from app.domain.state_machine import (
+    ACTIVE_STATES,
+    CLIENT_CLOSABLE_STATES,
+    ConversationState,
+    state_machine,
+)
 from app.events import ActorRole, Event, EventType
 from app.models import Conversation, EscalationStatus, User, UserRole
 from app.services.errors import ConflictError, ForbiddenError, NotFoundError
@@ -112,7 +117,11 @@ def list_for_user(
 async def close(
     db: Session, conversation: Conversation, *, actor: User | None = None
 ) -> None:
-    """Clôture (agent affecté, admin, ou bot sur « au revoir » quand `actor` est None)."""
+    """Clôture par l'agent affecté, un admin, le bot (« au revoir », `actor` None) ou le client.
+
+    Le client ne peut terminer que tant que seul l'assistant lui répond
+    (CLIENT_CLOSABLE_STATES) : avec un conseiller, c'est le conseiller qui clôture.
+    """
     if (
         actor is not None
         and actor.role is UserRole.AGENT
@@ -120,7 +129,12 @@ async def close(
     ):
         raise ForbiddenError("Seul l'agent affecté peut clôturer cette conversation")
     if actor is not None and actor.role is UserRole.CLIENT:
-        raise ForbiddenError("Un client ne clôture pas une conversation directement")
+        if conversation.client_id != actor.id:
+            raise ForbiddenError("Ce n'est pas votre conversation")
+        if conversation.state not in CLIENT_CLOSABLE_STATES:
+            raise ConflictError(
+                "Un conseiller s'occupe de votre demande : il clôturera la conversation"
+            )
     state_machine.next_state(conversation.state, EventType.CONVERSATION_CLOSED)
 
     for escalation in conversation.escalations:

@@ -91,10 +91,15 @@ describe("speakerFor", () => {
     ["EN_COURS_BOT", "bot", "Assistant Tsenako"],
     ["CLARIFICATION", "bot", "Assistant Tsenako"],
     ["EN_ATTENTE_AGENT", "waiting", "En attente d'un conseiller"],
-    ["RESOLUE", "ended", "Demande traitée"],
+    ["RESOLUE", "ended", "Conversation terminée"],
     ["ABANDONNEE", "ended", "Conversation fermée"],
   ] as const)("%s → %s", (state, kind, title) => {
     expect(speakerFor({ state, agent: null })).toMatchObject({ kind, title })
+  })
+
+  it("dit qui a clôturé quand un conseiller est intervenu", () => {
+    const speaker = speakerFor({ state: "RESOLUE", agent: { id: 2, name: "Fanja Rakotomalala", role: "agent" } })
+    expect(speaker).toMatchObject({ title: "Demande traitée", subtitle: "Clôturée par Fanja" })
   })
 
   it("nomme le conseiller qui répond", () => {

@@ -411,12 +411,54 @@ def test_other_agent_cannot_close(
     assert response.status_code == 403
 
 
-def test_client_cannot_use_the_close_route(
-    client: TestClient, client_user: User, make_conversation
+@pytest.mark.parametrize("state", [S.EN_COURS_BOT, S.CLARIFICATION])
+def test_client_ends_their_conversation_while_the_bot_answers(
+    client: TestClient,
+    client_user: User,
+    make_conversation,
+    bus_events: list[Event],
+    state: ConversationState,
 ) -> None:
-    conversation = make_conversation(client_user)
+    """Terminer sans dire « au revoir » : bouton de l'interface, sans passer par Rasa."""
+    conversation = make_conversation(client_user, state)
+
     response = client.post(
         f"/api/conversations/{conversation.id}/close", headers=auth_headers(client_user)
+    )
+
+    assert response.status_code == 200
+    [event] = bus_events
+    assert event.type is EventType.CONVERSATION_CLOSED
+    assert (event.actor_role, event.actor_id) == (ActorRole.CLIENT, client_user.id)
+    assert event.data == {"closed_by": "client"}
+
+
+@pytest.mark.parametrize("state", [S.EN_ATTENTE_AGENT, S.EN_COURS_AGENT])
+def test_client_cannot_end_a_conversation_handled_by_an_agent(
+    client: TestClient,
+    client_user: User,
+    agent_user: User,
+    make_conversation,
+    bus_events: list[Event],
+    state: ConversationState,
+) -> None:
+    conversation = make_conversation(client_user, state, agent_id=agent_user.id)
+
+    response = client.post(
+        f"/api/conversations/{conversation.id}/close", headers=auth_headers(client_user)
+    )
+
+    assert response.status_code == 409
+    assert "conseiller" in response.json()["detail"]
+    assert bus_events == []
+
+
+def test_client_cannot_end_someone_else_conversation(
+    client: TestClient, make_user: Callable[..., User], make_conversation
+) -> None:
+    conversation = make_conversation(make_user())
+    response = client.post(
+        f"/api/conversations/{conversation.id}/close", headers=auth_headers(make_user())
     )
     assert response.status_code == 403
 

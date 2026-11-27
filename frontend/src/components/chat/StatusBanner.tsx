@@ -51,11 +51,14 @@ export function StatusBanner({
   speaker,
   connection,
   leading,
+  action,
 }: {
   speaker: Speaker
   connection: ConnectionStatus
   /** Élément placé avant l'avatar (bouton du menu sur mobile). */
   leading?: ReactNode
+  /** Action placée avant la pastille de connexion (bouton « Terminer »). */
+  action?: ReactNode
 }) {
   const key = `${speaker.kind}-${speaker.title}`
   // Visible d'emblée au chargement ; le fondu ne marque que les passages de main.
@@ -80,8 +83,9 @@ export function StatusBanner({
             <p className="truncate text-xs text-ink-muted">{speaker.subtitle}</p>
           </div>
         </div>
+        {action}
         <span
-          className="flex shrink-0 items-center gap-1.5 rounded-full border border-ink-border px-2.5 py-1 text-xs text-ink-muted"
+          className="flex shrink-0 items-center gap-1.5 rounded-full border border-ink-border px-2 py-1 text-xs text-ink-muted sm:px-2.5"
           title={connection === "open" ? "Les réponses arrivent en temps réel" : "Connexion temps réel interrompue"}
         >
           <span
@@ -91,7 +95,8 @@ export function StatusBanner({
             )}
             aria-hidden
           />
-          {CONNECTION_LABEL[connection]}
+          {/* Sur mobile, la pastille seule suffit : le libellé reste lu par les lecteurs d'écran. */}
+          <span className="sr-only sm:not-sr-only">{CONNECTION_LABEL[connection]}</span>
         </span>
       </div>
     </div>

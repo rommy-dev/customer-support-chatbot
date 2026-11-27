@@ -407,3 +407,23 @@ async def test_understood_after_clarification_resets_the_counter(
     db.expire_all()
     assert conversation.state is S.EN_COURS_BOT
     assert conversation.fallback_count == 0
+
+
+def test_client_ends_the_conversation_then_rates_it(
+    client: TestClient, db: Session, client_user: User, fake_rasa: FakeRasa
+) -> None:
+    conversation_id = open_conversation(client, client_user)
+    send(client, conversation_id, client_user, "Bonjour")
+
+    closed = client.post(
+        f"/api/conversations/{conversation_id}/close", headers=auth_headers(client_user)
+    )
+
+    assert closed.json()["state"] == "RESOLUE"
+    assert transitions(db, conversation_id)[-1] == ("EN_COURS_BOT", "RESOLUE")
+    rated = client.post(
+        f"/api/conversations/{conversation_id}/feedback",
+        json={"satisfaction": 4},
+        headers=auth_headers(client_user),
+    )
+    assert rated.json()["state"] == "FERMEE"
