@@ -5,19 +5,32 @@ Lancement depuis backend/ (après `uv run alembic upgrade head`) :
     uv run python -m scripts.seed
 
 Attention : le script VIDE les tables avant de les remplir. Il peut donc être relancé
-autant de fois que nécessaire pour revenir à un état de démo propre.
+autant de fois que nécessaire pour revenir à un état de démo propre. Chaque table reçoit
+au moins 10 enregistrements (exigence du cahier des charges).
 """
 
 import sys
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import timedelta
+from decimal import Decimal
 
-from sqlalchemy import delete, inspect
+from sqlalchemy import delete, func, inspect, select
 from sqlalchemy.orm import Session
 
-from app.core.database import SessionLocal, engine, now
-from app.models.user import User, UserRole
+from app.core.database import Base, SessionLocal, engine, now
+from app.models import (
+    Conversation,
+    ConversationEvent,
+    Escalation,
+    Message,
+    Order,
+    OrderStatus,
+    User,
+    UserRole,
+)
 from app.services.user_service import create_user
+from scripts.demo_conversations import build_demo_conversations
 
 # Mots de passe des comptes de démo (fictifs, repris dans le README).
 DEMO_PASSWORDS: dict[UserRole, str] = {
@@ -57,15 +70,54 @@ DEMO_USERS: tuple[DemoUser, ...] = (
         "Miora Rajaonarison",
         "miora.rajaonarison@exemple.mg",
         UserRole.CLIENT,
-        1,
+        25,
         is_active=False,
     ),
 )
 
 
+@dataclass(frozen=True)
+class DemoOrder:
+    id: str
+    client: str  # début de l'email du client
+    status: OrderStatus
+    amount: int  # en ariary
+    days_ago: int
+    delivered_days_ago: int | None = None
+
+
+DEMO_ORDERS: tuple[DemoOrder, ...] = (
+    DemoOrder("CMD-10002", "rova", OrderStatus.LIVREE, 89_000, 20, 17),
+    DemoOrder("CMD-10004", "haja", OrderStatus.LIVREE, 35_000, 10, 7),
+    DemoOrder("CMD-10007", "rova", OrderStatus.EXPEDIEE, 152_000, 3),
+    DemoOrder("CMD-10009", "miora", OrderStatus.LIVREE, 64_500, 30, 20),
+    DemoOrder("CMD-10011", "nirina", OrderStatus.LIVREE, 45_000, 11, 8),
+    DemoOrder("CMD-10015", "soa", OrderStatus.LIVREE, 27_900, 4, 1),
+    DemoOrder("CMD-10019", "nirina", OrderStatus.EN_PREPARATION, 210_000, 1),
+    DemoOrder("CMD-10023", "haja", OrderStatus.EXPEDIEE, 18_500, 4),
+    DemoOrder("CMD-10027", "soa", OrderStatus.ANNULEE, 99_000, 13),
+    DemoOrder("CMD-10031", "lova", OrderStatus.LIVREE, 74_000, 17, 14),
+    DemoOrder("CMD-10036", "lova", OrderStatus.EXPEDIEE, 129_000, 8),
+    DemoOrder("CMD-10040", "toky", OrderStatus.EN_PREPARATION, 12_000, 0),
+    DemoOrder("CMD-10042", "toky", OrderStatus.LIVREE, 56_000, 22, 18),
+    DemoOrder("CMD-10045", "rova", OrderStatus.EN_PREPARATION, 8_500, 0),
+    DemoOrder("CMD-10048", "haja", OrderStatus.ANNULEE, 345_000, 6),
+)
+
+# Ordre de suppression : les tables enfants d'abord (clés étrangères).
+TABLES_TO_RESET = (ConversationEvent, Escalation, Message, Conversation, Order, User)
+
+
+@dataclass(frozen=True)
+class SeedResult:
+    users: list[User]
+    orders: list[Order]
+    conversations: list[Conversation]
+
+
 def reset(db: Session) -> None:
-    """Vide les tables (les tables enfants d'abord quand d'autres modèles existeront)."""
-    db.execute(delete(User))
+    for model in TABLES_TO_RESET:
+        db.execute(delete(model))
     db.commit()
 
 
@@ -87,16 +139,59 @@ def seed_users(db: Session) -> list[User]:
     return users
 
 
-def seed(db: Session) -> list[User]:
-    """Remet la base dans l'état de démo et renvoie les utilisateurs créés."""
+def user_finder(users: list[User]) -> Callable[[str], User]:
+    """`find("rova")` → le compte dont l'email commence par « rova »."""
+    by_key = {user.email.split("@")[0].split(".")[0]: user for user in users}
+    return lambda key: by_key[key]
+
+
+def seed_orders(db: Session, find: Callable[[str], User]) -> list[Order]:
+    orders = [
+        Order(
+            id=demo.id,
+            client_id=find(demo.client).id,
+            status=demo.status,
+            amount=Decimal(demo.amount),
+            ordered_at=now() - timedelta(days=demo.days_ago, hours=3),
+            delivered_at=(
+                now() - timedelta(days=demo.delivered_days_ago)
+                if demo.delivered_days_ago is not None
+                else None
+            ),
+        )
+        for demo in DEMO_ORDERS
+    ]
+    db.add_all(orders)
+    db.commit()
+    return orders
+
+
+def seed(db: Session) -> SeedResult:
+    """Remet la base dans l'état de démo et renvoie les données créées."""
     reset(db)
-    return seed_users(db)
+    users = seed_users(db)
+    find = user_finder(users)
+    orders = seed_orders(db, find)
+    conversations = build_demo_conversations(db, find)
+    db.commit()
+    return SeedResult(users=users, orders=orders, conversations=conversations)
 
 
-def _print_accounts(users: list[User]) -> None:
-    print(f"{len(users)} utilisateurs créés :\n")
+def count_rows(db: Session) -> dict[str, int]:
+    return {
+        table.name: db.scalar(select(func.count()).select_from(table))
+        for table in Base.metadata.sorted_tables
+    }
+
+
+def _print_summary(db: Session, result: SeedResult) -> None:
+    print("Enregistrements par table :")
+    for table, count in count_rows(db).items():
+        print(f"  {table:<20} {count:>4}")
+
+    print(f"\n{len(result.users)} comptes de démo :\n")
     print(f"  {'Rôle':<7} {'Email':<32} {'Mot de passe':<13} Remarque")
-    for user in users:
+    for user in result.users:
         if user.role is UserRole.AGENT:
             remark = "disponible" if user.is_available else "indisponible"
         else:
@@ -106,13 +201,19 @@ def _print_accounts(users: list[User]) -> None:
 
 
 def main() -> None:
-    if not inspect(engine).has_table("users"):
+    missing = [
+        table.name
+        for table in Base.metadata.sorted_tables
+        if not inspect(engine).has_table(table.name)
+    ]
+    if missing:
         sys.exit(
-            "La table 'users' n'existe pas : lancez d'abord `uv run alembic upgrade head`."
+            f"Tables absentes ({', '.join(missing)}) : "
+            "lancez d'abord `uv run alembic upgrade head`."
         )
     with SessionLocal() as db:
-        users = seed(db)
-    _print_accounts(users)
+        result = seed(db)
+        _print_summary(db, result)
 
 
 if __name__ == "__main__":
