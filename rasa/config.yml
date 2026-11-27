@@ -47,7 +47,10 @@ policies:
     core_fallback_action_name: action_default_fallback
     enable_fallback_prediction: true
   # Généralise aux enchaînements qui ne sont pas dans les stories.
+  # entity_recognition: false → les entités viennent uniquement de DIET
+  # (sinon TED en extrait aussi et rasa test évalue cet extracteur inutile).
   - name: TEDPolicy
     max_history: 5
     epochs: 100
     constrain_similarities: true
+    entity_recognition: false

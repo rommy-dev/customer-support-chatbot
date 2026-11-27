@@ -109,6 +109,14 @@ responses:
   utter_ask_order_id:
     - text: "Quel est votre numéro de commande (format CMD-12345) ?"
 
+  # Le client renonce au suivi de commande (deny pendant order_status_form).
+  utter_order_status_cancelled:
+    - text: "D'accord, j'arrête la recherche de commande. Puis-je vous aider pour autre chose ?"
+
+  # Le client confirme qu'il a une autre question.
+  utter_ask_how_can_help:
+    - text: "Je vous écoute, quelle est votre question ?"
+
   utter_escalated:
     - text: "Je vous mets en relation avec un conseiller. Il verra tout notre échange : vous n'aurez pas à vous répéter."
 

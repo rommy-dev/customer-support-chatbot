@@ -1,6 +1,6 @@
 version: "3.1"
 
-# Stories de test pour `rasa test core` (complétées à la tâche 3.5).
+# Stories de test pour `rasa test` (NLU + dialogue). Complétées à la tâche 3.5.
 
 stories:
 
@@ -28,3 +28,69 @@ stories:
       Raconte-moi une blague
     intent: out_of_scope
   - action: utter_out_of_scope
+
+- story: question FAQ sur le paiement
+  steps:
+  - user: |
+      vous prenez [mvola]{"entity": "faq_topic", "value": "paiement"} ?
+    intent: ask_faq
+  - action: action_answer_faq
+
+- story: demande explicite d'un conseiller
+  steps:
+  - user: |
+      Je veux parler à un humain
+    intent: request_human
+  - action: action_escalate
+  - slot_was_set:
+    - escalated: true
+
+- story: réclamation
+  steps:
+  - user: |
+      Mon [colis]{"entity": "faq_topic", "value": "livraison"} est arrivé cassé
+    intent: complain
+  - action: utter_sorry
+  - action: action_escalate
+  - slot_was_set:
+    - escalated: true
+
+- story: suivi de commande avec numéro demandé
+  steps:
+  - user: |
+      Où en est ma [commande](faq_topic) ?
+    intent: ask_order_status
+  - action: order_status_form
+  - active_loop: order_status_form
+  - slot_was_set:
+    - requested_slot: order_id
+  - user: |
+      [CMD-10234](order_id)
+    intent: inform
+  - slot_was_set:
+    - order_id: CMD-10234
+  - action: order_status_form
+  - slot_was_set:
+    - order_id: CMD-10234
+  - slot_was_set:
+    - requested_slot: null
+  - active_loop: null
+  - action: action_order_status
+
+- story: abandon du suivi de commande
+  steps:
+  - user: |
+      Je veux suivre ma [commande](faq_topic)
+    intent: ask_order_status
+  - action: order_status_form
+  - active_loop: order_status_form
+  - slot_was_set:
+    - requested_slot: order_id
+  - user: |
+      Non merci
+    intent: deny
+  - action: action_deactivate_loop
+  - active_loop: null
+  - slot_was_set:
+    - requested_slot: null
+  - action: utter_order_status_cancelled

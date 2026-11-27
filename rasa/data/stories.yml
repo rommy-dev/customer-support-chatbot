@@ -1,5 +1,166 @@
 version: "3.1"
 
-# Stories (enchaînements sur plusieurs tours) : écrites à la tâche 1.10.
+# Stories : enchaînements sur plusieurs tours, appris par MemoizationPolicy et
+# TEDPolicy. Les réponses fixes à une seule intention sont dans rules.yml.
 
-stories: []
+stories:
+
+# ── FAQ ───────────────────────────────────────────────────────────────────
+
+- story: question FAQ puis fin de conversation
+  steps:
+  - intent: greet
+  - action: utter_greet
+  - intent: ask_faq
+    entities:
+    - faq_topic: paiement
+  - action: action_answer_faq
+  - intent: thank
+  - action: utter_you_are_welcome
+  - intent: deny
+  - action: utter_goodbye
+
+- story: question FAQ puis une autre question
+  steps:
+  - intent: ask_faq
+    entities:
+    - faq_topic: livraison
+  - action: action_answer_faq
+  - intent: thank
+  - action: utter_you_are_welcome
+  - intent: affirm
+  - action: utter_ask_how_can_help
+  - intent: ask_faq
+    entities:
+    - faq_topic: retour
+  - action: action_answer_faq
+  - intent: goodbye
+  - action: utter_goodbye
+
+- story: hors périmètre puis question FAQ
+  steps:
+  - intent: out_of_scope
+  - action: utter_out_of_scope
+  - intent: ask_faq
+    entities:
+    - faq_topic: horaires
+  - action: action_answer_faq
+
+# ── Suivi de commande ─────────────────────────────────────────────────────
+
+- story: suivi de commande, numéro demandé par le bot
+  steps:
+  - intent: greet
+  - action: utter_greet
+  - intent: ask_order_status
+  - action: order_status_form
+  - active_loop: order_status_form
+  - slot_was_set:
+    - requested_slot: order_id
+  - intent: inform
+    entities:
+    - order_id: CMD-10234
+  - slot_was_set:
+    - order_id: CMD-10234
+  - action: order_status_form
+  - slot_was_set:
+    - order_id: CMD-10234
+  - slot_was_set:
+    - requested_slot: null
+  - active_loop: null
+  - action: action_order_status
+  - intent: thank
+  - action: utter_you_are_welcome
+
+- story: suivi de commande, numéro donné dans la question
+  steps:
+  - intent: ask_order_status
+    entities:
+    - order_id: CMD-10007
+  - slot_was_set:
+    - order_id: CMD-10007
+  - action: order_status_form
+  - active_loop: order_status_form
+  - slot_was_set:
+    - requested_slot: null
+  - active_loop: null
+  - action: action_order_status
+
+- story: question FAQ au milieu du suivi de commande
+  steps:
+  - intent: ask_order_status
+  - action: order_status_form
+  - active_loop: order_status_form
+  - slot_was_set:
+    - requested_slot: order_id
+  - intent: ask_faq
+    entities:
+    - faq_topic: commande
+  - action: action_answer_faq
+  - action: order_status_form
+  - slot_was_set:
+    - requested_slot: order_id
+  - intent: inform
+    entities:
+    - order_id: CMD-10512
+  - slot_was_set:
+    - order_id: CMD-10512
+  - action: order_status_form
+  - slot_was_set:
+    - order_id: CMD-10512
+  - slot_was_set:
+    - requested_slot: null
+  - active_loop: null
+  - action: action_order_status
+
+# ── Incompréhension et escalade (RM1) ─────────────────────────────────────
+
+- story: incompréhension puis question comprise
+  steps:
+  - intent: greet
+  - action: utter_greet
+  - intent: nlu_fallback
+  - action: action_handle_fallback
+  - intent: ask_faq
+    entities:
+    - faq_topic: compte
+  - action: action_answer_faq
+
+- story: deux incompréhensions de suite, escalade
+  steps:
+  - intent: nlu_fallback
+  - action: action_handle_fallback
+  - intent: nlu_fallback
+  - action: action_handle_fallback
+  - slot_was_set:
+    - escalated: true
+
+- story: réclamation après une réponse de la FAQ
+  steps:
+  - intent: ask_faq
+    entities:
+    - faq_topic: livraison
+  - action: action_answer_faq
+  - intent: complain
+  - action: utter_sorry
+  - action: action_escalate
+  - slot_was_set:
+    - escalated: true
+
+- story: demande de conseiller après le suivi de commande
+  steps:
+  - intent: ask_order_status
+    entities:
+    - order_id: CMD-10389
+  - slot_was_set:
+    - order_id: CMD-10389
+  - action: order_status_form
+  - active_loop: order_status_form
+  - slot_was_set:
+    - requested_slot: null
+  - active_loop: null
+  - action: action_order_status
+  - intent: request_human
+  - action: action_escalate
+  - slot_was_set:
+    - escalated: true
