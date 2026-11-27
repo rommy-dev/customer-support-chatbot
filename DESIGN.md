@@ -369,10 +369,13 @@ La conversation est l'écran entier, posée sur la scène encre comme une messag
   - L'espace porte la classe `dark` : les composants shadcn y prennent les jetons sombres, avec l'anneau de focus en lumière (`--sidebar-ring: ink-foreground`).
 - **Menu (shadcn) :** sur desktop (≥ 768px), une sidebar fixe de 16rem (`Sidebar collapsible="none"`, fond `sidebar` sombre, filet à droite). Sur mobile, le même menu dans un `Drawer` qui glisse depuis la gauche, ouvert par un bouton menu placé à gauche du bandeau. Contenu, de haut en bas :
   - logotype ;
-  - « Nouvelle conversation » (si la conversation en cours est encore active, elle est gardée et un toast le dit, RM4) ;
+  - « Nouvelle conversation » :
+    - si l'assistant répond, une confirmation (AlertDialog) termine la conversation en cours puis en ouvre une ;
+    - avec un conseiller, ou dans une conversation tout juste ouverte, l'entrée est désactivée avec une ligne d'explication ;
   - « Accueil » (page publique) ;
   - « Historique », pour l'instant un encadré en pointillés « Bientôt disponible » ;
   - tout en bas : avatar à initiales, nom et rôle, puis « Déconnexion ».
+- **Terminer :** tant que seul l'assistant répond, un bouton `ink-outline` « Terminer » (icône seule sous 640px) se place dans le bandeau. Après confirmation, la conversation passe à « Conversation terminée », puis le panneau de notation apparaît. Il disparaît dès qu'un conseiller est en jeu : c'est lui qui clôture.
 - **Bandeau « qui répond » :** pleine largeur, sous la navbar : avatar rond de 40px, nom en 600, sous-titre `ink-muted`, pilule « En direct » / « Reconnexion… » à droite. Quatre personnes :
   - assistant : avatar lumière, icône bulles ;
   - file d'attente : contour, icône casque ;
