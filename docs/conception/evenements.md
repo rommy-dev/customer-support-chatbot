@@ -100,3 +100,17 @@ Connexion : `GET /ws?token=<JWT>`. Le rôle contenu dans le jeton détermine les
 | Client → serveur | `conversation.join` | Rejoindre la salle d'une conversation (agent) |
 | Serveur → client | Événements du bus | `message.sent`, `conversation.state_changed`, `conversation.escalated`, `agent.assigned`, `conversation.closed`, `session.timeout` |
 | Serveur → client | `error` | Requête refusée (rôle non autorisé, transition invalide) |
+| Client → serveur | `conversation.leave` | Quitter la salle d'une conversation |
+| Client ↔ serveur | `ping` / `pong` | Maintien de la connexion |
+| Serveur → client | `connection.ready` | Première enveloppe après connexion : `{user, rooms}` |
+| Serveur → client | `conversation.joined` / `conversation.left` | Confirmation d'une entrée ou d'une sortie de salle |
+
+**Implémentation** (`backend/app/ws/`, abonné `WebSocketHandler` dans `app/events/handlers.py`) :
+- **Connexion :** un jeton absent, invalide ou expiré est refusé dès la poignée de main (HTTP 403, code 4401 côté application).
+  - Un client rejoint la salle de sa conversation active.
+  - Un agent rejoint `role:agent` et les salles de ses conversations actives.
+  - Un admin rejoint `role:admin`.
+- **Salles rejointes en cours de route :** le client entre dans une salle quand il ouvre une conversation (`session.started`), l'agent quand il est affecté (`agent.assigned`). L'expéditeur d'un `message.send` entre aussi dans la salle.
+- **Contenu des événements :** ils sont complétés comme dans l'API REST, avec `data.message` pour `message.*`, `data.escalation` pour `conversation.escalated` et `data.conversation` pour les changements d'état, l'affectation et la clôture. Chaque enveloppe porte `actor: {role, id}`.
+- **Ordre :** la diffusion passe juste après le journal et avant la machine à états. Le navigateur reçoit donc la cause avant ses conséquences : `message.received` puis `conversation.state_changed`, ou `conversation.escalated` → `agent.assigned` → `conversation.state_changed`.
+- **Erreurs :** une enveloppe `error` porte `data: {detail, request}`, plus `state` et `event` en cas de transition refusée.

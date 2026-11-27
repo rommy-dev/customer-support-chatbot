@@ -135,7 +135,7 @@ En cas de retard, on sacrifie d'abord les « Could », puis les « Should ». **
 | — | Livre (soir) : Résultats, partie backend (extraits du bus et de la machine à états) | `docs/livre-resultats` | 0,5 h | ☐ |
 | **Lundi 30 – Temps réel et interfaces** | | | | |
 | 2.7 | Abonnés du bus : journal (`conversation_events`, avec l'auteur de l'événement), machine à états, affectation d'agent | `feat/event-handlers` | 1,5 h | ☑ |
-| 2.8 | WebSocket authentifié (`/ws?token=...`) : `ConnectionManager`, salles par conversation et par rôle, abonné WebSocket au bus | `feat/websocket` | 2 h | ☐ |
+| 2.8 | WebSocket authentifié (`/ws?token=...`) : `ConnectionManager`, salles par conversation et par rôle, abonné WebSocket au bus | `feat/websocket` | 2 h | ☑ |
 | 2.9 | Espace client : composants de chat (ChatWindow, MessageBubble, QuickReplies), bandeau d'état, branchement API + WebSocket (`use-websocket`) | `feat/client-space` | 2,5 h | ☐ |
 | 2.10 | Espace agent : file des escalades, prise en charge, réponse, clôture, disponibilité | `feat/agent-space` | 2,5 h | ☐ |
 | 2.11 | **Test d'intégration manuel** : client → bot → escalade → agent → clôture (2 navigateurs, 2 comptes) | `fix/*` si besoin | 1 h | ☐ |
