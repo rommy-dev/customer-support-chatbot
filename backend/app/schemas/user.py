@@ -7,6 +7,16 @@ from pydantic import BaseModel, ConfigDict, EmailStr
 from app.models.user import UserRole
 
 
+class UserSummary(BaseModel):
+    """Identité minimale affichée dans une conversation (client, agent)."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    name: str
+    role: UserRole
+
+
 class UserRead(BaseModel):
     """Profil public"""
 

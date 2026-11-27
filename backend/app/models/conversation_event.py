@@ -20,7 +20,11 @@ class ConversationEvent(Base):
     __tablename__ = "conversation_events"
     __table_args__ = (
         # Chronologie d'une conversation (écran « journal » de l'admin).
-        Index("ix_conversation_events_conversation_created", "conversation_id", "created_at"),
+        Index(
+            "ix_conversation_events_conversation_created",
+            "conversation_id",
+            "created_at",
+        ),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -30,7 +34,9 @@ class ConversationEvent(Base):
     # Texte libre et non énumération : ajouter un type d'événement ne demande pas de migration.
     type: Mapped[str] = mapped_column(String(50), index=True)
     actor_role: Mapped[ActorRole] = mapped_column(str_enum(ActorRole, "actor_role"))
-    actor_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    actor_id: Mapped[int | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL")
+    )
     # `data` de l'événement ; pour une transition : {"from": ..., "to": ..., "trigger": ...}.
     payload: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
     created_at: Mapped[datetime] = mapped_column(TZDateTime(), default=now)

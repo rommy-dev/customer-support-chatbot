@@ -21,7 +21,9 @@ def bus() -> EventBus:
 
 
 def make_event(event_type: EventType = EventType.MESSAGE_RECEIVED, **fields) -> Event:
-    return Event(type=event_type, conversation_id=fields.pop("conversation_id", 1), **fields)
+    return Event(
+        type=event_type, conversation_id=fields.pop("conversation_id", 1), **fields
+    )
 
 
 # --- Event ---------------------------------------------------------------------
@@ -37,7 +39,9 @@ async def test_event_defaults_to_system_actor_and_project_timezone() -> None:
 
 
 async def test_event_to_dict_is_serializable() -> None:
-    event = make_event(actor_role=ActorRole.CLIENT, actor_id=7, data={"content": "Bonjour"})
+    event = make_event(
+        actor_role=ActorRole.CLIENT, actor_id=7, data={"content": "Bonjour"}
+    )
 
     payload = event.to_dict()
 
@@ -205,7 +209,11 @@ async def test_handler_can_publish_a_follow_up_event(bus: EventBus) -> None:
         await bus.publish(
             make_event(
                 EventType.CONVERSATION_STATE_CHANGED,
-                data={"from": "NOUVELLE", "to": "EN_COURS_BOT", "trigger": event.type.value},
+                data={
+                    "from": "NOUVELLE",
+                    "to": "EN_COURS_BOT",
+                    "trigger": event.type.value,
+                },
             )
         )
 
