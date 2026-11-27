@@ -34,7 +34,7 @@
         "Quelles sont les zones de livraison ?"
       ],
       "answer": "Nous livrons à domicile à Antananarivo et dans les grandes villes : Toamasina, Mahajanga, Fianarantsoa, Antsirabe, Toliara et Antsiranana. Pour les autres localités, le colis est déposé à l'agence du transporteur la plus proche.",
-      "keywords": ["zone", "zones", "province", "ville", "villes", "où", "domicile", "toamasina", "mahajanga", "fianarantsoa", "antsirabe", "toliara", "antsiranana"]
+      "keywords": ["zone", "zones", "province", "ville", "villes", "domicile", "toamasina", "mahajanga", "fianarantsoa", "antsirabe", "toliara", "antsiranana"]
     },
     {
       "id": "livraison-frais",
@@ -154,7 +154,7 @@
         "Où déposer un article à retourner ?"
       ],
       "answer": "Demandez un conseiller : il enregistre le retour et vous envoie un bon de retour. À Antananarivo, un livreur vient récupérer le colis chez vous. En province, déposez-le à l'agence du transporteur indiquée sur le bon.",
-      "keywords": ["procédure", "comment", "renvoyer", "déposer", "bon de retour", "récupérer", "faire un retour"]
+      "keywords": ["procédure", "renvoyer", "déposer", "bon de retour", "récupérer", "faire un retour"]
     },
     {
       "id": "retour-remboursement",
@@ -370,7 +370,7 @@
         "Quelle est votre adresse ?"
       ],
       "answer": "Tsenako est une boutique 100 % en ligne, basée à Antananarivo : nous n'avons pas de magasin ouvert au public et toutes les commandes sont livrées à domicile ou à l'agence du transporteur.",
-      "keywords": ["magasin", "boutique", "adresse", "physique", "venir", "chercher", "retrait", "où"]
+      "keywords": ["magasin", "boutique", "adresse", "physique", "venir", "chercher", "retrait"]
     }
   ]
 }
