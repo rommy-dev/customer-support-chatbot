@@ -14,6 +14,7 @@ from app.core.config import settings
 from app.core.database import Base
 from app.core.security import create_access_token
 from app.events import Event, event_bus
+from app.events.handlers import register_handlers
 from app.main import app
 from app.models.user import User, UserRole  # charge aussi tous les modèles
 from app.services.rasa_client import (
@@ -113,9 +114,20 @@ def client(db: Session, fake_rasa: FakeRasa) -> Iterator[TestClient]:
     """Client HTTP dont les routes utilisent la base de test et le faux Rasa."""
     app.dependency_overrides[get_db] = lambda: db
     app.dependency_overrides[get_rasa_client] = lambda: fake_rasa
+    # Sans abonnés : la base réelle n'est jamais touchée et les tests unitaires
+    # observent les seuls événements publiés. `live_bus` les branche sur la base de test.
+    app.state.register_event_handlers = False
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()
+    app.state.register_event_handlers = True
+
+
+@pytest.fixture
+def live_bus(db: Session) -> None:
+    """Branche les vrais abonnés (journal, états, affectation) sur la base de test."""
+    factory = sessionmaker(bind=db.get_bind(), autoflush=False, expire_on_commit=False)
+    register_handlers(event_bus, factory)
 
 
 @pytest.fixture

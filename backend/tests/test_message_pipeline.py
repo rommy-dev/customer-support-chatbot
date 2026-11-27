@@ -6,8 +6,8 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
-from app.domain.state_machine import ConversationState, InvalidTransition, state_machine
-from app.events import Event, EventType, event_bus
+from app.domain.state_machine import ConversationState
+from app.events import Event, EventType
 from app.models import Conversation, Message, MessageSender, User, UserRole
 from app.services.message_service import RASA_DOWN_MESSAGE
 from tests.conftest import FakeRasa, auth_headers
@@ -314,29 +314,10 @@ def test_resuming_does_not_greet_again(
     assert fake_rasa.calls == []
 
 
-# --- Avec un abonné qui applique les transitions (aperçu de la tâche 2.7) ---------
+# --- Avec les vrais abonnés du bus (tâche 2.7) --------------------------------
 
 
-@pytest.fixture
-def apply_transitions(db: Session) -> None:
-    """Abonné minimal : applique la machine à états comme le fera le vrai abonné (2.7)."""
-
-    def handler(event: Event) -> None:
-        conversation = db.get(Conversation, event.conversation_id)
-        if conversation is None:
-            return
-        try:
-            conversation.state = state_machine.next_state(
-                conversation.state, event.type
-            )
-        except InvalidTransition:
-            return
-        db.commit()
-
-    event_bus.subscribe_all(handler)
-
-
-@pytest.mark.usefixtures("apply_transitions")
+@pytest.mark.usefixtures("live_bus")
 def test_two_misunderstandings_lead_to_an_agent_and_silence_the_bot(
     client: TestClient,
     db: Session,

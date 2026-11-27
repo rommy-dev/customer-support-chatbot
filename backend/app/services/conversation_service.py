@@ -10,9 +10,10 @@ from sqlalchemy.orm import Session
 
 from app.core.database import now
 from app.domain.state_machine import ACTIVE_STATES, ConversationState, state_machine
-from app.events import ActorRole, Event, EventType, event_bus
+from app.events import ActorRole, Event, EventType
 from app.models import Conversation, EscalationStatus, User, UserRole
 from app.services.errors import ConflictError, ForbiddenError, NotFoundError
+from app.services.publishing import publish_event
 
 
 def actor_role(user: User | None) -> ActorRole:
@@ -51,14 +52,15 @@ async def open_or_resume(db: Session, client: User) -> tuple[Conversation, bool]
         return existing, False
 
     db.refresh(conversation)
-    await event_bus.publish(
+    await publish_event(
+        db,
         Event(
             type=EventType.SESSION_STARTED,
             conversation_id=conversation.id,
             actor_role=ActorRole.CLIENT,
             actor_id=client.id,
             data={"client_id": client.id},
-        )
+        ),
     )
     return conversation, True
 
@@ -128,14 +130,15 @@ async def close(
     conversation.last_activity_at = now()
     db.commit()
 
-    await event_bus.publish(
+    await publish_event(
+        db,
         Event(
             type=EventType.CONVERSATION_CLOSED,
             conversation_id=conversation.id,
             actor_role=actor_role(actor),
             actor_id=actor.id if actor is not None else None,
             data={"closed_by": actor.role.value if actor is not None else "bot"},
-        )
+        ),
     )
 
 
@@ -152,12 +155,13 @@ async def submit_feedback(
     conversation.satisfaction = satisfaction
     db.commit()
 
-    await event_bus.publish(
+    await publish_event(
+        db,
         Event(
             type=EventType.FEEDBACK_SUBMITTED,
             conversation_id=conversation.id,
             actor_role=ActorRole.CLIENT,
             actor_id=client.id,
             data={"satisfaction": satisfaction},
-        )
+        ),
     )

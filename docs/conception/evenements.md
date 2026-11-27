@@ -46,6 +46,12 @@ Chaque événement est un objet `Event(type, conversation_id, actor_role, actor_
 
 **Auteur (`actor_role`)** : `client` pour `message.received` et `feedback.submitted`, `agent` pour une réponse, une prise en charge ou une clôture, `system` pour le bot, la machine à états et les tâches de fond.
 
+**Implémentation des abonnés** (`backend/app/events/handlers.py`, branchés au démarrage de l'application) :
+- **Journal** : il est abonné à tout et appelé en premier. Il écrit une ligne dans `conversation_events` par événement lié à une conversation. Un événement refusé par la machine à états n'est pas journalisé (RM5).
+- **Machine à états** : elle applique la table des transitions et publie `conversation.state_changed`. Elle remplit aussi `ended_at`, remet `fallback_count` à zéro (RM1) et crée l'`Escalation` en entrant dans `EN_ATTENTE_AGENT`, avant de publier `conversation.escalated`. En cas d'abandon (RM3), elle retire de la file l'escalade restée en attente.
+- **Affectation (RM2)** : sur `conversation.escalated` ou quand un agent devient disponible, elle traite la file, de la plus ancienne escalade à la plus récente. L'agent choisi est le moins chargé ; à égalité, celui dont la dernière affectation est la plus ancienne.
+- Chaque abonné a sa propre session et **commite avant de publier** l'événement suivant. Les services relisent leurs objets après chaque publication (`publish_event`).
+
 ### Exemple de chaîne d'événements : escalade après deux incompréhensions
 
 ```mermaid

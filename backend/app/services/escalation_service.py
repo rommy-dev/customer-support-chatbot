@@ -6,10 +6,11 @@ from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
 from app.core.database import now
-from app.domain.state_machine import ACTIVE_STATES, state_machine
-from app.events import ActorRole, Event, EventType, event_bus
+from app.domain.state_machine import ACTIVE_STATES, InvalidTransition, state_machine
+from app.events import ActorRole, Event, EventType
 from app.models import Conversation, Escalation, EscalationStatus, User, UserRole
 from app.services.errors import ConflictError, NotFoundError
+from app.services.publishing import publish_event
 
 AssignmentMode = Literal["auto", "manuel"]
 
@@ -77,14 +78,15 @@ async def assign(
     db.commit()
     db.refresh(escalation)
 
-    await event_bus.publish(
+    await publish_event(
+        db,
         Event(
             type=EventType.AGENT_ASSIGNED,
             conversation_id=conversation.id,
             actor_role=ActorRole.AGENT if mode == "manuel" else ActorRole.SYSTEM,
             actor_id=agent.id if mode == "manuel" else None,
             data={"escalation_id": escalation.id, "agent_id": agent.id, "mode": mode},
-        )
+        ),
     )
     return escalation
 
@@ -95,12 +97,57 @@ async def set_availability(db: Session, agent: User, is_available: bool) -> User
     db.commit()
     db.refresh(agent)
 
-    await event_bus.publish(
+    await publish_event(
+        db,
         Event(
             type=EventType.AGENT_AVAILABILITY_CHANGED,
             actor_role=ActorRole.AGENT,
             actor_id=agent.id,
             data={"agent_id": agent.id, "is_available": is_available},
-        )
+        ),
     )
     return agent
+
+
+def pick_agent(db: Session) -> User | None:
+    """RM2 : l'agent disponible le moins chargé ; à égalité, la plus ancienne affectation.
+
+    Un agent qui n'a encore jamais été affecté passe avant les autres à charge égale.
+    """
+    agents = db.scalars(
+        select(User).where(
+            User.role == UserRole.AGENT,
+            User.is_available.is_(True),
+            User.is_active.is_(True),
+        )
+    ).all()
+    if not agents:
+        return None
+
+    def priority(agent: User) -> tuple[int, float, int]:
+        last = db.scalar(
+            select(func.max(Escalation.assigned_at)).where(
+                Escalation.agent_id == agent.id
+            )
+        )
+        return (
+            active_load(db, agent.id),
+            last.timestamp() if last is not None else float("-inf"),
+            agent.id,
+        )
+
+    return min(agents, key=priority)
+
+
+async def process_queue(db: Session) -> list[Escalation]:
+    """Affecte les escalades en attente, la plus ancienne d'abord, tant qu'un agent est libre."""
+    assigned: list[Escalation] = []
+    for escalation in list_escalations(db, status=EscalationStatus.EN_ATTENTE):
+        agent = pick_agent(db)
+        if agent is None:
+            break
+        try:
+            assigned.append(await assign(db, escalation, agent, mode="auto"))
+        except (ConflictError, InvalidTransition):
+            continue  # déjà prise, ou conversation qui n'attend plus d'agent
+    return assigned
