@@ -358,9 +358,37 @@ Rectangles francs, fermes, à texte semi-gras ; la couleur dit le contexte (scè
 ### Panneau de conversation (signature)
 - **Contenant :** `ink-raised`, filet `ink-border`, rayon 14.4px, ombre « Panneau flottant » ; en-tête avec avatar rond en lumière portant l'icône bulles en encre, nom, sous-titre « Réponses préparées, en français » en `ink-muted`, et pilule « Exemple » (une conversation d'exemple est toujours étiquetée comme telle).
 - **Bulles :** client en lumière/encre alignées à droite, assistant en blanc à 9 % sur encre alignées à gauche ; max 85 % de largeur ; puces de thèmes en pilules contour sous le message d'accueil.
-- **Escalade :** ligne centrée en `ink-foreground`, 0.75rem 500, avec icône casque : c'est la seule ligne d'événement.
+- **Escalade :** ligne centrée en `ink-foreground`, 0.75rem 500, avec icône casque : c'est la seule ligne d'événement de l'exemple. Le vrai chat (espace client, ci-dessous) en a quatre.
 - **Défilement :** hauteur fixe (28rem, 32rem dès 640px) ; la liste défile (`overflow-y: auto`, `overscroll-behavior: contain`, barre fine), reste ancrée en bas à chaque nouveau message, et s'efface en haut par un masque (`mask-image: linear-gradient(to bottom, transparent, black 2.5rem)`).
 - **Rejeu :** 4 lignes visibles d'emblée, la suite se rejoue quand 40 % du panneau est visible ; indicateur de saisie (trois points pulsés décalés de 160ms) avant chaque réponse ; à la fin, 3,5 s de pause, fondu de la liste (400ms) puis reprise du début, en boucle infinie (aucun bouton).
+
+### Espace client : conversation plein écran (`/client`)
+La conversation est l'écran entier, posée sur la scène encre comme une messagerie. Ce n'est pas un widget dans un tableau de bord.
+- **Cadre :** `bg-ink` du haut en bas (`h-svh`) ; seule la liste défile, le compositeur reste en bas. Pas de barre du haut.
+  - Un faisceau très doux (radial, lumière à 12 %) tombe du haut sur la colonne.
+  - L'espace porte la classe `dark` : les composants shadcn y prennent les jetons sombres, avec l'anneau de focus en lumière (`--sidebar-ring: ink-foreground`).
+- **Menu (shadcn) :** sur desktop (≥ 768px), une sidebar fixe de 16rem (`Sidebar collapsible="none"`, fond `sidebar` sombre, filet à droite). Sur mobile, le même menu dans un `Drawer` qui glisse depuis la gauche, ouvert par un bouton menu placé à gauche du bandeau. Contenu, de haut en bas :
+  - logotype ;
+  - « Nouvelle conversation » (si la conversation en cours est encore active, elle est gardée et un toast le dit, RM4) ;
+  - « Accueil » (page publique) ;
+  - « Historique », pour l'instant un encadré en pointillés « Bientôt disponible » ;
+  - tout en bas : avatar à initiales, nom et rôle, puis « Déconnexion ».
+- **Bandeau « qui répond » :** pleine largeur, sous la navbar : avatar rond de 40px, nom en 600, sous-titre `ink-muted`, pilule « En direct » / « Reconnexion… » à droite. Quatre personnes :
+  - assistant : avatar lumière, icône bulles ;
+  - file d'attente : contour, icône casque ;
+  - conseiller nommé : avatar lumière, initiales ;
+  - fin : contour, coche.
+
+  Le changement de personne se fait en fondu de 300ms, seulement au passage de main, jamais au chargement.
+- **Fil :** colonne de 44rem ancrée en bas, effacée en haut par un masque de 1.5rem.
+  - Bulles du panneau signature. Le nom du conseiller (ou « Assistant » après la reprise) est posé au-dessus du premier message d'une suite.
+  - L'heure en 0.7rem `ink-muted` tabulaire, à la fin de chaque suite.
+  - Les nouveaux messages entrent en fondu et montée de 0.5rem, en 500ms ; ce qui est déjà là au chargement ne s'anime pas.
+- **Lignes d'événement :** trois lignes centrées en caption avec icône (casque pour « a rejoint la conversation » et « transmise à un conseiller », coche pour « conversation terminée »). Les messages système, comme l'assistant indisponible, sont un encadré à gauche avec un filet `ink-border` et une icône info, en 0.875rem.
+- **Réponses rapides :** pilules contour de 36px sous le dernier message du bot. « Parler à un conseiller » s'ajoute après une incompréhension ou un message système.
+- **Compositeur :** champ `ink-raised` à filet `ink-border` ; bouton `inverse` « Envoyer ». À vide, le bouton est en contour `ink-border`, jamais en gris plein.
+- **Fin de conversation :** le compositeur est remplacé par la notation de 1 à 5, sur des rectangles de 44px, la note choisie en lumière. Le bouton citron « Envoyer mon avis » est la seule action principale, avec un lien « Passer » à côté. Une fois la conversation fermée, le citron passe à « Nouvelle conversation ».
+- **Focus sur l'encre :** anneau en `ink-foreground` (`.bg-ink :focus-visible`), car l'anneau `ring` gris y manque de contraste.
 
 ### Mouvement
 - **Courbe unique :** `ease-out-expo` (cubic-bezier(0.16, 1, 0.3, 1)).

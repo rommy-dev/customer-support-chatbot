@@ -180,6 +180,10 @@
     outline: 2px solid var(--ring);
     outline-offset: 3px;
   }
+  /* Sur la scène encre, l'anneau gris manque de contraste : focus en lumière. */
+  .bg-ink :focus-visible {
+    outline-color: var(--ink-foreground);
+  }
   /* Ancres : laisser la place à la navbar collante */
   [id] {
     scroll-margin-top: 5rem;

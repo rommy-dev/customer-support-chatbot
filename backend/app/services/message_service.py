@@ -46,9 +46,17 @@ ESCALATION_INTENTS = {
 GOODBYE_INTENT = "goodbye"
 GREETING_PAYLOAD = "/greet"
 
+# Bouton « Parler à un conseiller » de l'interface : escalade directe, sans Rasa.
+# C'est le recours quand l'assistant est indisponible (RM1, demande explicite).
+REQUEST_HUMAN_PAYLOAD = "/request_human"
+ESCALATED_MESSAGE = (
+    "Je vous mets en relation avec un conseiller. Il verra tout notre échange : "
+    "vous n'aurez pas à vous répéter."
+)
+
 RASA_DOWN_MESSAGE = (
     "Notre assistant est momentanément indisponible. "
-    "Réessayez dans un instant ou demandez à parler à un conseiller."
+    "Réessayez dans un instant, ou demandez à parler à un conseiller."
 )
 WAITING_MESSAGE = "Un conseiller va vous répondre dans quelques instants."
 
@@ -205,6 +213,20 @@ async def handle_client_message(
 
     # 2. Un humain est attendu ou présent : pas de bot.
     if conversation.state in HUMAN_STATES:
+        return created
+
+    # 2 bis. Demande directe d'un conseiller (bouton de l'interface) : pas besoin de Rasa.
+    if content.strip() == REQUEST_HUMAN_PAYLOAD:
+        message.intent = "request_human"
+        message.confidence = 1.0
+        conversation.fallback_count = 0
+        db.commit()
+        data = {"reason": EscalationReason.REQUEST_HUMAN.value}
+        await publish(db, conversation, EventType.ESCALATION_REQUESTED, data)
+        created.append(
+            save_message(db, conversation, MessageSender.BOT, ESCALATED_MESSAGE)
+        )
+        await publish_sent(db, conversation, created[-1], None)
         return created
 
     # 3. Rasa
