@@ -1,8 +1,9 @@
 """Connexion SQLAlchemy 2.0 : engine, fabrique de sessions et classe de base des modèles."""
 
 from datetime import datetime
+from enum import StrEnum
 
-from sqlalchemy import DateTime, MetaData, create_engine, event
+from sqlalchemy import DateTime, Enum, MetaData, create_engine, event
 from sqlalchemy.engine import Dialect, Engine
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 from sqlalchemy.types import TypeDecorator
@@ -68,3 +69,15 @@ class TZDateTime(TypeDecorator[datetime]):
         self, value: datetime | None, dialect: Dialect
     ) -> datetime | None:
         return value.replace(tzinfo=settings.tz) if value is not None else None
+
+
+def str_enum(enum_cls: type[StrEnum], name: str, length: int = 20) -> Enum:
+    """Colonne d'énumération portable : VARCHAR + contrainte CHECK sur les valeurs (SQLite)."""
+    return Enum(
+        enum_cls,
+        name=name,
+        native_enum=False,
+        create_constraint=True,
+        values_callable=lambda members: [member.value for member in members],
+        length=length,
+    )
