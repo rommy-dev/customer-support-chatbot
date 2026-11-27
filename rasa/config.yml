@@ -1,50 +1,53 @@
-# The config recipe.
+# Configuration du modèle Rasa de l'assistant Tsenako.
 # https://rasa.com/docs/rasa/model-configuration/
 recipe: default.v1
 
-# The assistant project unique identifier
-# This default value must be replaced with a unique assistant name within your deployment
+# Identifiant unique de l'assistant (généré par rasa init).
 assistant_id: 20261127-000532-proper-bracket
 
-# Configuration for Rasa NLU.
-# https://rasa.com/docs/rasa/nlu/components/
-language: en
+language: fr
 
-pipeline: null
-# # No configuration for the NLU pipeline was provided. The following default pipeline was used to train your model.
-# # If you'd like to customize it, uncomment and adjust the pipeline.
-# # See https://rasa.com/docs/rasa/tuning-your-model for more information.
-#   - name: WhitespaceTokenizer
-#   - name: RegexFeaturizer
-#   - name: LexicalSyntacticFeaturizer
-#   - name: CountVectorsFeaturizer
-#   - name: CountVectorsFeaturizer
-#     analyzer: char_wb
-#     min_ngram: 1
-#     max_ngram: 4
-#   - name: DIETClassifier
-#     epochs: 100
-#     constrain_similarities: true
-#   - name: EntitySynonymMapper
-#   - name: ResponseSelector
-#     epochs: 100
-#     constrain_similarities: true
-#   - name: FallbackClassifier
-#     threshold: 0.3
-#     ambiguity_threshold: 0.1
+# ── NLU ───────────────────────────────────────────────────────────────────
+pipeline:
+  # Découpe en mots sur les espaces (suffisant pour le français, sans modèle externe).
+  - name: WhitespaceTokenizer
+  # Caractéristiques issues des regex (order_id, email) et de la lookup faq_topic.
+  # Insensible à la casse : « cmd-10234 » et « mvola » sont reconnus.
+  - name: RegexFeaturizer
+    case_sensitive: false
+    use_lookup_tables: true
+    use_regexes: true
+  - name: LexicalSyntacticFeaturizer
+  # Sac de mots…
+  - name: CountVectorsFeaturizer
+  # … et n-grammes de caractères : robustesse aux fautes et aux accents oubliés.
+  - name: CountVectorsFeaturizer
+    analyzer: char_wb
+    min_ngram: 1
+    max_ngram: 4
+  # Classification de l'intention et extraction des entités en un seul modèle.
+  - name: DIETClassifier
+    epochs: 100
+    constrain_similarities: true
+  # Ramène « colis », « MVola »… aux 6 valeurs canoniques de faq_topic.
+  - name: EntitySynonymMapper
+  # Confiance < 0,4 → intention nlu_fallback (RM1). Même seuil que FALLBACK_THRESHOLD
+  # côté backend. ambiguity_threshold : écart minimal entre les 2 meilleures intentions.
+  - name: FallbackClassifier
+    threshold: 0.4
+    ambiguity_threshold: 0.1
 
-# Configuration for Rasa Core.
-# https://rasa.com/docs/rasa/core/policies/
-policies: null
-# # No configuration for policies was provided. The following default policies were used to train your model.
-# # If you'd like to customize them, uncomment and adjust the policies.
-# # See https://rasa.com/docs/rasa/policies for more information.
-#   - name: MemoizationPolicy
-#   - name: RulePolicy
-#   - name: UnexpecTEDIntentPolicy
-#     max_history: 5
-#     epochs: 100
-#   - name: TEDPolicy
-#     max_history: 5
-#     epochs: 100
-#     constrain_similarities: true
+# ── Dialogue ──────────────────────────────────────────────────────────────
+policies:
+  # Rejoue exactement les stories apprises.
+  - name: MemoizationPolicy
+  # Rules (FAQ, escalade, fallback) et formulaire order_status_form.
+  - name: RulePolicy
+    core_fallback_threshold: 0.3
+    core_fallback_action_name: action_default_fallback
+    enable_fallback_prediction: true
+  # Généralise aux enchaînements qui ne sont pas dans les stories.
+  - name: TEDPolicy
+    max_history: 5
+    epochs: 100
+    constrain_similarities: true
