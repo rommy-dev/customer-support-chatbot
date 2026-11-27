@@ -1,20 +1,25 @@
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { useAuthStore } from "@/stores/auth-store"
 
 interface PagePlaceholderProps {
   title: string
   description: string
 }
 
-/** Page temporaire, remplacée par la vraie page dans une tâche suivante. */
+/** Page temporaire d'un espace, remplacée par la vraie page dans une tâche suivante. */
 export function PagePlaceholder({ title, description }: PagePlaceholderProps) {
+  const user = useAuthStore((state) => state.user)
   return (
-    <main className="flex min-h-svh items-center justify-center p-4">
+    <div className="flex justify-center py-16">
       <Card className="w-full max-w-md">
         <CardHeader>
           <CardTitle>{title}</CardTitle>
-          <CardDescription>{description}</CardDescription>
+          <CardDescription>
+            {user && <>Bonjour {user.name}. </>}
+            {description}
+          </CardDescription>
         </CardHeader>
       </Card>
-    </main>
+    </div>
   )
 }
