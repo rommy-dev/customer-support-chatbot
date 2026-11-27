@@ -1,13 +1,26 @@
 version: "3.1"
 
+# Règles de base (politesses, hors périmètre).
+# Complétées à la tâche 1.10 : FAQ, fallback (RM1), escalade, order_status_form.
+
 rules:
 
-- rule: Say goodbye anytime the user says goodbye
+- rule: Accueillir le client
+  steps:
+  - intent: greet
+  - action: utter_greet
+
+- rule: Dire au revoir
   steps:
   - intent: goodbye
   - action: utter_goodbye
 
-- rule: Say 'I am a bot' anytime the user challenges
+- rule: Répondre à un remerciement
   steps:
-  - intent: bot_challenge
-  - action: utter_iamabot
+  - intent: thank
+  - action: utter_you_are_welcome
+
+- rule: Recadrer une demande hors périmètre
+  steps:
+  - intent: out_of_scope
+  - action: utter_out_of_scope
