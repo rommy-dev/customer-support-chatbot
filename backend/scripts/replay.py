@@ -32,13 +32,15 @@ from app.services.rasa_client import FALLBACK_INTENT
 S = ConversationState
 E = EventType
 
-# Boutons de l'accueil (utter_greet dans rasa/domain.yml).
-GREETING = "Bonjour et bienvenue chez Tsenako ! Je suis votre assistant. Quel est l'objet de votre demande ?"
+# Accueil et boutons identiques à utter_greet (rasa/domain.yml).
+GREETING = "Bonjour, je suis l'assistant Tsenako. Sur quel sujet puis-je vous aider ?"
 GREETING_BUTTONS = [
     {"title": "Livraison", "payload": '/ask_faq{"faq_topic": "livraison"}'},
     {"title": "Commande", "payload": "/ask_order_status"},
     {"title": "Retour", "payload": '/ask_faq{"faq_topic": "retour"}'},
     {"title": "Paiement", "payload": '/ask_faq{"faq_topic": "paiement"}'},
+    {"title": "Compte", "payload": '/ask_faq{"faq_topic": "compte"}'},
+    {"title": "Horaires", "payload": '/ask_faq{"faq_topic": "horaires"}'},
 ]
 ESCALATED = (
     "Je vous mets en relation avec un conseiller. Il verra tout notre échange : "
