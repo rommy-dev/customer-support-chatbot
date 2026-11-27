@@ -1,0 +1,111 @@
+version: "3.1"
+
+# Vocabulaire de l'entité faq_topic.
+# - lookup : toutes les formes que l'on peut rencontrer dans un message ; utilisée
+#   comme caractéristique par RegexFeaturizer pour aider DIET à repérer l'entité.
+# - synonym : ramène chaque forme à l'une des 6 valeurs canoniques, qui sont aussi
+#   les clés "topics" de knowledge_base/faq.json (EntitySynonymMapper, insensible
+#   à la casse).
+
+nlu:
+
+- lookup: faq_topic
+  examples: |
+    - livraison
+    - livraisons
+    - livrer
+    - livrez
+    - livreur
+    - colis
+    - frais de port
+    - transporteur
+    - commande
+    - commandes
+    - annulation
+    - retour
+    - retours
+    - retourner
+    - remboursement
+    - remboursé
+    - rembourser
+    - échange
+    - échanger
+    - rendre
+    - paiement
+    - paiements
+    - payer
+    - mvola
+    - orange money
+    - airtel money
+    - mobile money
+    - carte bancaire
+    - facture
+    - compte
+    - inscription
+    - mot de passe
+    - connecter
+    - connexion
+    - horaires
+    - horaire
+    - heures d'ouverture
+    - ouvert
+    - ouverts
+    - contacter
+    - téléphone
+    - boutique
+    - magasin
+
+- synonym: livraison
+  examples: |
+    - livraisons
+    - livrer
+    - livrez
+    - livreur
+    - colis
+    - frais de port
+    - transporteur
+
+- synonym: commande
+  examples: |
+    - commandes
+    - annulation
+
+- synonym: retour
+  examples: |
+    - retours
+    - retourner
+    - remboursement
+    - remboursé
+    - rembourser
+    - échange
+    - échanger
+    - rendre
+
+- synonym: paiement
+  examples: |
+    - paiements
+    - payer
+    - mvola
+    - orange money
+    - airtel money
+    - mobile money
+    - carte bancaire
+    - facture
+
+- synonym: compte
+  examples: |
+    - inscription
+    - mot de passe
+    - connecter
+    - connexion
+
+- synonym: horaires
+  examples: |
+    - horaire
+    - heures d'ouverture
+    - ouvert
+    - ouverts
+    - contacter
+    - téléphone
+    - boutique
+    - magasin

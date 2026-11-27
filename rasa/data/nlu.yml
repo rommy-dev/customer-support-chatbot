@@ -1,91 +1,270 @@
 version: "3.1"
 
+# Données d'entraînement NLU de l'assistant Tsenako (français).
+# Source : docs/conception/intentions.md. Le vocabulaire de faq_topic
+# (table de correspondance + synonymes) est dans data/lookups/faq_topics.yml.
+# nlu_fallback n'est pas une intention entraînée : FallbackClassifier la produit
+# quand la confiance est sous le seuil (config.yml).
+
 nlu:
+
+# ── Politesses ────────────────────────────────────────────────────────────
+
 - intent: greet
   examples: |
-    - hey
-    - hello
-    - hi
-    - hello there
-    - good morning
-    - good evening
-    - moin
-    - hey there
-    - let's go
-    - hey dude
-    - goodmorning
-    - goodevening
-    - good afternoon
+    - Bonjour
+    - bonjour !
+    - Salut
+    - Bonsoir
+    - Coucou
+    - Hello
+    - Bonjour, j'ai une question
+    - Bonsoir, j'ai besoin d'aide
+    - Salut, vous pouvez m'aider ?
+    - Bonjour Tsenako
+    - Salama
+    - Bonjour, je voudrais un renseignement
+    - bjr
+    - slt
 
 - intent: goodbye
   examples: |
-    - cu
-    - good by
-    - cee you later
-    - good night
-    - bye
-    - goodbye
-    - have a nice day
-    - see you around
-    - bye bye
-    - see you later
+    - Au revoir
+    - Bonne journée
+    - Bonne soirée
+    - C'est tout, merci
+    - À bientôt
+    - Bye
+    - Salut, à plus
+    - Je n'ai plus de questions
+    - Ce sera tout
+    - On s'arrête là
+    - Je vous laisse, au revoir
+    - À la prochaine
+    - Veloma
+    - bonne fin de journée
+
+- intent: thank
+  examples: |
+    - Merci
+    - Merci beaucoup
+    - Super, merci pour l'info
+    - Merci bien
+    - Je vous remercie
+    - Merci pour votre aide
+    - Parfait, merci
+    - Top, merci
+    - Merci, c'est très clair
+    - Mille mercis
+    - Misaotra
+    - mrc
+    - Merci pour la réponse rapide
 
 - intent: affirm
   examples: |
-    - yes
-    - y
-    - indeed
-    - of course
-    - that sounds good
-    - correct
+    - Oui
+    - oui
+    - D'accord
+    - Exactement
+    - Oui, c'est ça
+    - Tout à fait
+    - Bien sûr
+    - Ok
+    - Ouais
+    - Absolument
+    - C'est correct
+    - Oui s'il vous plaît
+    - Volontiers
+    - Eny
 
 - intent: deny
   examples: |
-    - no
-    - n
-    - never
-    - I don't think so
-    - don't like that
-    - no way
-    - not really
+    - Non
+    - non
+    - Pas du tout
+    - Non merci
+    - Non, ce n'est pas ça
+    - Pas vraiment
+    - Jamais
+    - Non, ça ira
+    - Ce n'est pas ma question
+    - Absolument pas
+    - Nan
+    - Non, pas maintenant
+    - Tsia
 
-- intent: mood_great
-  examples: |
-    - perfect
-    - great
-    - amazing
-    - feeling like a king
-    - wonderful
-    - I am feeling very good
-    - I am great
-    - I am amazing
-    - I am going to save the world
-    - super stoked
-    - extremely good
-    - so so perfect
-    - so good
-    - so perfect
+# ── Questions couvertes par la FAQ (knowledge_base/faq.json) ──────────────
 
-- intent: mood_unhappy
+- intent: ask_faq
   examples: |
-    - my day was horrible
-    - I am sad
-    - I don't feel very well
-    - I am disappointed
-    - super sad
-    - I'm so sad
-    - sad
-    - very sad
-    - unhappy
-    - not good
-    - not very good
-    - extremly sad
-    - so saad
-    - so sad
+    - Quels sont les délais de [livraison](faq_topic) ?
+    - Combien coûte la [livraison](faq_topic) ?
+    - Vous [livrez]{"entity": "faq_topic", "value": "livraison"} en province ?
+    - Mon [colis]{"entity": "faq_topic", "value": "livraison"} arrive en combien de jours ?
+    - Quels sont les frais de [livraison](faq_topic) à Antananarivo ?
+    - Est-ce que vous [livrez]{"entity": "faq_topic", "value": "livraison"} à Toamasina ?
+    - La [livraison](faq_topic) est gratuite à partir de combien ?
+    - Que se passe-t-il si je suis absent quand le [livreur]{"entity": "faq_topic", "value": "livraison"} passe ?
+    - Vous [livrez]{"entity": "faq_topic", "value": "livraison"} le dimanche ?
+    - c'est combien la [livraison](faq_topic) en province
+    - Comment annuler ma [commande](faq_topic) ?
+    - Puis-je modifier ma [commande](faq_topic) ?
+    - Où trouver mon numéro de [commande](faq_topic) ?
+    - Combien de temps pour préparer une [commande](faq_topic) ?
+    - Je me suis trompé d'article dans ma [commande](faq_topic), je peux changer ?
+    - Est-ce que l'[annulation]{"entity": "faq_topic", "value": "commande"} est gratuite ?
+    - Que veut dire en préparation pour une [commande](faq_topic) ?
+    - Comment [retourner]{"entity": "faq_topic", "value": "retour"} un article ?
+    - Quelles sont les conditions de [retour](faq_topic) ?
+    - Comment se passe le [remboursement]{"entity": "faq_topic", "value": "retour"} ?
+    - Quand serai-je [remboursé]{"entity": "faq_topic", "value": "retour"} ?
+    - Le [retour](faq_topic) est-il gratuit ?
+    - Puis-je [échanger]{"entity": "faq_topic", "value": "retour"} un article contre un autre ?
+    - J'ai combien de jours pour faire un [retour](faq_topic) ?
+    - le produit ne me plait pas, je peux le [rendre]{"entity": "faq_topic", "value": "retour"} ?
+    - Vous acceptez [Mobile Money]{"entity": "faq_topic", "value": "paiement"} ?
+    - Vous prenez [MVola]{"entity": "faq_topic", "value": "paiement"} ?
+    - vous prenez [mvola]{"entity": "faq_topic", "value": "paiement"} ?
+    - [Orange Money]{"entity": "faq_topic", "value": "paiement"}, c'est accepté ?
+    - Quels moyens de [paiement](faq_topic) acceptez-vous ?
+    - Le [paiement](faq_topic) à la réception est possible ?
+    - Ça marche comment avec [Airtel Money]{"entity": "faq_topic", "value": "paiement"} ?
+    - La [carte bancaire]{"entity": "faq_topic", "value": "paiement"}, c'est sécurisé chez vous ?
+    - Comment obtenir ma [facture]{"entity": "faq_topic", "value": "paiement"} ?
+    - Mon [paiement](faq_topic) a été refusé, que faire ?
+    - Je peux [payer]{"entity": "faq_topic", "value": "paiement"} en espèces ?
+    - Comment créer un [compte](faq_topic) ?
+    - J'ai oublié mon [mot de passe]{"entity": "faq_topic", "value": "compte"}
+    - Je n'arrive pas à me [connecter]{"entity": "faq_topic", "value": "compte"}
+    - Comment modifier les informations de mon [compte](faq_topic) ?
+    - L'[inscription]{"entity": "faq_topic", "value": "compte"} est gratuite ?
+    - Comment supprimer mon [compte](faq_topic) ?
+    - À quoi sert un [compte](faq_topic) client ?
+    - mdp oublié, comment je fais pour mon [compte](faq_topic) ?
+    - Quels sont vos [horaires](faq_topic) ?
+    - Le service client est [ouvert]{"entity": "faq_topic", "value": "horaires"} le samedi ?
+    - Comment vous [contacter]{"entity": "faq_topic", "value": "horaires"} ?
+    - Quel est votre numéro de [téléphone]{"entity": "faq_topic", "value": "horaires"} ?
+    - Avez-vous une [boutique]{"entity": "faq_topic", "value": "horaires"} physique ?
+    - Vous êtes [ouverts]{"entity": "faq_topic", "value": "horaires"} à quelle heure ?
+    - Quelles sont vos [heures d'ouverture]{"entity": "faq_topic", "value": "horaires"} ?
+    - Je peux passer au [magasin]{"entity": "faq_topic", "value": "horaires"} ?
+    - [Livraison]{"entity": "faq_topic", "value": "livraison"}
+    - [Paiement]{"entity": "faq_topic", "value": "paiement"}
+    - [Retour]{"entity": "faq_topic", "value": "retour"}
+    - [Compte]{"entity": "faq_topic", "value": "compte"}
+    - [Horaires]{"entity": "faq_topic", "value": "horaires"}
+    - J'ai une question sur la [livraison](faq_topic)
+    - J'ai une question sur le [paiement](faq_topic)
+    - Une question sur mon [compte](faq_topic)
 
-- intent: bot_challenge
+# ── Suivi de commande (order_status_form) ─────────────────────────────────
+
+- intent: ask_order_status
   examples: |
-    - are you a bot?
-    - are you a human?
-    - am I talking to a bot?
-    - am I talking to a human?
+    - Où en est ma [commande](faq_topic) ?
+    - Je veux suivre ma [commande](faq_topic)
+    - Je veux suivre la [commande](faq_topic) [CMD-10234](order_id)
+    - Mon [colis]{"entity": "faq_topic", "value": "livraison"} n'est pas arrivé
+    - Quel est le statut de ma [commande](faq_topic) ?
+    - Où en est la [commande](faq_topic) [CMD-10007](order_id) ?
+    - Ma [commande](faq_topic) [CMD-10512](order_id) est-elle expédiée ?
+    - Suivi de [commande](faq_topic)
+    - Je n'ai toujours pas reçu ma [commande](faq_topic)
+    - Pouvez-vous vérifier ma [commande](faq_topic) [CMD-10389](order_id) ?
+    - Quand vais-je recevoir ma [commande](faq_topic) ?
+    - Ma [commande](faq_topic) a-t-elle été expédiée ?
+    - Je voudrais connaître l'état de ma [commande](faq_topic)
+    - statut [CMD-10871](order_id)
+    - ma [commande](faq_topic) est où ?
+    - [Commande]{"entity": "faq_topic", "value": "commande"}
+    - Est-ce que ma [commande](faq_topic) [CMD-10045](order_id) est livrée ?
+    - Où est mon [colis]{"entity": "faq_topic", "value": "livraison"} [CMD-10777](order_id) ?
+
+# ── Réponse à une question du bot (remplit les slots) ─────────────────────
+
+- intent: inform
+  examples: |
+    - [CMD-10234](order_id)
+    - [CMD-10007](order_id)
+    - C'est la [commande](faq_topic) [CMD-10007](order_id)
+    - Mon numéro de [commande](faq_topic) est [CMD-10456](order_id)
+    - Le numéro c'est [CMD-10923](order_id)
+    - Voici le numéro : [CMD-10118](order_id)
+    - [Commande]{"entity": "faq_topic", "value": "commande"} [CMD-10671](order_id)
+    - Il s'agit de [CMD-10302](order_id)
+    - c'est [CMD-10590](order_id)
+    - mon email est [rakoto@example.com](email)
+    - [hery.rasoa@example.com](email)
+    - Mon adresse email : [fanja.andria@example.mg](email)
+    - Vous pouvez me joindre à [tiana+tsenako@example.com](email)
+    - C'est [nirina.rabe@example.org](email)
+    - J'ai commandé avec l'adresse [mamy.ravelo@example.com](email)
+
+# ── Escalade (RM1) ────────────────────────────────────────────────────────
+
+- intent: request_human
+  examples: |
+    - Je veux parler à un humain
+    - Passez-moi un conseiller
+    - Un agent svp
+    - Je voudrais parler à une vraie personne
+    - Est-ce que je peux parler à quelqu'un ?
+    - Mettez-moi en relation avec un conseiller
+    - Je veux un conseiller
+    - Un humain s'il vous plaît
+    - Je préfère parler à une personne
+    - Transférez-moi au service client
+    - Je veux parler à un agent
+    - Vous n'êtes pas un humain, passez-moi quelqu'un
+    - conseiller
+    - Je souhaite être contacté par un conseiller
+    - Il me faut un vrai interlocuteur
+
+- intent: complain
+  examples: |
+    - C'est inadmissible
+    - Mon [colis]{"entity": "faq_topic", "value": "livraison"} est arrivé cassé
+    - Je suis très déçu du service
+    - Le produit est arrivé abîmé
+    - Je veux porter réclamation
+    - C'est la troisième fois que j'attends, c'est scandaleux
+    - J'ai reçu le mauvais article
+    - Votre service est nul
+    - Je suis mécontent de ma [commande](faq_topic)
+    - L'article ne fonctionne pas, je suis furieux
+    - On m'a débité sans m'envoyer la [commande](faq_topic), c'est honteux
+    - Le [livreur]{"entity": "faq_topic", "value": "livraison"} a été très désagréable
+    - Il manque un article dans mon [colis]{"entity": "faq_topic", "value": "livraison"}
+    - Je veux déposer une plainte
+    - Le produit est défectueux dès le premier jour
+
+# ── Hors périmètre ────────────────────────────────────────────────────────
+
+- intent: out_of_scope
+  examples: |
+    - Quel temps fait-il ?
+    - Raconte-moi une blague
+    - Qui a gagné le match ?
+    - Tu peux m'écrire un poème ?
+    - Quelle est la capitale de la France ?
+    - Tu aimes la musique ?
+    - Donne-moi une recette de romazava
+    - Quel âge as-tu ?
+    - C'est quoi le sens de la vie ?
+    - Tu peux faire mes devoirs ?
+    - Quel est le cours de l'euro aujourd'hui ?
+    - Qui est le président ?
+    - Tu connais un bon restaurant à Tana ?
+    - Parle-moi de football
+    - Traduis cette phrase en anglais
+
+# ── Entités extraites par expression régulière ────────────────────────────
+
+- regex: order_id
+  examples: |
+    - CMD-\d{5}
+
+- regex: email
+  examples: |
+    - [\w.+-]+@[\w-]+\.[\w.]+

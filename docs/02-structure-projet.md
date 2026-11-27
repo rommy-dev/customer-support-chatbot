@@ -38,7 +38,7 @@ customer-support-chatbot/
 │   ├── credentials.yml           # Canal REST
 │   ├── data/
 │   │   ├── nlu.yml               # Exemples d'entraînement par intention
-│   │   ├── lookups/faq_topics.txt
+│   │   ├── lookups/faq_topics.yml # Lookup + synonymes de faq_topic (Rasa 3 : format YAML)
 │   │   ├── rules.yml
 │   │   └── stories.yml
 │   ├── actions/
