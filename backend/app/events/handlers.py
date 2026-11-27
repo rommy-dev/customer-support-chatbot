@@ -1,4 +1,4 @@
-"""Abonnés du bus : journal (RM5), machine à états, affectation des agents (RM2).
+"""Abonnés du bus : journal (RM5), machine à états, affectation (RM2), WebSocket.
 
 Chaque abonné ouvre sa propre session (les événements viennent des routes, du
 WebSocket ou des tâches de fond) et **commite avant de publier** un événement de
@@ -34,8 +34,13 @@ from app.models import (
     Escalation,
     EscalationReason,
     EscalationStatus,
+    Message,
+    UserRole,
 )
+from app.schemas.conversation import ConversationRead, MessageRead
+from app.schemas.escalation import EscalationRead
 from app.services import escalation_service
+from app.ws.manager import ConnectionManager, conversation_room, envelope, role_room
 
 logger = logging.getLogger(__name__)
 
@@ -192,13 +197,109 @@ class AssignmentHandler:
             logger.info("%d escalade(s) affectée(s) automatiquement", len(assigned))
 
 
-def register_handlers(bus: EventBus, session_factory: SessionFactory) -> None:
-    """Branche les abonnés sur le bus, dans l'ordre voulu (appelé au démarrage)."""
+# Salles de diffusion de chaque événement (catalogue des événements, colonne « Abonnés »).
+CONVERSATION = "conversation"
+AGENTS = role_room(UserRole.AGENT)
+ADMINS = role_room(UserRole.ADMIN)
+WS_ROUTES: dict[EventType, tuple[str, ...]] = {
+    EventType.SESSION_STARTED: (ADMINS,),
+    EventType.MESSAGE_RECEIVED: (CONVERSATION,),
+    EventType.MESSAGE_SENT: (CONVERSATION,),
+    EventType.CONVERSATION_STATE_CHANGED: (CONVERSATION, AGENTS, ADMINS),
+    EventType.CONVERSATION_ESCALATED: (AGENTS, ADMINS),
+    EventType.AGENT_ASSIGNED: (CONVERSATION, AGENTS, ADMINS),
+    EventType.AGENT_AVAILABILITY_CHANGED: (AGENTS, ADMINS),
+    EventType.CONVERSATION_CLOSED: (CONVERSATION, ADMINS),
+    EventType.FEEDBACK_SUBMITTED: (ADMINS,),
+    EventType.SESSION_TIMEOUT: (CONVERSATION, ADMINS),
+}
+
+
+class WebSocketHandler:
+    """Pousse les événements vers les navigateurs connectés, dans les bonnes salles.
+
+    Les données de l'événement sont complétées (message, conversation, escalade
+    sérialisés comme dans l'API REST) pour que le navigateur n'ait rien à recharger.
+    """
+
+    def __init__(
+        self, manager: ConnectionManager, session_factory: SessionFactory
+    ) -> None:
+        self.manager = manager
+        self.session_factory = session_factory
+
+    def _update_rooms(self, event: Event) -> None:
+        """Nouveaux membres d'une salle : le client à l'ouverture, l'agent affecté."""
+        if event.conversation_id is None:
+            return
+        room = conversation_room(event.conversation_id)
+        if event.type is EventType.SESSION_STARTED and event.actor_id is not None:
+            self.manager.join_user(event.actor_id, room)
+        elif event.type is EventType.AGENT_ASSIGNED:
+            self.manager.join_user(int(event.data["agent_id"]), room)
+
+    async def handle(self, event: Event) -> None:
+        self._update_rooms(event)
+        rooms = [
+            conversation_room(event.conversation_id) if room == CONVERSATION else room
+            for room in WS_ROUTES.get(event.type, ())
+            if room != CONVERSATION or event.conversation_id is not None
+        ]
+        if not rooms:
+            return
+        message = envelope(
+            event.type.value, event.conversation_id, self._enrich(event), event.ts
+        )
+        message["actor"] = {"role": event.actor_role.value, "id": event.actor_id}
+        await self.manager.broadcast(rooms, message)
+
+    def _enrich(self, event: Event) -> dict:
+        data = dict(event.data)
+        with self.session_factory() as db:
+            message_id = data.get("message_id")
+            if message_id is not None and (message := db.get(Message, message_id)):
+                data["message"] = MessageRead.model_validate(message).model_dump(
+                    mode="json"
+                )
+            escalation_id = data.get("escalation_id")
+            if escalation_id is not None and (
+                escalation := db.get(Escalation, escalation_id)
+            ):
+                data["escalation"] = EscalationRead.model_validate(
+                    escalation
+                ).model_dump(mode="json")
+            if event.type in (
+                EventType.CONVERSATION_STATE_CHANGED,
+                EventType.AGENT_ASSIGNED,
+                EventType.CONVERSATION_CLOSED,
+                EventType.SESSION_TIMEOUT,
+            ) and (conversation := db.get(Conversation, event.conversation_id)):
+                data["conversation"] = ConversationRead.model_validate(
+                    conversation
+                ).model_dump(mode="json")
+        return data
+
+
+def register_handlers(
+    bus: EventBus,
+    session_factory: SessionFactory,
+    manager: ConnectionManager | None = None,
+) -> None:
+    """Branche les abonnés sur le bus, dans l'ordre voulu (appelé au démarrage).
+
+    Ordre pour un même événement : journal, diffusion WebSocket, machine à états,
+    affectation. Le navigateur reçoit donc toujours la cause avant ses conséquences
+    (ex. `conversation.escalated`, puis `agent.assigned`, puis `state_changed`).
+    """
     journal = JournalHandler(session_factory)
     states = StateMachineHandler(bus, session_factory)
     assignment = AssignmentHandler(session_factory)
 
     bus.subscribe_all(journal.handle)
+    if manager is not None:
+        websocket = WebSocketHandler(manager, session_factory)
+        for event_type in WS_ROUTES:
+            bus.subscribe(event_type, websocket.handle)
     for event_type in sorted(STATE_TRIGGERS):
         bus.subscribe(event_type, states.handle)
     bus.subscribe(EventType.CONVERSATION_ESCALATED, assignment.handle)

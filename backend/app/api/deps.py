@@ -21,6 +21,12 @@ def get_db() -> Iterator[Session]:
 
 DbSession = Annotated[Session, Depends(get_db)]
 
+
+def get_session_factory() -> Callable[[], Session]:
+    """Fabrique de sessions pour le WebSocket : une session par message reçu."""
+    return SessionLocal
+
+
 # auto_error=False : on renvoie nous-mêmes un 401 (et non un 403) si le header manque.
 _bearer = HTTPBearer(auto_error=False)
 

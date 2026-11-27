@@ -12,15 +12,18 @@ from app.domain.state_machine import InvalidTransition
 from app.events import event_bus
 from app.events.handlers import register_handlers
 from app.services.errors import ServiceError
+from app.ws import routes as ws_routes
+from app.ws.manager import manager as ws_manager
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     """Démarrage : branche les abonnés du bus. Arrêt : les retire."""
     if app.state.register_event_handlers:
-        register_handlers(event_bus, SessionLocal)
+        register_handlers(event_bus, SessionLocal, ws_manager)
     yield
     event_bus.clear()
+    ws_manager.clear()
 
 
 app = FastAPI(title="Chatbot événementiel – API", version="0.2.0", lifespan=lifespan)
@@ -69,6 +72,9 @@ for router in (
     orders.router,
 ):
     app.include_router(router, prefix="/api")
+
+
+app.include_router(ws_routes.router)  # /ws, hors du préfixe /api
 
 
 @app.get("/health", tags=["system"])
