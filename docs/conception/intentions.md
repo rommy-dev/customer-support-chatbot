@@ -41,7 +41,7 @@ Les 6 valeurs de `faq_topic` correspondent aux 6 thèmes du [domaine métier](do
 | `email` | text | entité `email` | Réservé (identification future) |
 | `faq_topic` | categorical | entité `faq_topic`, boutons | Filtre la recherche dans `faq.json` |
 | `fallback_count` | float | `action_handle_fallback` | RM1 : 1re fois → reformulation, 2e fois → escalade |
-| `escalated` | bool | `action_escalate` | Le bot cesse de répondre une fois l'escalade faite |
+| `escalated` | bool | `action_escalate`, `action_handle_fallback` | Le bot cesse de répondre une fois l'escalade faite |
 
 ## 4. Réponses et actions
 
@@ -55,10 +55,10 @@ Les 6 valeurs de `faq_topic` correspondent aux 6 thèmes du [domaine métier](do
 | `utter_escalated` | réponse | « Je vous mets en relation avec un conseiller. » |
 | `utter_sorry` | réponse | Excuse en cas de réclamation |
 | `utter_out_of_scope` | réponse | Rappel du périmètre du service client |
-| `action_session_start` | action | Initialise les slots, message d'accueil |
+| `action_session_start` | action | Initialise les slots (pas de message : le backend envoie `/greet` à l'ouverture pour afficher l'accueil) |
 | `action_answer_faq` | action | Recherche par thème et mots-clés dans `faq.json` |
-| `action_handle_fallback` | action | Incrémente `fallback_count` ; reformulation puis escalade (RM1) |
-| `action_escalate` | action | Met `escalated` à vrai, envoie `utter_escalated` |
+| `action_handle_fallback` | action | Compte les `nlu_fallback` consécutifs dans le tracker ; 1re fois → `utter_ask_rephrase`, 2e → escalade (RM1) |
+| `action_escalate` | action | Envoie `utter_escalated` et un message *custom* `{type: escalation, reason}`, met `escalated` à vrai, met le bot en pause |
 | `validate_order_status_form` | action | Vérifie le format puis l'existence via `GET /api/orders/{id}` |
 | `action_order_status` | action | Donne le statut de la commande |
 

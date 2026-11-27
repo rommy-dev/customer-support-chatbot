@@ -1,34 +1,144 @@
 version: "3.1"
 
+# Domaine de l'assistant Tsenako. Source : docs/conception/intentions.md.
+
 intents:
   - greet
   - goodbye
+  - thank
   - affirm
   - deny
-  - mood_great
-  - mood_unhappy
-  - bot_challenge
+  - ask_faq
+  - ask_order_status
+  - inform
+  - request_human
+  - complain
+  - out_of_scope
+  # nlu_fallback est une intention par défaut de Rasa (produite par FallbackClassifier).
+
+entities:
+  - order_id
+  - email
+  - faq_topic
+
+slots:
+  order_id:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: from_entity
+        entity: order_id
+
+  # Réservé à une identification future du client.
+  email:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: from_entity
+        entity: email
+
+  # Filtre la recherche dans knowledge_base/faq.json. Sans influence sur le dialogue :
+  # il peut aussi être rempli pendant un suivi de commande ou une réclamation.
+  faq_topic:
+    type: categorical
+    values:
+      - livraison
+      - commande
+      - retour
+      - paiement
+      - compte
+      - horaires
+    influence_conversation: false
+    mappings:
+      - type: from_entity
+        entity: faq_topic
+
+  # RM1 : 1re incompréhension → reformulation, 2e → escalade (action_handle_fallback).
+  fallback_count:
+    type: float
+    initial_value: 0
+    min_value: 0
+    max_value: 10
+    influence_conversation: false
+    mappings:
+      - type: custom
+
+  # Mis à vrai par action_escalate : le bot cesse alors de répondre.
+  escalated:
+    type: bool
+    initial_value: false
+    influence_conversation: true
+    mappings:
+      - type: custom
+
+forms:
+  order_status_form:
+    required_slots:
+      - order_id
 
 responses:
   utter_greet:
-  - text: "Hey! How are you?"
-
-  utter_cheer_up:
-  - text: "Here is something to cheer you up:"
-    image: "https://i.imgur.com/nGF1K8f.jpg"
-
-  utter_did_that_help:
-  - text: "Did that help you?"
-
-  utter_happy:
-  - text: "Great, carry on!"
+    - text: "Bonjour, je suis l'assistant Tsenako. Sur quel sujet puis-je vous aider ?"
+      buttons:
+        - title: "Livraison"
+          payload: '/ask_faq{"faq_topic": "livraison"}'
+        - title: "Commande"
+          payload: "/ask_order_status"
+        - title: "Retour"
+          payload: '/ask_faq{"faq_topic": "retour"}'
+        - title: "Paiement"
+          payload: '/ask_faq{"faq_topic": "paiement"}'
+        - title: "Compte"
+          payload: '/ask_faq{"faq_topic": "compte"}'
+        - title: "Horaires"
+          payload: '/ask_faq{"faq_topic": "horaires"}'
 
   utter_goodbye:
-  - text: "Bye"
+    - text: "Au revoir et merci de votre visite chez Tsenako !"
+    - text: "Bonne journée, à bientôt sur Tsenako !"
 
-  utter_iamabot:
-  - text: "I am a bot, powered by Rasa."
+  utter_you_are_welcome:
+    - text: "Avec plaisir ! Avez-vous une autre question ?"
+    - text: "Je vous en prie. Je reste disponible si besoin."
+
+  utter_ask_rephrase:
+    - text: "Je n'ai pas bien compris. Pouvez-vous reformuler votre question ?"
+    - text: "Désolé, je n'ai pas saisi. Pouvez-vous le dire autrement ?"
+
+  # Question posée automatiquement par order_status_form pour le slot order_id.
+  utter_ask_order_id:
+    - text: "Quel est votre numéro de commande (format CMD-12345) ?"
+
+  # Le client renonce au suivi de commande (deny pendant order_status_form).
+  utter_order_status_cancelled:
+    - text: "D'accord, j'arrête la recherche de commande. Puis-je vous aider pour autre chose ?"
+
+  # Le client confirme qu'il a une autre question.
+  utter_ask_how_can_help:
+    - text: "Je vous écoute, quelle est votre question ?"
+
+  utter_escalated:
+    - text: "Je vous mets en relation avec un conseiller. Il verra tout notre échange : vous n'aurez pas à vous répéter."
+
+  utter_sorry:
+    - text: "Je suis sincèrement désolé pour ce désagrément."
+
+  utter_out_of_scope:
+    - text: "Je suis l'assistant du service client Tsenako : je peux vous aider pour la livraison, les commandes, les retours, le paiement, votre compte et nos horaires."
+
+  # Utilisée par action_default_fallback (confiance du dialogue trop faible).
+  utter_default:
+    - text: "Désolé, je ne sais pas répondre à cela. Vous pouvez reformuler ou demander un conseiller."
+
+actions:
+  - action_session_start
+  - action_answer_faq
+  - action_handle_fallback
+  - action_escalate
+  - validate_order_status_form
+  - action_order_status
 
 session_config:
-  session_expiration_time: 60
-  carry_over_slots_to_new_session: true
+  # Aligné sur RM3 (SESSION_TIMEOUT_MINUTES = 15).
+  session_expiration_time: 15
+  carry_over_slots_to_new_session: false

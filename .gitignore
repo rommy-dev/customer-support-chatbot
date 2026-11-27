@@ -11,6 +11,7 @@ htmlcov/
 rasa/models/
 rasa/.rasa/
 .rasa/
+rasa/results/
 
 # Node / Vite
 node_modules/
@@ -31,3 +32,7 @@ backend/db/*.sqlite-journal
 .idea/
 .DS_Store
 *.log
+
+# Claude Code / Impeccable (fichiers locaux)
+.claude/*
+.impeccable/*

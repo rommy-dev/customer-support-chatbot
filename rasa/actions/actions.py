@@ -1,27 +1,16 @@
-# This files contains your custom actions which can be used to run
-# custom Python code.
-#
-# See this guide on how to implement these action:
-# https://rasa.com/docs/rasa/custom-actions
+"""Point d'entrée du serveur d'actions (`rasa run actions`).
 
+rasa_sdk enregistre toutes les sous-classes d'Action du paquet `actions` ; ce module les
+importe explicitement pour donner la liste complète en un seul endroit.
+"""
 
-# This is a simple example for a custom action which utters "Hello World!"
+from actions.escalation import ActionEscalate, ActionHandleFallback
+from actions.faq import ActionAnswerFaq
+from actions.session import ActionSessionStart
 
-# from typing import Any, Text, Dict, List
-#
-# from rasa_sdk import Action, Tracker
-# from rasa_sdk.executor import CollectingDispatcher
-#
-#
-# class ActionHelloWorld(Action):
-#
-#     def name(self) -> Text:
-#         return "action_hello_world"
-#
-#     def run(self, dispatcher: CollectingDispatcher,
-#             tracker: Tracker,
-#             domain: Dict[Text, Any]) -> List[Dict[Text, Any]]:
-#
-#         dispatcher.utter_message(text="Hello World!")
-#
-#         return []
+__all__ = [
+    "ActionAnswerFaq",
+    "ActionEscalate",
+    "ActionHandleFallback",
+    "ActionSessionStart",
+]

@@ -6,3 +6,13 @@ dependencies = [
     "rasa>=3.6,<3.7",
     "setuptools<70",
 ]
+
+[tool.pytest.ini_options]
+# `import actions` depuis tests/ (le dossier rasa/ n'est pas un paquet installé).
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.4.2",
+]
