@@ -113,7 +113,7 @@ En cas de retard, on sacrifie d'abord les « Could », puis les « Should ». **
 | 1.8 | `nlu.yml` : intentions, entités (regex `order_id`, `email`), lookup | `feat/rasa-nlu` | 2 h | ☑ |
 | 1.9 | `domain.yml`, `config.yml` (DIET + FallbackClassifier), `endpoints.yml` | `feat/rasa-nlu` | 1 h | ☑ |
 | 1.10 | Rules, stories, form `order_status_form` | `feat/rasa-dialogues` | 1,5 h | ☑ |
-| 1.11 | Actions : `action_answer_faq`, `action_handle_fallback`, `action_escalate`, `action_session_start` | `feat/rasa-actions` | 2 h | ☐ |
+| 1.11 | Actions : `action_answer_faq`, `action_handle_fallback`, `action_escalate`, `action_session_start` | `feat/rasa-actions` | 2 h | ☑ |
 | — | Livre (soir) : Méthodes, partie Rasa et NLU | `docs/livre-methodes` | 0,5 h | ☐ |
 
 **Définition de terminé :** un client peut s'inscrire et se connecter ; chaque rôle arrive sur son espace et ne peut pas accéder aux autres ; en `rasa shell`, FAQ, fallback et escalade fonctionnent ; `v0.1.0` est taggé.
