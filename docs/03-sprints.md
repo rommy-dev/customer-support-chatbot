@@ -103,7 +103,7 @@ En cas de retard, on sacrifie d'abord les « Could », puis les « Should ». **
 | **Vendredi 27 – Authentification et rôles** | | | | |
 | 1.1 | Config BDD (`database.py`, `config.py`), modèle `User` (rôle `client`/`agent`/`admin`, `is_available`), migration Alembic initiale | `feat/auth-backend` | 1 h | ☑ |
 | 1.2 | Hash des mots de passe (`pwdlib` + argon2), JWT (PyJWT, `sub` + `role`, 8 h), `POST /auth/register` (clients uniquement), `POST /auth/login`, `GET /auth/me` | `feat/auth-backend` | 1,5 h | ☑ |
-| 1.3 | Dépendances `get_current_user` et `require_role(...)` + tests Pytest (inscription, connexion, accès refusé selon le rôle) | `feat/auth-backend` | 1 h | ☐ |
+| 1.3 | Dépendances `get_current_user` et `require_role(...)` + tests Pytest (inscription, connexion, accès refusé selon le rôle) | `feat/auth-backend` | 1 h | ☑ |
 | 1.4 | Seed des comptes de démo (≥ 10 utilisateurs : clients, agents, 1 admin) | `feat/auth-backend` | 0,5 h | ☐ |
 | 1.5 | Frontend : routing, client Axios + intercepteur (token, 401 → déconnexion), `authStore` Zustand persistant | `feat/auth-frontend` | 1,5 h | ☐ |
 | 1.6 | Pages connexion et inscription (React Hook Form + Zod), `<ProtectedRoute roles={...}>`, redirection selon le rôle, layout par rôle (client / agent / admin) | `feat/auth-frontend` | 1,5 h | ☐ |

@@ -1,0 +1,29 @@
+"""Routes réservées à l'administrateur."""
+
+from fastapi import APIRouter, HTTPException, status
+
+from app.api.deps import AdminUser, DbSession
+from app.models.user import User
+from app.schemas.admin import AdminUserCreate
+from app.schemas.user import UserRead
+from app.services.user_service import EmailAlreadyUsedError, create_user
+
+router = APIRouter(prefix="/admin", tags=["admin"])
+
+
+@router.post("/users", response_model=UserRead, status_code=status.HTTP_201_CREATED)
+def create_account(data: AdminUserCreate, db: DbSession, _admin: AdminUser) -> User:
+    """Crée un compte client, agent ou admin (seul moyen de créer un agent ou un admin)."""
+    try:
+        return create_user(
+            db,
+            name=data.name,
+            email=data.email,
+            password=data.password,
+            role=data.role,
+            is_available=data.is_available,
+        )
+    except EmailAlreadyUsedError:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, "Cet email est déjà utilisé"
+        ) from None

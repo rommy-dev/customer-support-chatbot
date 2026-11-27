@@ -1,13 +1,17 @@
 """Routes d'authentification : inscription, connexion, profil courant."""
 
 from fastapi import APIRouter, HTTPException, status
-from sqlalchemy import select
 
 from app.api.deps import CurrentUser, DbSession
-from app.core.security import create_access_token, hash_password, verify_password
+from app.core.security import create_access_token, verify_password
 from app.models.user import User, UserRole
 from app.schemas.auth import LoginRequest, RegisterRequest, TokenResponse
 from app.schemas.user import UserRead
+from app.services.user_service import (
+    EmailAlreadyUsedError,
+    create_user,
+    get_user_by_email,
+)
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -24,24 +28,24 @@ def _token_response(user: User) -> TokenResponse:
 )
 def register(data: RegisterRequest, db: DbSession) -> TokenResponse:
     """Inscription publique, réservée aux clients. Le client est connecté directement."""
-    if db.scalar(select(User).where(User.email == data.email)) is not None:
-        raise HTTPException(status.HTTP_409_CONFLICT, "Cet email est déjà utilisé")
-
-    user = User(
-        name=data.name,
-        email=data.email,
-        password_hash=hash_password(data.password),
-        role=UserRole.CLIENT,  # forcé : agents et admins sont créés par un admin
-    )
-    db.add(user)
-    db.commit()
-    db.refresh(user)
+    try:
+        user = create_user(
+            db,
+            name=data.name,
+            email=data.email,
+            password=data.password,
+            role=UserRole.CLIENT,  # forcé : agents et admins sont créés par un admin
+        )
+    except EmailAlreadyUsedError:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, "Cet email est déjà utilisé"
+        ) from None
     return _token_response(user)
 
 
 @router.post("/login", response_model=TokenResponse)
 def login(data: LoginRequest, db: DbSession) -> TokenResponse:
-    user = db.scalar(select(User).where(User.email == data.email))
+    user = get_user_by_email(db, data.email)
     # Même message que l'email existe ou non : on ne révèle pas les comptes existants.
     if user is None or not verify_password(data.password, user.password_hash):
         raise HTTPException(

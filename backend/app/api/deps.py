@@ -1,6 +1,6 @@
 """Dépendances FastAPI partagées par les routes."""
 
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from typing import Annotated
 
 import jwt
@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.core.database import SessionLocal
 from app.core.security import decode_access_token
-from app.models.user import User
+from app.models.user import User, UserRole
 
 
 def get_db() -> Iterator[Session]:
@@ -53,3 +53,24 @@ def get_current_user(
 
 
 CurrentUser = Annotated[User, Depends(get_current_user)]
+
+
+def require_role(*roles: UserRole) -> Callable[[User], User]:
+    """Fabrique une dépendance qui n'autorise que les rôles donnés (403 sinon).
+
+    Exemple : `admin: Annotated[User, Depends(require_role(UserRole.ADMIN))]`
+    """
+    allowed = set(roles)
+
+    def _check_role(current_user: CurrentUser) -> User:
+        if current_user.role not in allowed:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Accès refusé pour ce rôle",
+            )
+        return current_user
+
+    return _check_role
+
+
+AdminUser = Annotated[User, Depends(require_role(UserRole.ADMIN))]
