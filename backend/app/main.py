@@ -1,13 +1,31 @@
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.api.routes import admin, agents, auth, conversations, escalations, orders
 from app.core.config import settings
+from app.core.database import SessionLocal
 from app.domain.state_machine import InvalidTransition
+from app.events import event_bus
+from app.events.handlers import register_handlers
 from app.services.errors import ServiceError
 
-app = FastAPI(title="Chatbot événementiel – API", version="0.2.0")
+
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    """Démarrage : branche les abonnés du bus. Arrêt : les retire."""
+    if app.state.register_event_handlers:
+        register_handlers(event_bus, SessionLocal)
+    yield
+    event_bus.clear()
+
+
+app = FastAPI(title="Chatbot événementiel – API", version="0.2.0", lifespan=lifespan)
+# Les tests unitaires de l'API le désactivent pour observer les événements seuls.
+app.state.register_event_handlers = True
 
 # Autorise le frontend Vite (autre origine) à appeler l'API avec le header Authorization.
 app.add_middleware(

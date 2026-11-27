@@ -20,11 +20,12 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.core.database import now
 from app.domain.state_machine import ConversationState, state_machine
-from app.events import Event, EventType, event_bus
+from app.events import Event, EventType
 from app.models import Conversation, EscalationReason, Message, MessageSender, User
 from app.services import conversation_service
 from app.services.conversation_service import actor_role
 from app.services.errors import ConflictError, ForbiddenError
+from app.services.publishing import publish_event
 from app.services.rasa_client import (
     BotReply,
     RasaClient,
@@ -85,17 +86,17 @@ async def publish(
     data: dict[str, Any],
     actor: User | None = None,
 ) -> None:
-    """Publie un événement de la conversation puis relit son état (modifié par les abonnés)."""
-    await event_bus.publish(
+    """Publie un événement de la conversation ; son état est relu ensuite (abonnés)."""
+    await publish_event(
+        db,
         Event(
             type=event_type,
             conversation_id=conversation.id,
             actor_role=actor_role(actor),
             actor_id=actor.id if actor is not None else None,
             data=data,
-        )
+        ),
     )
-    db.refresh(conversation)
 
 
 async def publish_sent(
