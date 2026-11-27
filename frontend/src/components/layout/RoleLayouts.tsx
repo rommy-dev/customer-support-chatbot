@@ -22,8 +22,19 @@ function AppShell({ nav }: { nav: NavItem[] }) {
   )
 }
 
+/**
+ * Espace client : la conversation occupe tout l'écran, sur la scène encre.
+ * Hauteur fixe (`h-svh`) : seule la liste des messages défile, le compositeur reste en bas.
+ */
 export function ClientLayout() {
-  return <AppShell nav={CLIENT_NAV} />
+  return (
+    <div className="bg-ink flex h-svh flex-col text-ink-foreground">
+      <Navbar items={CLIENT_NAV} tone="ink" />
+      <main className="flex min-h-0 flex-1 flex-col">
+        <Outlet />
+      </main>
+    </div>
+  )
 }
 
 export function AgentLayout() {
