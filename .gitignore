@@ -31,3 +31,8 @@ backend/db/*.sqlite-journal
 .idea/
 .DS_Store
 *.log
+
+# Claude Code / Impeccable (fichiers locaux)
+.claude/settings.local.json
+.impeccable/config.local.json
+.impeccable/*

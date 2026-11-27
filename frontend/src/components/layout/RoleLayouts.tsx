@@ -13,7 +13,7 @@ const ADMIN_NAV: NavItem[] = [
 
 function AppShell({ nav }: { nav: NavItem[] }) {
   return (
-    <div className="flex min-h-svh flex-col bg-muted/40">
+    <div className="flex min-h-svh flex-col bg-background">
       <Navbar items={nav} />
       <div className="mx-auto w-full max-w-6xl flex-1 p-4">
         <Outlet />
