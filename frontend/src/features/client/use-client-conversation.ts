@@ -7,9 +7,35 @@ import { conversationApi } from "@/lib/conversation-api"
 import { useWebSocket } from "@/hooks/use-websocket"
 import type { ConversationDetail, WsEnvelope } from "@/types/conversation"
 
-import { BOT_STATES, applyRealtimeEvent, mergeMessages } from "./conversation-model"
+import { BOT_STATES, ENDED_STATES, applyRealtimeEvent, mergeMessages } from "./conversation-model"
 
 export const CLIENT_CONVERSATION_KEY = ["client-conversation"] as const
+
+/**
+ * « Nouvelle conversation » (fin de conversation, menu latéral) : un client n'a qu'une
+ * conversation active à la fois (RM4). Si la sienne est encore ouverte, on la garde
+ * et on le lui dit, au lieu d'en ouvrir une seconde.
+ */
+export function useStartNewConversation() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async () => {
+      const current = queryClient.getQueryData<ConversationDetail>(CLIENT_CONVERSATION_KEY)
+      if (current && !ENDED_STATES.includes(current.state)) return { fresh: current, kept: true }
+      return { fresh: await conversationApi.open(), kept: false }
+    },
+    onSuccess: ({ fresh, kept }) => {
+      queryClient.setQueryData<ConversationDetail>(CLIENT_CONVERSATION_KEY, fresh)
+      if (kept) {
+        toast.info("Votre conversation en cours reste ouverte", {
+          description: "Une seule conversation à la fois : continuez-la ci-dessous.",
+        })
+      }
+    },
+    onError: (error) =>
+      toast.error("Impossible d'ouvrir une conversation", { description: getApiErrorMessage(error) }),
+  })
+}
 
 /** L'agent n'a rien envoyé depuis ce délai : on retire l'indicateur de saisie. */
 const TYPING_TIMEOUT_MS = 6000
@@ -99,12 +125,7 @@ export function useClientConversation() {
     onError: (error) => toast.error("Avis non enregistré", { description: getApiErrorMessage(error) }),
   })
 
-  const startNew = useMutation({
-    mutationFn: conversationApi.open,
-    onSuccess: (fresh) => setConversation(() => fresh),
-    onError: (error) =>
-      toast.error("Impossible d'ouvrir une conversation", { description: getApiErrorMessage(error) }),
-  })
+  const startNew = useStartNewConversation()
 
   const lastTyping = useRef(0)
   const notifyTyping = useCallback(

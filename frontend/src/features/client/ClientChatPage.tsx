@@ -7,6 +7,7 @@ import { StatusBanner } from "@/components/chat/StatusBanner"
 import { Button } from "@/components/ui/button"
 import { getApiErrorMessage } from "@/lib/api"
 
+import { ClientNavDrawer } from "./ClientNav"
 import { ENDED_STATES, firstName, speakerFor } from "./conversation-model"
 import { useClientConversation } from "./use-client-conversation"
 
@@ -47,7 +48,7 @@ export default function ClientChatPage() {
   if (!conversation) {
     return (
       <>
-        <StatusBanner speaker={speakerFor({ state: "NOUVELLE", agent: null })} connection={chat.connection} />
+        <StatusBanner speaker={speakerFor({ state: "NOUVELLE", agent: null })} connection={chat.connection} leading={<ClientNavDrawer />} />
         <LoadingState />
       </>
     )
@@ -59,9 +60,9 @@ export default function ClientChatPage() {
   return (
     <>
       <h1 className="sr-only">Assistance Tsenako</h1>
-      <StatusBanner speaker={speakerFor(conversation)} connection={chat.connection} />
+      <StatusBanner speaker={speakerFor(conversation)} connection={chat.connection} leading={<ClientNavDrawer />} />
       <ChatWindow
-        key={conversation.id}
+        key={`chat-${conversation.id}`}
         conversation={conversation}
         pendingText={chat.pendingText}
         botThinking={chat.botThinking}
@@ -70,7 +71,7 @@ export default function ClientChatPage() {
       />
       {ended ? (
         <ConversationEnd
-          key={conversation.id}
+          key={`end-${conversation.id}`}
           state={conversation.state}
           satisfaction={conversation.satisfaction}
           onRate={chat.submitFeedback}

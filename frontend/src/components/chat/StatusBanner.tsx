@@ -1,5 +1,5 @@
 import { CheckIcon, HeadsetIcon, MessagesSquareIcon } from "lucide-react"
-import { useState } from "react"
+import { type ReactNode, useState } from "react"
 import { cn } from "cn"
 
 import type { Speaker } from "@/features/client/conversation-model"
@@ -47,13 +47,23 @@ function SpeakerAvatar({ speaker }: { speaker: Speaker }) {
 }
 
 /** Bandeau d'état : qui répond au client, et l'état de la connexion temps réel. */
-export function StatusBanner({ speaker, connection }: { speaker: Speaker; connection: ConnectionStatus }) {
+export function StatusBanner({
+  speaker,
+  connection,
+  leading,
+}: {
+  speaker: Speaker
+  connection: ConnectionStatus
+  /** Élément placé avant l'avatar (bouton du menu sur mobile). */
+  leading?: ReactNode
+}) {
   const key = `${speaker.kind}-${speaker.title}`
   // Visible d'emblée au chargement ; le fondu ne marque que les passages de main.
   const [firstKey] = useState(key)
   return (
     <div className="border-b border-ink-border">
       <div className="mx-auto flex max-w-[44rem] items-center gap-3 px-4 py-3 sm:px-6">
+        {leading}
         {/* La clé relance le fondu à chaque changement de personne : le passage de main se voit. */}
         <div
           key={key}
