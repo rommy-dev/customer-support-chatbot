@@ -12,6 +12,7 @@ from app.api.deps import get_db
 from app.core.config import settings
 from app.core.database import Base
 from app.core.security import create_access_token
+from app.events import Event, event_bus
 from app.main import app
 from app.models.user import User, UserRole  # charge aussi tous les modèles
 from app.services.user_service import create_user
@@ -23,6 +24,22 @@ TEST_PASSWORD = "motdepasse-test"
 def _test_jwt_secret(monkeypatch: pytest.MonkeyPatch) -> None:
     """Secret fixe et assez long : les tests ne dépendent pas du .env du développeur."""
     monkeypatch.setattr(settings, "jwt_secret", "secret-de-test-" * 4)
+
+
+@pytest.fixture(autouse=True)
+def _isolated_event_bus() -> Iterator[None]:
+    """Le bus est global : chaque test repart sans abonné."""
+    event_bus.clear()
+    yield
+    event_bus.clear()
+
+
+@pytest.fixture
+def bus_events() -> list[Event]:
+    """Liste remplie avec chaque événement publié sur le bus pendant le test."""
+    events: list[Event] = []
+    event_bus.subscribe_all(events.append)
+    return events
 
 
 @pytest.fixture
