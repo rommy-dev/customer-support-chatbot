@@ -364,11 +364,15 @@ Rectangles francs, fermes, à texte semi-gras ; la couleur dit le contexte (scè
 
 ### Espace client : conversation plein écran (`/client`)
 La conversation est l'écran entier, posée sur la scène encre comme une messagerie. Ce n'est pas un widget dans un tableau de bord.
-- **Cadre :** `bg-ink` du haut en bas (`h-svh`) ; seule la liste défile, le compositeur reste en bas.
-  - Navbar encre de 56px, alignée sur la colonne de 44rem.
-  - Onglet actif rempli en lumière à 10 %.
-  - Pas de badge de rôle.
+- **Cadre :** `bg-ink` du haut en bas (`h-svh`) ; seule la liste défile, le compositeur reste en bas. Pas de barre du haut.
   - Un faisceau très doux (radial, lumière à 12 %) tombe du haut sur la colonne.
+  - L'espace porte la classe `dark` : les composants shadcn y prennent les jetons sombres, avec l'anneau de focus en lumière (`--sidebar-ring: ink-foreground`).
+- **Menu (shadcn) :** sur desktop (≥ 768px), une sidebar fixe de 16rem (`Sidebar collapsible="none"`, fond `sidebar` sombre, filet à droite). Sur mobile, le même menu dans un `Drawer` qui glisse depuis la gauche, ouvert par un bouton menu placé à gauche du bandeau. Contenu, de haut en bas :
+  - logotype ;
+  - « Nouvelle conversation » (si la conversation en cours est encore active, elle est gardée et un toast le dit, RM4) ;
+  - « Accueil » (page publique) ;
+  - « Historique », pour l'instant un encadré en pointillés « Bientôt disponible » ;
+  - tout en bas : avatar à initiales, nom et rôle, puis « Déconnexion ».
 - **Bandeau « qui répond » :** pleine largeur, sous la navbar : avatar rond de 40px, nom en 600, sous-titre `ink-muted`, pilule « En direct » / « Reconnexion… » à droite. Quatre personnes :
   - assistant : avatar lumière, icône bulles ;
   - file d'attente : contour, icône casque ;
