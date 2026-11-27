@@ -131,7 +131,7 @@ En cas de retard, on sacrifie d'abord les « Could », puis les « Should ». **
 | 2.3 | Modèles restants (`Order`, `Conversation`, `Message`, `Escalation`, `ConversationEvent`) + migration | `feat/backend-models` | 1 h | ☑ |
 | 2.4 | Schémas Pydantic, services, routes REST protégées par rôle (conversations, messages, escalations, orders) | `feat/backend-api` | 2 h | ☑ |
 | 2.5 | `rasa_client` + pipeline d'un message (`message_service`) | `feat/message-pipeline` | 2 h | ☑ |
-| 2.6 | `scripts/seed.py` complété (≥ 10 enregistrements par table) + `db/schema.sql` | `feat/seed-data` | 1 h | ☐ |
+| 2.6 | `scripts/seed.py` complété (≥ 10 enregistrements par table) + `db/schema.sql` | `feat/seed-data` | 1 h | ☑ |
 | — | Livre (soir) : Résultats, partie backend (extraits du bus et de la machine à états) | `docs/livre-resultats` | 0,5 h | ☐ |
 | **Lundi 30 – Temps réel et interfaces** | | | | |
 | 2.7 | Abonnés du bus : journal (`conversation_events`, avec l'auteur de l'événement), machine à états, affectation d'agent | `feat/event-handlers` | 1,5 h | ☐ |
