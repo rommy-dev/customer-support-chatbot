@@ -255,7 +255,7 @@ def test_goodbye_closes_the_conversation(
     assert closed.actor_id is None
 
 
-def test_goodbye_during_clarification_does_not_close(
+def test_goodbye_during_clarification_also_closes(
     client: TestClient,
     db: Session,
     client_user: User,
@@ -263,13 +263,14 @@ def test_goodbye_during_clarification_does_not_close(
     fake_rasa: FakeRasa,
     bus_events: list[Event],
 ) -> None:
+    """« Au revoir » ferme aussi la conversation pendant une demande de reformulation."""
     conversation.state = S.CLARIFICATION
     db.commit()
     fake_rasa.reply("Au revoir !", intent="goodbye")
 
     send(client, conversation, client_user, "Au revoir")
 
-    assert E.CONVERSATION_CLOSED not in types(bus_events)
+    assert types(bus_events)[-1] is E.CONVERSATION_CLOSED
 
 
 # --- Accueil à l'ouverture -------------------------------------------------------
