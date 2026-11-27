@@ -366,10 +366,16 @@ def test_request_human_button_escalates_without_rasa(
     """Recours quand l'assistant est indisponible : l'escalade ne dépend pas de Rasa."""
     fake_rasa.down = rasa_down
 
-    client_msg, bot_msg = send(client, conversation, client_user, "/request_human").json()
+    client_msg, bot_msg = send(
+        client, conversation, client_user, "/request_human"
+    ).json()
 
     assert fake_rasa.calls == []
-    assert types(bus_events) == [E.MESSAGE_RECEIVED, E.ESCALATION_REQUESTED, E.MESSAGE_SENT]
+    assert types(bus_events) == [
+        E.MESSAGE_RECEIVED,
+        E.ESCALATION_REQUESTED,
+        E.MESSAGE_SENT,
+    ]
     assert bus_events[1].data == {"reason": "request_human"}
     assert (client_msg["intent"], client_msg["confidence"]) == ("request_human", 1.0)
     assert bot_msg["sender"] == "bot"
