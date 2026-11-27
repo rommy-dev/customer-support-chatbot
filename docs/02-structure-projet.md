@@ -240,7 +240,7 @@ cd rasa && uv sync && uv run rasa train && uv run rasa run --enable-api --cors "
 # Terminal 2 – Action server
 cd rasa && uv run rasa run actions
 # Terminal 3 – Backend
-cd backend && uv sync && uv run alembic upgrade head && uv run python scripts/seed.py && uv run uvicorn app.main:app --reload
+cd backend && uv sync && uv run alembic upgrade head && uv run python -m scripts.seed && uv run uvicorn app.main:app --reload
 # Terminal 4 – Frontend
 cd frontend && npm install && npm run dev
 ```
