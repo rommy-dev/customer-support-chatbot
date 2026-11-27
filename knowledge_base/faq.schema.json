@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "faq.schema.json",
+  "title": "Base de connaissances Tsenako",
+  "description": "Questions fréquentes lues par action_answer_faq (Rasa) et faq_service (backend).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "updated_at", "language", "topics", "entries"],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date"
+    },
+    "language": {
+      "const": "fr"
+    },
+    "topics": {
+      "description": "Thèmes de la FAQ : clé = valeur de l'entité et du slot faq_topic, valeur = libellé affiché sur les boutons.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["livraison", "commande", "retour", "paiement", "compte", "horaires"],
+      "properties": {
+        "livraison": { "type": "string" },
+        "commande": { "type": "string" },
+        "retour": { "type": "string" },
+        "paiement": { "type": "string" },
+        "compte": { "type": "string" },
+        "horaires": { "type": "string" }
+      }
+    },
+    "entries": {
+      "type": "array",
+      "minItems": 20,
+      "items": { "$ref": "#/$defs/entry" }
+    }
+  },
+  "$defs": {
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "topic", "questions", "answer", "keywords"],
+      "properties": {
+        "id": {
+          "description": "Identifiant stable, préfixé par le thème (ex. livraison-delais).",
+          "type": "string",
+          "pattern": "^(livraison|commande|retour|paiement|compte|horaires)-[a-z0-9-]+$"
+        },
+        "topic": {
+          "enum": ["livraison", "commande", "retour", "paiement", "compte", "horaires"]
+        },
+        "questions": {
+          "description": "Formulations de la question ; la première est la formulation de référence.",
+          "type": "array",
+          "minItems": 2,
+          "items": { "type": "string", "minLength": 5 },
+          "uniqueItems": true
+        },
+        "answer": {
+          "description": "Réponse envoyée telle quelle par le bot.",
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 500
+        },
+        "keywords": {
+          "description": "Mots-clés en minuscules pour la recherche (la comparaison ignore les accents).",
+          "type": "array",
+          "minItems": 2,
+          "items": { "type": "string", "pattern": "^[a-zà-ÿœ0-9' -]+$" },
+          "uniqueItems": true
+        }
+      }
+    }
+  }
+}
