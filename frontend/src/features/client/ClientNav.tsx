@@ -3,6 +3,7 @@ import { useState } from "react"
 import { Link } from "react-router"
 
 import { Wordmark } from "@/components/brand/Wordmark"
+import { ConfirmDialog } from "@/components/chat/ConfirmDialog"
 import {
   Drawer,
   DrawerContent,
@@ -26,7 +27,7 @@ import { useAuthSession } from "@/hooks/use-auth-session"
 import { ROLE_LABEL } from "@/lib/roles"
 import { useAuthStore } from "@/stores/auth-store"
 
-import { useStartNewConversation } from "./use-client-conversation"
+import { useConversationControls } from "./use-client-conversation"
 
 function initials(name: string): string {
   const parts = name.trim().split(/\s+/)
@@ -40,7 +41,14 @@ function initials(name: string): string {
 function ClientNavMenu({ onNavigate }: { onNavigate?: () => void }) {
   const user = useAuthStore((state) => state.user)
   const { logout } = useAuthSession()
-  const startNew = useStartNewConversation()
+  const controls = useConversationControls()
+  const [confirming, setConfirming] = useState(false)
+  // Avec un conseiller, ou dans une conversation tout juste ouverte, il n'y a rien à recommencer.
+  const blockedReason = controls.withAgent
+    ? "Un conseiller s'occupe de vous"
+    : controls.isFresh
+      ? "Déjà une nouvelle conversation"
+      : null
 
   return (
     <>
@@ -55,16 +63,40 @@ function ClientNavMenu({ onNavigate }: { onNavigate?: () => void }) {
               <SidebarMenuItem>
                 <SidebarMenuButton
                   size="lg"
-                  className="h-10 font-medium"
-                  disabled={startNew.isPending}
+                  className="h-auto min-h-10 items-start py-2.5 font-medium [&>span:last-child]:overflow-visible [&>span:last-child]:whitespace-normal [&>svg]:mt-0.5"
+                  disabled={controls.starting || blockedReason !== null}
+                  aria-describedby={blockedReason ? "new-conversation-hint" : undefined}
                   onClick={() => {
-                    startNew.mutate()
+                    if (controls.canEnd) {
+                      setConfirming(true) // la conversation en cours sera terminée : on confirme
+                      return
+                    }
+                    void controls.startNew()
                     onNavigate?.()
                   }}
                 >
                   <SquarePenIcon aria-hidden />
-                  <span>Nouvelle conversation</span>
+                  <span className="flex flex-col gap-0.5 whitespace-normal">
+                    Nouvelle conversation
+                    {blockedReason && (
+                      <span id="new-conversation-hint" className="text-xs font-normal text-sidebar-foreground/70">
+                        {blockedReason}
+                      </span>
+                    )}
+                  </span>
                 </SidebarMenuButton>
+                <ConfirmDialog
+                  open={confirming}
+                  onOpenChange={setConfirming}
+                  title="Commencer une nouvelle conversation ?"
+                  description="La conversation en cours sera terminée. Vous ne pourrez plus y écrire."
+                  confirmLabel="Terminer et recommencer"
+                  pending={controls.starting}
+                  onConfirm={() => {
+                    void controls.startNew()
+                    onNavigate?.()
+                  }}
+                />
               </SidebarMenuItem>
               <SidebarMenuItem>
                 <SidebarMenuButton className="h-10" render={<Link to="/" onClick={onNavigate} />}>

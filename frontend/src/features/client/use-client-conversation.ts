@@ -7,34 +7,77 @@ import { conversationApi } from "@/lib/conversation-api"
 import { useWebSocket } from "@/hooks/use-websocket"
 import type { ConversationDetail, WsEnvelope } from "@/types/conversation"
 
-import { BOT_STATES, ENDED_STATES, applyRealtimeEvent, mergeMessages } from "./conversation-model"
+import {
+  AGENT_STATES,
+  BOT_STATES,
+  CLIENT_CLOSABLE_STATES,
+  applyRealtimeEvent,
+  mergeMessages,
+} from "./conversation-model"
 
 export const CLIENT_CONVERSATION_KEY = ["client-conversation"] as const
 
+/** Requête de la conversation affichée, partagée par la page et le menu latéral. */
+export const clientConversationQuery = {
+  queryKey: CLIENT_CONVERSATION_KEY,
+  queryFn: conversationApi.resumeOrOpen,
+  staleTime: Number.POSITIVE_INFINITY,
+  refetchOnReconnect: false,
+} as const
+
 /**
- * « Nouvelle conversation » (fin de conversation, menu latéral) : un client n'a qu'une
- * conversation active à la fois (RM4). Si la sienne est encore ouverte, on la garde
- * et on le lui dit, au lieu d'en ouvrir une seconde.
+ * Terminer et recommencer, sans passer par Rasa ni dire « au revoir ».
+ *
+ * - le client termine lui-même tant que seul l'assistant répond (`canEnd`) ;
+ * - avec un conseiller (`withAgent`), c'est le conseiller qui clôture ;
+ * - « Nouvelle conversation » termine d'abord la conversation en cours si besoin,
+ *   puis en ouvre une (RM4 : jamais deux conversations actives).
  */
-export function useStartNewConversation() {
+export function useConversationControls() {
   const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: async () => {
-      const current = queryClient.getQueryData<ConversationDetail>(CLIENT_CONVERSATION_KEY)
-      if (current && !ENDED_STATES.includes(current.state)) return { fresh: current, kept: true }
-      return { fresh: await conversationApi.open(), kept: false }
-    },
-    onSuccess: ({ fresh, kept }) => {
-      queryClient.setQueryData<ConversationDetail>(CLIENT_CONVERSATION_KEY, fresh)
-      if (kept) {
-        toast.info("Votre conversation en cours reste ouverte", {
-          description: "Une seule conversation à la fois : continuez-la ci-dessous.",
-        })
-      }
-    },
+  const { data: conversation } = useQuery(clientConversationQuery)
+  const state = conversation?.state
+
+  const end = useMutation({
+    mutationFn: (id: number) => conversationApi.close(id),
+    onSuccess: (updated) =>
+      queryClient.setQueryData<ConversationDetail>(CLIENT_CONVERSATION_KEY, (current) =>
+        current && current.id === updated.id ? { ...current, ...updated } : current,
+      ),
+    onError: (error) =>
+      toast.error("Impossible de terminer la conversation", { description: getApiErrorMessage(error) }),
+  })
+
+  const open = useMutation({
+    mutationFn: conversationApi.open,
+    onSuccess: (fresh) => queryClient.setQueryData<ConversationDetail>(CLIENT_CONVERSATION_KEY, fresh),
     onError: (error) =>
       toast.error("Impossible d'ouvrir une conversation", { description: getApiErrorMessage(error) }),
   })
+
+  const canEnd = !!state && CLIENT_CLOSABLE_STATES.includes(state)
+
+  return {
+    conversation,
+    canEnd,
+    withAgent: !!state && AGENT_STATES.includes(state),
+    /** Conversation tout juste ouverte : rien à recommencer. */
+    isFresh: state === "NOUVELLE",
+    endConversation: async () => {
+      if (!conversation || !canEnd) return
+      await end.mutateAsync(conversation.id).catch(() => undefined)
+    },
+    startNew: async () => {
+      try {
+        if (conversation && canEnd) await end.mutateAsync(conversation.id)
+        await open.mutateAsync()
+      } catch {
+        // l'erreur est déjà affichée par le toast de la mutation
+      }
+    },
+    ending: end.isPending,
+    starting: open.isPending || end.isPending,
+  }
 }
 
 /** L'agent n'a rien envoyé depuis ce délai : on retire l'indicateur de saisie. */
@@ -52,12 +95,7 @@ export function useClientConversation() {
   const typingTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
   const readyCount = useRef(0)
 
-  const query = useQuery({
-    queryKey: CLIENT_CONVERSATION_KEY,
-    queryFn: conversationApi.resumeOrOpen,
-    staleTime: Number.POSITIVE_INFINITY,
-    refetchOnReconnect: false,
-  })
+  const query = useQuery(clientConversationQuery)
   const conversation = query.data
 
   const setConversation = useCallback(
@@ -125,7 +163,7 @@ export function useClientConversation() {
     onError: (error) => toast.error("Avis non enregistré", { description: getApiErrorMessage(error) }),
   })
 
-  const startNew = useStartNewConversation()
+  const controls = useConversationControls()
 
   const lastTyping = useRef(0)
   const notifyTyping = useCallback(
@@ -162,7 +200,10 @@ export function useClientConversation() {
     submitFeedback: (satisfaction: number) =>
       conversation && submitFeedback.mutate({ id: conversation.id, satisfaction }),
     feedbackPending: submitFeedback.isPending,
-    startNew: () => startNew.mutate(),
-    startingNew: startNew.isPending,
+    startNew: () => void controls.startNew(),
+    startingNew: controls.starting,
+    canEnd: controls.canEnd,
+    endConversation: controls.endConversation,
+    ending: controls.ending,
   }
 }
