@@ -1,9 +1,15 @@
 version: "3.1"
 
-# Règles de base (politesses, hors périmètre).
-# Complétées à la tâche 1.10 : FAQ, fallback (RM1), escalade, order_status_form.
+# Règles : réponses toujours identiques à une intention donnée (RulePolicy).
+# Les enchaînements sur plusieurs tours sont dans stories.yml.
+#
+# Après une escalade, le backend n'envoie plus les messages du client à Rasa
+# (états EN_ATTENTE_AGENT, EN_COURS_AGENT) : aucune règle n'a donc besoin de
+# tester escalated pour faire taire le bot.
 
 rules:
+
+# ── Politesses et hors périmètre ──────────────────────────────────────────
 
 - rule: Accueillir le client
   steps:
@@ -24,3 +30,121 @@ rules:
   steps:
   - intent: out_of_scope
   - action: utter_out_of_scope
+
+# ── FAQ (knowledge_base/faq.json) ─────────────────────────────────────────
+
+- rule: Répondre à une question de la FAQ
+  steps:
+  - intent: ask_faq
+  - action: action_answer_faq
+
+# ── Incompréhension et escalade (RM1) ─────────────────────────────────────
+
+# action_handle_fallback décide : 1re incompréhension → utter_ask_rephrase,
+# 2e consécutive → escalade (escalated = true, utter_escalated).
+- rule: Message non compris
+  steps:
+  - intent: nlu_fallback
+  - action: action_handle_fallback
+
+- rule: Le client demande un conseiller
+  steps:
+  - intent: request_human
+  - action: action_escalate
+  - slot_was_set:
+    - escalated: true
+
+- rule: Le client fait une réclamation
+  steps:
+  - intent: complain
+  - action: utter_sorry
+  - action: action_escalate
+  - slot_was_set:
+    - escalated: true
+
+# ── Suivi de commande (order_status_form) ─────────────────────────────────
+
+- rule: Démarrer le suivi de commande
+  steps:
+  - intent: ask_order_status
+  - action: order_status_form
+  - active_loop: order_status_form
+
+# Le client donne directement son numéro sans avoir été questionné.
+- rule: Numéro de commande donné spontanément
+  condition:
+  - active_loop: null
+  steps:
+  - intent: inform
+    entities:
+    - order_id
+  - action: order_status_form
+  - active_loop: order_status_form
+
+- rule: Donner le statut une fois le numéro validé
+  condition:
+  - active_loop: order_status_form
+  steps:
+  - action: order_status_form
+  - active_loop: null
+  - slot_was_set:
+    - requested_slot: null
+  - action: action_order_status
+
+# Interruptions pendant le formulaire.
+
+- rule: Question FAQ pendant le suivi, puis reprise
+  condition:
+  - active_loop: order_status_form
+  steps:
+  - intent: ask_faq
+  - action: action_answer_faq
+  - action: order_status_form
+  - active_loop: order_status_form
+
+- rule: Message non compris pendant le suivi, puis reprise
+  condition:
+  - active_loop: order_status_form
+  steps:
+  - intent: nlu_fallback
+  - action: action_handle_fallback
+  - action: order_status_form
+  - active_loop: order_status_form
+
+- rule: Le client renonce au suivi
+  condition:
+  - active_loop: order_status_form
+  steps:
+  - intent: deny
+  - action: action_deactivate_loop
+  - active_loop: null
+  - slot_was_set:
+    - requested_slot: null
+  - action: utter_order_status_cancelled
+
+- rule: Demande de conseiller pendant le suivi
+  condition:
+  - active_loop: order_status_form
+  steps:
+  - intent: request_human
+  - action: action_deactivate_loop
+  - active_loop: null
+  - slot_was_set:
+    - requested_slot: null
+  - action: action_escalate
+  - slot_was_set:
+    - escalated: true
+
+- rule: Réclamation pendant le suivi
+  condition:
+  - active_loop: order_status_form
+  steps:
+  - intent: complain
+  - action: action_deactivate_loop
+  - active_loop: null
+  - slot_was_set:
+    - requested_slot: null
+  - action: utter_sorry
+  - action: action_escalate
+  - slot_was_set:
+    - escalated: true
