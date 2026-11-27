@@ -128,7 +128,7 @@ En cas de retard, on sacrifie d'abord les « Could », puis les « Should ». **
 | **Dimanche 29 – Cœur événementiel et API** | | | | |
 | 2.1 | `events/bus.py` + tests unitaires | `feat/event-bus` | 1,5 h | ☑ |
 | 2.2 | `domain/state_machine.py` + tests unitaires | `feat/state-machine` | 1,5 h | ☑ |
-| 2.3 | Modèles restants (`Order`, `Conversation`, `Message`, `Escalation`, `ConversationEvent`) + migration | `feat/backend-models` | 1 h | ☐ |
+| 2.3 | Modèles restants (`Order`, `Conversation`, `Message`, `Escalation`, `ConversationEvent`) + migration | `feat/backend-models` | 1 h | ☑ |
 | 2.4 | Schémas Pydantic, services, routes REST protégées par rôle (conversations, messages, escalations, orders) | `feat/backend-api` | 2 h | ☐ |
 | 2.5 | `rasa_client` + pipeline d'un message (`message_service`) | `feat/message-pipeline` | 2 h | ☐ |
 | 2.6 | `scripts/seed.py` complété (≥ 10 enregistrements par table) + `db/schema.sql` | `feat/seed-data` | 1 h | ☐ |
