@@ -1,10 +1,11 @@
 """Connexion SQLAlchemy 2.0 : engine, fabrique de sessions et classe de base des modèles."""
 
-from datetime import UTC, datetime
+from datetime import datetime
 
-from sqlalchemy import MetaData, create_engine, event
-from sqlalchemy.engine import Engine
+from sqlalchemy import DateTime, MetaData, create_engine, event
+from sqlalchemy.engine import Dialect, Engine
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
+from sqlalchemy.types import TypeDecorator
 
 from app.core.config import settings
 
@@ -43,6 +44,27 @@ class Base(DeclarativeBase):
     metadata = MetaData(naming_convention=NAMING_CONVENTION)
 
 
-def utcnow() -> datetime:
-    """Horodatage UTC utilisé comme valeur par défaut des colonnes de date."""
-    return datetime.now(UTC)
+def now() -> datetime:
+    """Heure courante dans le fuseau du projet (GMT+3)."""
+    return datetime.now(settings.tz)
+
+
+class TZDateTime(TypeDecorator[datetime]):
+    """Date stockée en heure GMT+3 dans SQLite, relue avec son fuseau (+03:00)."""
+
+    impl = DateTime
+    cache_ok = True
+
+    def process_bind_param(
+        self, value: datetime | None, dialect: Dialect
+    ) -> datetime | None:
+        if value is None:
+            return None
+        if value.tzinfo is not None:  # convertit toute date « aware » en GMT+3
+            value = value.astimezone(settings.tz)
+        return value.replace(tzinfo=None)
+
+    def process_result_value(
+        self, value: datetime | None, dialect: Dialect
+    ) -> datetime | None:
+        return value.replace(tzinfo=settings.tz) if value is not None else None

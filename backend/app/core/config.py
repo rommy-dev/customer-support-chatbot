@@ -2,6 +2,7 @@
 
 from functools import lru_cache
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -10,6 +11,7 @@ from sqlalchemy.engine import make_url
 BACKEND_DIR = Path(__file__).resolve().parents[2]
 PROJECT_ROOT = BACKEND_DIR.parent
 
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=PROJECT_ROOT / ".env",
@@ -17,7 +19,7 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    # Base de données 
+    # Base de données
     database_url: str = "sqlite:///backend/db/chatbot.sqlite"
 
     # Services externes
@@ -33,6 +35,9 @@ class Settings(BaseSettings):
     jwt_secret: str = "change-me"
     jwt_algorithm: str = "HS256"
     jwt_expire_minutes: int = 480
+
+    # Fuseau horaire de toutes les dates du projet (GMT+3, sans heure d'été)
+    timezone: str = "Indian/Antananarivo"
 
     @field_validator("database_url")
     @classmethod
@@ -53,6 +58,10 @@ class Settings(BaseSettings):
     @classmethod
     def _resolve_faq_path(cls, value: Path) -> Path:
         return value if value.is_absolute() else PROJECT_ROOT / value
+
+    @property
+    def tz(self) -> ZoneInfo:
+        return ZoneInfo(self.timezone)
 
     @property
     def cors_origins_list(self) -> list[str]:
