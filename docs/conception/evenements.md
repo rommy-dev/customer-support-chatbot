@@ -22,7 +22,8 @@ Rasa enregistre chaque conversation comme une **suite d'événements** (*event s
 | `SlotSet` | Un slot change de valeur | `order_id`, `fallback_count`, `escalated` |
 | `ActiveLoop` | Un formulaire démarre ou s'arrête | `order_status_form` |
 | `FollowupAction` | Force la prochaine action | Non utilisé : au 2e échec, `action_handle_fallback` escalade elle-même |
-| `ConversationPaused` / `ConversationResumed` | Le bot cesse ou reprend de répondre | Émis par `action_escalate` et `action_handle_fallback` lors d'une escalade |
+| `ConversationPaused` | Le bot cesse de répondre | Émis par `action_escalate` et `action_handle_fallback` lors d'une escalade |
+| `ConversationResumed` | Le bot reprend | Non utilisé : après la clôture, une nouvelle conversation ouvre un nouveau tracker |
 
 ## 2. Événements applicatifs (bus du backend)
 
@@ -34,15 +35,15 @@ Chaque événement est un objet `Event(type, conversation_id, actor_role, actor_
 | `message.received` | `message_service` | Message du client reçu | `{message_id, content}` | Journal, machine à états, WebSocket (conversation) | `NOUVELLE → EN_COURS_BOT` |
 | `message.sent` | `message_service` | Réponse du bot ou de l'agent enregistrée | `{message_id, sender, content}` | Journal, WebSocket (conversation) | — |
 | `nlu.understood` | `message_service` | Intention reconnue avec confiance ≥ 0,4 | `{intent, confidence}` | Journal, machine à états | `CLARIFICATION → EN_COURS_BOT` |
-| `nlu.low_confidence` | `message_service` | Confiance < 0,4 | `{intent, confidence, fallback_count}` | Journal, machine à états | `EN_COURS_BOT → CLARIFICATION`, `CLARIFICATION → EN_ATTENTE_AGENT` |
-| `escalation.requested` | `message_service` | Intention `request_human` ou `complain` | `{reason}` | Journal, machine à états | `EN_COURS_BOT` / `CLARIFICATION → EN_ATTENTE_AGENT` |
+| `nlu.low_confidence` | `message_service` | Intention `nlu_fallback` de Rasa : confiance < 0,4, deux intentions trop proches (`ambiguity_threshold`) ou aucun mot connu ; ou confiance < 0,4 | `{intent, confidence, fallback_count}` | Journal, machine à états | `EN_COURS_BOT → CLARIFICATION`, `CLARIFICATION → EN_ATTENTE_AGENT` |
+| `escalation.requested` | `message_service` | Intention `request_human` ou `complain`, message *custom* d'escalade d'une action Rasa, ou bouton « Parler à un conseiller » (`/request_human`, sans passer par Rasa) | `{reason}` | Journal, machine à états | `EN_COURS_BOT` / `CLARIFICATION → EN_ATTENTE_AGENT` |
 | `conversation.state_changed` | Abonné machine à états | Après toute transition | `{from, to, trigger}` | Journal, WebSocket (conversation, agents, admin) | — |
-| `conversation.escalated` | Abonné machine à états | Entrée dans `EN_ATTENTE_AGENT` | `{escalation_id, reason}` | Journal, affectation (RM2), WebSocket (agents) | — |
-| `agent.assigned` | Abonné affectation, ou route « prendre en charge » | Un agent est affecté | `{escalation_id, agent_id, mode: auto\|manuel}` | Journal, machine à états, WebSocket (conversation, agents) | `EN_ATTENTE_AGENT → EN_COURS_AGENT` |
-| `agent.availability_changed` | Route agent ou route admin | La disponibilité d'un agent change | `{agent_id, is_available}` | Affectation (RM2 : traite la file d'attente), WebSocket (admin) | — *(non journalisé : pas lié à une conversation)* |
-| `conversation.closed` | Route de clôture (agent, admin, ou client tant que le bot répond), ou `message_service` (intention `goodbye`) | Fin de la demande | `{closed_by: bot\|client\|agent\|admin}` | Journal, machine à états, WebSocket (conversation) | `EN_COURS_BOT` / `CLARIFICATION` / `EN_COURS_AGENT → RESOLUE` |
-| `feedback.submitted` | Route client | Évaluation de la conversation | `{satisfaction}` | Journal, machine à états | `RESOLUE → FERMEE` |
-| `session.timeout` | `SessionWatcher` | Inactivité > 15 min (RM3) | `{inactive_minutes}` | Journal, machine à états, WebSocket (conversation) | `NOUVELLE` / `EN_COURS_BOT` / `CLARIFICATION → ABANDONNEE`, `RESOLUE → FERMEE` |
+| `conversation.escalated` | Abonné machine à états | Entrée dans `EN_ATTENTE_AGENT` | `{escalation_id, reason}` | Journal, affectation (RM2), WebSocket (agents, admin) | — |
+| `agent.assigned` | Abonné affectation, ou route « prendre en charge » | Un agent est affecté | `{escalation_id, agent_id, mode: auto\|manuel}` | Journal, machine à états, WebSocket (conversation, agents, admin) | `EN_ATTENTE_AGENT → EN_COURS_AGENT` |
+| `agent.availability_changed` | Route agent ou route admin | La disponibilité d'un agent change | `{agent_id, is_available}` | Affectation (RM2 : traite la file d'attente), WebSocket (agents, admin) | — *(non journalisé : pas lié à une conversation)* |
+| `conversation.closed` | Route de clôture (agent, admin, ou client tant que le bot répond), ou `message_service` (intention `goodbye`) | Fin de la demande | `{closed_by: bot\|client\|agent\|admin}` | Journal, machine à états, WebSocket (conversation, admin) | `EN_COURS_BOT` / `CLARIFICATION` / `EN_COURS_AGENT → RESOLUE` |
+| `feedback.submitted` | Route client | Évaluation de la conversation | `{satisfaction}` | Journal, machine à états, WebSocket (admin) | `RESOLUE → FERMEE` |
+| `session.timeout` | `SessionWatcher` | Inactivité > 15 min (RM3) | `{inactive_minutes}` | Journal, machine à états, WebSocket (conversation, admin) | `NOUVELLE` / `EN_COURS_BOT` / `CLARIFICATION → ABANDONNEE`, `RESOLUE → FERMEE` |
 
 **Auteur (`actor_role`)** : `client` pour `message.received` et `feedback.submitted`, `agent` pour une réponse, une prise en charge ou une clôture, `system` pour le bot, la machine à états et les tâches de fond.
 
@@ -86,8 +87,8 @@ Connexion : `GET /ws?token=<JWT>`. Le rôle contenu dans le jeton détermine les
 | Salle | Membres | Reçoit |
 |---|---|---|
 | `conversation:{id}` | Le client propriétaire, l'agent affecté | Messages, changements d'état, indicateur de saisie |
-| `role:agent` | Tous les agents connectés | Nouvelles escalades, affectations |
-| `role:admin` | Tous les admins connectés | Ouvertures, changements d'état (journal en direct) |
+| `role:agent` | Tous les agents connectés | Nouvelles escalades, affectations, changements d'état, disponibilités |
+| `role:admin` | Tous les admins connectés | Ouvertures, changements d'état, escalades, affectations, disponibilités, clôtures, évaluations, expirations (journal et tableau de bord en direct) |
 
 **Enveloppe commune** (dans les deux sens) :
 

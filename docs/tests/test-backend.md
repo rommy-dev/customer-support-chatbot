@@ -1,13 +1,14 @@
 # Tests automatisés du backend (tâche 3.4)
 
-**Date :** 28 novembre 2026
+**Date :** 28 novembre 2026 (chiffres mis à jour après les corrections de la revue de cohérence)
 
 ## Résultats
 
 | Suite | Tests | Résultat |
 |---|---|---|
-| Backend (Pytest) | 303 | tous passent (≈ 30 s) |
-| Actions Rasa (Pytest) | 37 | tous passent |
+| Backend (Pytest) | 305 | tous passent (≈ 30 s) |
+| Actions Rasa et composant `UnknownWordsFallback` (Pytest) | 55 | tous passent |
+| Frontend (Vitest) | 69 | tous passent |
 
 **Couverture du backend** (lignes et branches de `backend/app/`) : **98 %**.
 
@@ -40,4 +41,10 @@ Depuis `rasa/` :
 
 ```bash
 uv run pytest
+```
+
+Depuis `frontend/` :
+
+```bash
+npx vitest run
 ```

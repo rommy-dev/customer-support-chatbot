@@ -42,4 +42,5 @@ Tiana est mise indisponible pour que l'affectation automatique (RM2) soit prévi
    - Correction (`rasa/actions/faq.py`) : une question posée mot pour mot désigne directement son entrée.
    - Test ajouté : chaque question de la FAQ renvoie sa propre entrée.
 2. **Reporté à la tâche 3.5 : NLU trop sûr de lui sur du texte sans sens.** « azerty » est classé `affirm` (0,95), « hmm » `greet` (0,81). Le parcours RM1 « deux incompréhensions » se déclenche donc rarement avec ce type de saisie. À traiter avec `rasa test` : exemples négatifs, ajustement du seuil.
+   - Traité à la tâche 3.5 : composant `UnknownWordsFallback` (voir [test-rasa.md](test-rasa.md)).
 3. **Limite du protocole.** La session est stockée dans le `localStorage`, partagé par les onglets d'un même navigateur. Pour la démo à deux rôles, utiliser deux navigateurs, ou une fenêtre privée, plutôt que deux onglets.
