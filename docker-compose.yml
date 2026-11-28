@@ -1,5 +1,10 @@
 # Lancement complet du projet : docker compose up --build
-# Interface : http://localhost:5173 · API : http://localhost:8000/docs · Rasa : http://localhost:5005
+# Interface : http://localhost:5173, ou http://<IP de la machine>:5173 depuis un autre
+# appareil du réseau local. nginx (service frontend) transmet /api et /ws au backend.
+#
+# Seul le port 5173 est ouvert au réseau. Rasa (API sans jeton), le serveur d'actions et
+# le backend ne sont publiés que sur 127.0.0.1 : accessibles depuis cette machine
+# (Swagger sur http://localhost:8000/docs), pas depuis le Wi-Fi.
 
 
 services:
@@ -8,7 +13,7 @@ services:
       context: ./rasa
       dockerfile: Dockerfile
     ports:
-      - "5005:5005"
+      - "127.0.0.1:5005:5005"
     depends_on:
       - actions
     restart: unless-stopped
@@ -23,7 +28,7 @@ services:
     volumes:
       - ./knowledge_base:/app/knowledge_base:ro
     ports:
-      - "5055:5055"
+      - "127.0.0.1:5055:5055"
     restart: unless-stopped
 
   backend:
@@ -33,6 +38,8 @@ services:
       DATABASE_URL: sqlite:///backend/db/chatbot.sqlite
       RASA_URL: http://rasa:5005
       RASA_TIMEOUT_SECONDS: ${RASA_TIMEOUT_SECONDS:-10}
+      # Le navigateur passe par le proxy nginx (même origine) : CORS ne sert qu'au
+      # frontend de développement (npm run dev) branché sur ce backend.
       CORS_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
       FALLBACK_THRESHOLD: ${FALLBACK_THRESHOLD:-0.4}
       SESSION_TIMEOUT_MINUTES: ${SESSION_TIMEOUT_MINUTES:-15}
@@ -46,7 +53,7 @@ services:
       # Les conversations de démo du seed reprennent les réponses de la FAQ.
       - ./knowledge_base:/app/knowledge_base:ro
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     depends_on:
       - rasa
     restart: unless-stopped
@@ -55,8 +62,9 @@ services:
     build:
       context: ./frontend
       args:
-        VITE_API_URL: http://localhost:8000/api
-        VITE_WS_URL: ws://localhost:8000/ws
+        # Chemins relatifs, servis par le proxy nginx : valables quel que soit l'hôte.
+        VITE_API_URL: /api
+        VITE_WS_URL: /ws
     ports:
       - "5173:80"
     depends_on:
