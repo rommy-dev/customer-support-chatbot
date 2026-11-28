@@ -19,9 +19,9 @@ from functools import cache
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
-from app.core.database import now
 from app.models import Conversation, Order, OrderStatus, User
 from scripts.replay import ConversationReplay
+from scripts.timeline import ago
 
 Users = Callable[[str], User]
 
@@ -71,7 +71,8 @@ def build_demo_conversations(db: Session, user: Users) -> list[Conversation]:
     def start(
         client: str, *, days: float = 0, minutes: float = 0
     ) -> ConversationReplay:
-        started = now() - timedelta(days=days, minutes=minutes)
+        # `days` : jours de démo ; `minutes` : minutes réelles (conversations actives).
+        started = ago(days) - timedelta(minutes=minutes)
         return ConversationReplay(db, user(client), started).greet()
 
     replays = [
@@ -171,7 +172,7 @@ def build_demo_conversations(db: Session, user: Users) -> list[Conversation]:
         # 9. Ancienne réclamation, agent aujourd'hui indisponible, compte depuis désactivé
         start("miora", days=20)
         .client_says(
-            "Je suis très déçue du service, ma commande a 10 jours de retard",
+            "Je suis très déçue du service, ma commande est très en retard",
             "complain",
         )
         .bot(SORRY)
@@ -245,7 +246,7 @@ def build_demo_conversations(db: Session, user: Users) -> list[Conversation]:
         # 15. EN_ATTENTE_AGENT : réclamation dans la file des escalades
         start("lova", minutes=4)
         .client_says(
-            "Mon colis est en retard de 5 jours, je suis furieux", "complain", 0.9
+            "Mon colis est très en retard, je suis furieux", "complain", 0.9
         )
         .bot(SORRY)
         .escalated(),

@@ -7,10 +7,12 @@ Tsenako est une boutique en ligne fictive (high-tech, électroménager, maison &
 - l'assistant répond aux **questions fréquentes** à partir d'une **base de connaissances JSON** (`knowledge_base/faq.json`) ;
 - il donne le **statut d'une commande** (numéro au format `CMD-12345`) ;
 - il **escalade vers un agent humain** sur demande, en cas de réclamation ou après deux incompréhensions ; l'agent disponible le moins chargé est affecté ;
-- chaque conversation suit une **machine à états** et chaque événement est inscrit au **journal des conversations**, consultable par l'administrateur ;
-- clients, agents et administrateur reçoivent les mises à jour **en temps réel** (WebSocket).
+- chaque conversation suit une **machine à états** et chaque événement est inscrit au **journal des conversations**, consultable par les administrateurs ;
+- clients, agents et administrateurs reçoivent les mises à jour **en temps réel** (WebSocket).
 
 L'assistant est à domaine fermé (Rasa) : il classe chaque message dans une intention prévue et répond par un texte préparé, une entrée de la FAQ ou une action codée. Ce n'est pas une IA générative.
+
+Côté interface : page de **profil** en lecture seule pour les trois rôles, bouton pour afficher ou masquer les mots de passe, et **confirmation avant la déconnexion**.
 
 ---
 
@@ -74,7 +76,7 @@ Si la page ne s'ouvre pas depuis le téléphone :
 - le Wi-Fi isole peut-être les appareils entre eux (fréquent sur les réseaux publics) : utiliser le partage de connexion du téléphone ou du PC ;
 - un pare-feu bloque le port 5173 (sous Windows, autoriser Docker Desktop sur les réseaux privés).
 
-Les mots de passe des comptes de démo étant publiés ci-dessous, changer celui de l'administrateur avant une démo sur un réseau que l'on ne contrôle pas. La page de connexion accepte 5 tentatives par minute et par adresse IP (au-delà : réponse 429).
+Les mots de passe des comptes de démo étant publiés ci-dessous, avant une démo sur un réseau que l'on ne contrôle pas, changer celui des administrateurs (`DEMO_PASSWORDS` dans `backend/scripts/seed.py`) puis repartir d'une base neuve (`docker compose down -v` puis `docker compose up -d --build`). La page de connexion accepte 5 tentatives par minute et par adresse IP (au-delà : réponse 429).
 
 ---
 
@@ -146,7 +148,8 @@ Créés par le seed. Les adresses sont fictives : l'application n'envoie aucun e
 
 | Rôle | Email | Mot de passe | Remarque |
 |---|---|---|---|
-| Administrateur | `admin@tsenako.mg` | `Admin2026!` | Journal, statistiques, utilisateurs |
+| Administrateur | `admin-rom@tsenako.mg` | `Admin2026!` | Ny Aina Rommy : journal, statistiques, utilisateurs |
+| Administrateur | `admin-suz@tsenako.mg` | `Admin2026!` | Suzanno : mêmes droits |
 | Agent | `fanja@tsenako.mg` | `Agent2026!` | Disponible |
 | Agent | `tiana@tsenako.mg` | `Agent2026!` | Disponible |
 | Agent | `voahirana@tsenako.mg` | `Agent2026!` | Disponible |
@@ -158,6 +161,8 @@ Créés par le seed. Les adresses sont fictives : l'application n'envoie aucun e
 | Client | `lova.andriamanana@exemple.mg` | `Client2026!` | Conversation en attente d'un agent |
 | Client | `haja.ranaivo@exemple.mg` | `Client2026!` | Conversation prise en charge par un agent |
 | Client | `miora.rajaonarison@exemple.mg` | `Client2026!` | Compte désactivé (connexion refusée) |
+
+Toutes les dates de démo (comptes, commandes, conversations) sont réparties entre le **27 novembre 2026**, début du projet, et le moment où le seed est lancé (`backend/scripts/timeline.py`).
 
 Les conversations de démo de Rova, Nirina et Toky, où seul l'assistant a répondu, passent à l'état abandonné après 15 minutes d'inactivité (timeout de session) ; relancer le seed les restaure. Un visiteur peut aussi créer son propre compte client depuis la page d'inscription.
 
