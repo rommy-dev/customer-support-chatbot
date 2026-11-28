@@ -127,7 +127,7 @@ export default function AgentConversationPage() {
       <StatusBanner
         speaker={clientSpeaker(conversation, me?.id)}
         connection={chat.connection}
-        leading={<AgentNavDrawer />}
+        menu={<AgentNavDrawer />}
         action={
           chat.mine ? (
             <CloseButton

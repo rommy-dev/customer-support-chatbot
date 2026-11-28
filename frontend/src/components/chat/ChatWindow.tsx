@@ -105,7 +105,7 @@ export function ChatWindow({
         const el = event.currentTarget
         stickToBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < STICK_TO_BOTTOM_PX
       }}
-      className="min-h-0 flex-1 overflow-y-auto overscroll-contain [mask-image:linear-gradient(to_bottom,transparent,black_1.5rem)] [scrollbar-width:thin]"
+      className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain [mask-image:linear-gradient(to_bottom,transparent,black_1.5rem)] [scrollbar-width:none]"
     >
       <div role="log" aria-label="Conversation avec le service client" className="flex min-h-full flex-col">
         <ol className="mx-auto flex w-full max-w-[44rem] flex-1 flex-col gap-3 px-4 py-6 sm:px-6">

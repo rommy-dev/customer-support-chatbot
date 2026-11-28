@@ -46,19 +46,28 @@ function SpeakerAvatar({ speaker }: { speaker: Speaker }) {
   )
 }
 
+function ConnectionDot({ connection, className }: { connection: ConnectionStatus; className: string }) {
+  return (
+    <span
+      className={cn("rounded-full", connection === "open" ? "bg-success" : "animate-pulse bg-ink-muted", className)}
+      aria-hidden
+    />
+  )
+}
+
 /** Bandeau d'état : qui répond au client, et l'état de la connexion temps réel. */
 export function StatusBanner({
   speaker,
   connection,
-  leading,
   action,
+  menu,
 }: {
   speaker: Speaker
   connection: ConnectionStatus
-  /** Élément placé avant l'avatar (bouton du menu sur mobile). */
-  leading?: ReactNode
   /** Action placée avant la pastille de connexion (bouton « Terminer »). */
   action?: ReactNode
+  /** Élément placé tout à droite (bouton du menu sur mobile). */
+  menu?: ReactNode
 }) {
   const key = `${speaker.kind}-${speaker.title}`
   // Visible d'emblée au chargement ; le fondu ne marque que les passages de main.
@@ -66,7 +75,6 @@ export function StatusBanner({
   return (
     <div className="border-b border-ink-border">
       <div className="mx-auto flex max-w-[44rem] items-center gap-3 px-4 py-3 sm:px-6">
-        {leading}
         {/* La clé relance le fondu à chaque changement de personne : le passage de main se voit. */}
         <div
           key={key}
@@ -77,7 +85,11 @@ export function StatusBanner({
           role="status"
           aria-live="polite"
         >
-          <SpeakerAvatar speaker={speaker} />
+          <div className="relative shrink-0">
+            <SpeakerAvatar speaker={speaker} />
+            {/* Sur mobile, l'état de la connexion se lit au coin de l'avatar. */}
+            <ConnectionDot connection={connection} className="absolute right-0 bottom-0 size-3 border-2 border-ink sm:hidden" />
+          </div>
           <div className="min-w-0">
             <p className="truncate font-semibold">{speaker.title}</p>
             <p className="truncate text-xs text-ink-muted">{speaker.subtitle}</p>
@@ -85,19 +97,14 @@ export function StatusBanner({
         </div>
         {action}
         <span
-          className="flex shrink-0 items-center gap-1.5 rounded-full border border-ink-border px-2 py-1 text-xs text-ink-muted sm:px-2.5"
+          className="flex shrink-0 items-center gap-1.5 rounded-full border border-ink-border px-2.5 py-1 text-xs text-ink-muted max-sm:sr-only"
           title={connection === "open" ? "Les réponses arrivent en temps réel" : "Connexion temps réel interrompue"}
         >
-          <span
-            className={cn(
-              "size-1.5 rounded-full",
-              connection === "open" ? "bg-ink-foreground" : "animate-pulse bg-ink-muted",
-            )}
-            aria-hidden
-          />
-          {/* Sur mobile, la pastille seule suffit : le libellé reste lu par les lecteurs d'écran. */}
-          <span className="sr-only sm:not-sr-only">{CONNECTION_LABEL[connection]}</span>
+          <ConnectionDot connection={connection} className="size-1.5" />
+          {/* Sur mobile, la pastille est masquée mais reste lue par les lecteurs d'écran. */}
+          <span>{CONNECTION_LABEL[connection]}</span>
         </span>
+        {menu}
       </div>
     </div>
   )

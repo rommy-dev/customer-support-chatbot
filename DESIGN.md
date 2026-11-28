@@ -367,23 +367,22 @@ La conversation est l'écran entier, posée sur la scène encre comme une messag
 - **Cadre :** `bg-ink` du haut en bas (`h-svh`) ; seule la liste défile, le compositeur reste en bas. Pas de barre du haut.
   - Un faisceau très doux (radial, lumière à 12 %) tombe du haut sur la colonne.
   - L'espace porte la classe `dark` : les composants shadcn y prennent les jetons sombres, avec l'anneau de focus en lumière (`--sidebar-ring: ink-foreground`).
-- **Menu (shadcn) :** sur desktop (≥ 768px), une sidebar fixe de 16rem (`Sidebar collapsible="none"`, fond `sidebar` sombre, filet à droite). Sur mobile, le même menu dans un `Drawer` qui glisse depuis la gauche, ouvert par un bouton menu placé à gauche du bandeau. Contenu, de haut en bas :
+- **Menu (shadcn) :** sur desktop (≥ 768px), une sidebar fixe de 16rem (`Sidebar collapsible="none"`, fond `sidebar` sombre, filet à droite). Sur mobile, le même menu dans un `Drawer` qui glisse depuis la droite, ouvert par un bouton menu placé à droite du bandeau. Contenu, de haut en bas :
   - logotype ;
   - « Nouvelle conversation » :
     - si l'assistant répond, une confirmation (AlertDialog) termine la conversation en cours puis en ouvre une ;
     - avec un conseiller, ou dans une conversation tout juste ouverte, l'entrée est désactivée avec une ligne d'explication ;
-  - « Accueil » (page publique) ;
   - « Historique », pour l'instant un encadré en pointillés « Bientôt disponible » ;
-  - tout en bas : avatar à initiales, nom et rôle, puis « Déconnexion ».
+  - tout en bas : le menu du compte (avatar à initiales, nom et rôle). Un clic ouvre vers le haut un `Popover` de la largeur de l'entrée : « Profil » (désactivé, « Bientôt »), « Accueil » (page publique) et « Déconnexion ».
 - **Terminer :** tant que seul l'assistant répond, un bouton `ink-outline` « Terminer » (icône seule sous 640px) se place dans le bandeau. Après confirmation, la conversation passe à « Conversation terminée », puis le panneau de notation apparaît. Il disparaît dès qu'un conseiller est en jeu : c'est lui qui clôture.
-- **Bandeau « qui répond » :** pleine largeur, sous la navbar : avatar rond de 40px, nom en 600, sous-titre `ink-muted`, pilule « En direct » / « Reconnexion… » à droite. Quatre personnes :
+- **Bandeau « qui répond » :** pleine largeur, sous la navbar : avatar rond de 40px, nom en 600, sous-titre `ink-muted`, pilule « En direct » / « Reconnexion… » à droite. Sous 640px, la pilule disparaît : un point de 12px cerclé d'encre, en bas à droite de l'avatar, la remplace (le libellé reste lu par les lecteurs d'écran). Quatre personnes :
   - assistant : avatar lumière, icône bulles ;
   - file d'attente : contour, icône casque ;
   - conseiller nommé : avatar lumière, initiales ;
   - fin : contour, coche.
 
   Le changement de personne se fait en fondu de 300ms, seulement au passage de main, jamais au chargement.
-- **Fil :** colonne de 44rem ancrée en bas, effacée en haut par un masque de 1.5rem.
+- **Fil :** colonne de 44rem ancrée en bas, effacée en haut par un masque de 1.5rem. La liste défile sans barre visible (`scrollbar-width: none`), côté client comme côté agent.
   - Bulles du panneau signature. Le nom du conseiller (ou « Assistant » après la reprise) est posé au-dessus du premier message d'une suite.
   - L'heure en 0.7rem `ink-muted` tabulaire, à la fin de chaque suite.
   - Les nouveaux messages entrent en fondu et montée de 0.5rem, en 500ms ; ce qui est déjà là au chargement ne s'anime pas.
@@ -400,8 +399,8 @@ Même scène que le client, vue de l'autre côté du comptoir : pas de tableau d
   - File d'attente : lignes denses avec le nom du client, le motif (« Réclamation », « Demande un conseiller », « Assistant sans réponse ») et l'attente écoulée en badge tabulaire, mise à jour toutes les 30 s.
   - « Mes conversations » : une pastille lumière et l'heure de la dernière activité.
   - « Terminées » : en atténué.
-  - Profil, « Accueil » et « Déconnexion » en bas.
-  - Sur mobile, le même menu passe dans un drawer gauche.
+  - En bas, le même menu du compte que l'espace client (popover « Profil », « Accueil », « Déconnexion »).
+  - Sur mobile, le même menu passe dans un drawer droit.
 - **Fil en miroir :** même `ChatWindow`, avec `viewer="agent"`.
   - Les messages du conseiller sont à droite, en lumière ; le client et l'assistant sont à gauche, nommés au début de chaque suite.
   - Pas de réponses rapides.

@@ -45,7 +45,7 @@ export function Composer({ placeholder, disabled, sending, onSend, onTyping }: C
   }
 
   return (
-    <form onSubmit={submit} className="border-t border-ink-border">
+    <form onSubmit={submit} >
       <div className="mx-auto flex max-w-[44rem] items-end gap-2 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6 sm:pb-4">
         <label htmlFor={`${hintId}-input`} className="sr-only">
           Votre message
