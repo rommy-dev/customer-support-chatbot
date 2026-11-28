@@ -1,4 +1,4 @@
-import { LayoutDashboardIcon, MenuIcon, ScrollTextIcon } from "lucide-react"
+import { LayoutDashboardIcon, MenuIcon, ScrollTextIcon, UsersIcon } from "lucide-react"
 import { useState } from "react"
 import { Link, useLocation } from "react-router"
 
@@ -28,6 +28,7 @@ import {
 const LINKS = [
   { to: "/admin", label: "Tableau de bord", icon: LayoutDashboardIcon },
   { to: "/admin/journal", label: "Journal", icon: ScrollTextIcon },
+  { to: "/admin/users", label: "Utilisateurs", icon: UsersIcon },
 ]
 
 /** Menu de l'espace admin, identique dans la sidebar (desktop) et le drawer (mobile). */
@@ -102,7 +103,7 @@ export function AdminNavDrawer() {
       </DrawerTrigger>
       <DrawerContent className="dark bg-sidebar text-sidebar-foreground [--sidebar-ring:var(--ink-foreground)]">
         <DrawerTitle className="sr-only">Menu de l'espace administrateur</DrawerTitle>
-        <DrawerDescription className="sr-only">Tableau de bord, journal et compte.</DrawerDescription>
+        <DrawerDescription className="sr-only">Tableau de bord, journal, utilisateurs et compte.</DrawerDescription>
         <nav aria-label="Menu de l'espace administrateur" className="flex h-full w-full flex-col">
           <AdminNavMenu onNavigate={() => setOpen(false)} />
         </nav>

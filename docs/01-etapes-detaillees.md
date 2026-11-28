@@ -262,6 +262,8 @@ Diagramme d'états et table des transitions de référence : [`docs/conception/e
 | `POST /api/auth/login` | Email + mot de passe → `{ access_token, token_type, user }` |
 | `GET /api/auth/me` | Profil de l'utilisateur connecté |
 | `POST /api/admin/users` | Création d'un agent ou d'un admin (réservée à l'admin) |
+| `GET /api/admin/users`, `PATCH /api/admin/users/{id}` | Liste des comptes ; désactivation / réactivation (admin) |
+| `PATCH /api/admin/users/{id}/availability` | Disponibilité d'un conseiller réglée par l'admin (RM2) |
 | Dépendances | `get_current_user` (lit le header `Authorization: Bearer`), `require_role("agent", "admin")` |
 | WebSocket | Token passé en paramètre (`/ws?token=...`), validé à la connexion. Le rôle détermine les salles rejointes |
 | Seed | Comptes de démo pour chaque rôle (au moins 10 utilisateurs), listés dans le README |

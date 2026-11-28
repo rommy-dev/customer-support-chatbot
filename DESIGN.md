@@ -414,11 +414,12 @@ Même scène que le client, vue de l'autre côté du comptoir : pas de tableau d
 
 ### Espace administrateur : supervision (`/admin`)
 Même scène que les espaces client et agent, avec la même sidebar.
-- **Menu :** sidebar fixe de 16rem (logotype et « Administration », liens « Tableau de bord » et « Journal », menu du compte en bas). Sur mobile, un bandeau « Administration » ouvre le même menu dans un drawer droit.
-- **Contenu :** défile seul ; le journal tient dans une colonne de 56rem. Listes en `ink-raised` à filet `ink-border`, sans ombre ; survol à 8 % de lumière.
+- **Menu :** sidebar fixe de 16rem (logotype et « Administration », liens « Tableau de bord », « Journal » et « Utilisateurs », menu du compte en bas). Sur mobile, un bandeau « Administration » ouvre le même menu dans un drawer droit.
+- **Contenu :** défile seul ; le journal tient dans une colonne de 56rem, le tableau de bord et les comptes prennent toute la largeur. Listes en `ink-raised` à filet `ink-border`, sans ombre ; survol à 8 % de lumière.
 - **Tableau de bord (`/admin`) :** pleine largeur, grille de 12 colonnes dès 1280px, panneaux `ink-raised` à filet `ink-border` (rayon 14.4px). De haut en bas : « En ce moment » (en grand, les clients en file sans conseiller affecté ; dessous : file, affectés sans réponse, en échange, avec l'assistant, conseillers disponibles, attente moyenne) à côté de l'activité (trois courbes, période 7 ou 30 jours) ; clients, agents, administrateurs, commandes ; équipe, résolution par l'assistant et satisfaction ; intentions, motifs d'escalade, états.
 - **Graphiques (Recharts) :** une série par graphique, teinte unique `chart-line` (bleu doux, hue 260, réservé aux graphiques), effectifs écrits, infobulle au survol. Jamais le citron d'action.
 - **Camembert (motifs d'escalade) :** seul graphique multicolore. Bleu `chart-cat-1` (demande un conseiller), or `chart-cat-2` (réclamation), vert `chart-cat-3` (assistant sans réponse), parts séparées par 2px, légende toujours visible avec effectif et pourcentage.
+- **Utilisateurs (pleine largeur) :** « Data Table » shadcn (nom, email, rôle, date de création, disponibilité, compte, action sur le compte), 10 comptes par page ; au-dessus, recherche par email (différée de 300 ms), filtre par rôle et heure de la dernière actualisation (toutes les 15 s). Bouton `inverse` « Nouveau compte » qui ouvre un `Dialog` shadcn (pastille d'icône, titre centré, formulaire, pied « Annuler » / « Créer le compte ») ; la désactivation se confirme. Deux actions distinctes et nommées en entier : « Rendre disponible / indisponible » (conseillers, bouton `ink-outline` dans la colonne disponibilité) et « Désactiver / Réactiver le compte » (colonne d'action, `destructive` / `inverse`) ; quand la désactivation est interdite, le bouton est grisé et la raison écrite dessous.
 - **Filtres :** `DropdownMenu` shadcn (bouton `ink-outline`, choix coché), jamais le `select` natif.
 
 ### Mouvement

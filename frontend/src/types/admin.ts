@@ -1,7 +1,7 @@
 // Miroir des schémas de app/schemas/admin.py.
 
 import type { UserSummary } from "@/types/conversation"
-import type { UserRole } from "@/types/user"
+import type { User, UserRole } from "@/types/user"
 
 export interface ConversationEvent {
   id: number
@@ -70,4 +70,10 @@ export interface Stats {
   }
   agents: AgentStats[]
   activity: { days: number; series: DailyActivity[]; previous: PeriodTotals }
+}
+
+/** Miroir de AdminUserRead. */
+export interface AdminUser extends User {
+  /** Pourquoi le compte ne peut pas être désactivé maintenant (`null` s'il peut l'être). */
+  deactivation_blocked: string | null
 }

@@ -91,8 +91,14 @@ async def assign(
     return escalation
 
 
-async def set_availability(db: Session, agent: User, is_available: bool) -> User:
-    """Change la disponibilité ; l'abonné d'affectation (2.7) traite alors la file d'attente."""
+async def set_availability(
+    db: Session, agent: User, is_available: bool, *, actor: User | None = None
+) -> User:
+    """Change la disponibilité ; l'abonné d'affectation (2.7) traite alors la file d'attente.
+
+    `actor` : l'admin quand c'est lui qui la change, sinon le conseiller lui-même.
+    """
+    actor = actor or agent
     agent.is_available = is_available
     db.commit()
     db.refresh(agent)
@@ -101,8 +107,8 @@ async def set_availability(db: Session, agent: User, is_available: bool) -> User
         db,
         Event(
             type=EventType.AGENT_AVAILABILITY_CHANGED,
-            actor_role=ActorRole.AGENT,
-            actor_id=agent.id,
+            actor_role=ActorRole(actor.role.value),
+            actor_id=actor.id,
             data={"agent_id": agent.id, "is_available": is_available},
         ),
     )
