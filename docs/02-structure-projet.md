@@ -74,6 +74,7 @@ customer-support-chatbot/
 │   │   ├── core/
 │   │   │   ├── config.py         # Settings (pydantic-settings, lit le .env de la racine)
 │   │   │   ├── database.py       # Engine, SessionLocal, Base, dates GMT+3 (TZDateTime)
+│   │   │   ├── log_redaction.py  # Masque le jeton dans les journaux
 │   │   │   └── security.py       # ★ Hash argon2 (pwdlib), JWT (PyJWT), jeton « commandes » de Rasa
 │   │   ├── models/               # SQLAlchemy
 │   │   │   ├── user.py
@@ -115,6 +116,7 @@ customer-support-chatbot/
 │   ├── scripts/
 │   │   ├── seed.py               # ★ ≥ 10 enregistrements par table (vide la base puis la remplit)
 │   │   ├── demo_conversations.py # Les 17 conversations de démo
+│   │   ├── timeline.py           # Dates des données de démo
 │   │   ├── replay.py             # Rejoue une conversation (messages + journal) sans Rasa
 │   │   └── export_schema.py      # Génère db/schema.sql
 │   ├── db/
@@ -131,7 +133,8 @@ customer-support-chatbot/
 │   ├── tsconfig.json
 │   ├── components.json           # Config shadcn/ui
 │   ├── index.html
-│   ├── public/images/            # Photos des 12 produits et du hero
+│   ├── public/                   # Favicon, icônes, manifest.json
+│   │   └── images/               # Photos des 12 produits et du hero
 │   ├── src/
 │   │   ├── main.tsx
 │   │   ├── App.tsx
@@ -146,13 +149,16 @@ customer-support-chatbot/
 │   │   │   ├── ui/               # Composants shadcn générés
 │   │   │   ├── chat/             # ChatWindow, MessageBubble, QuickReplies, Composer, StatusBanner, ConversationEnd
 │   │   │   ├── auth/             # ProtectedRoute, GuestRoute, AuthCard
+│   │   │   ├── brand/            # Wordmark (logo)
 │   │   │   └── layout/           # RoleLayouts, PublicNavbar, PublicFooter, UserMenu
 │   │   ├── features/
 │   │   │   ├── public/           # Landing : Hero, CatalogSection, AssistantSection, ClosingSection
 │   │   │   ├── auth/             # LoginPage, RegisterPage
 │   │   │   ├── client/           # ClientChatPage, PastConversationPage, OrderList, ConversationHistory
 │   │   │   ├── agent/            # AgentQueuePage, AgentConversationPage
-│   │   │   └── admin/            # DashboardPage, JournalPage, JournalDetailPage (★ journal), UsersPage
+│   │   │   ├── admin/            # DashboardPage, JournalPage, JournalDetailPage (★ journal), UsersPage
+│   │   │   ├── profile/          # ProfilePage (lecture seule, les trois rôles)
+│   │   │   └── NotFoundPage.tsx
 │   │   └── test/setup.ts
 │   ├── docker/nginx.conf         # nginx : fichiers du build, routes de la SPA, proxy /api et /ws
 │   ├── docker/proxy-headers.inc  # En-têtes transmis au backend par le proxy
@@ -246,7 +252,7 @@ Interface sur `http://localhost:5173`, ou `http://<IP>:5173` depuis un autre app
 
 ## Conventions
 
-- **Branches** : `main` (stable), `develop` (intégration), `feat/*`, `fix/*`, `docs/*`.
+- **Branches** : `main` (stable), `develop` (intégration), `feat/*`, `fix/*`, `test/*`, `docs/*`, `chore/*`, `hotfix/*` (détail dans `03-sprints.md`).
 - **Commits** : Conventional Commits.
 - **Python** : `ruff` pour le lint et le formatage, typage partout.
 - **TypeScript** : mode strict (par défaut depuis TypeScript 6), `noUnused*`, ESLint ; pas de Prettier configuré.
