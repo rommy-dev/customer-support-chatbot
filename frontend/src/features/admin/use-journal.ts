@@ -10,6 +10,7 @@ export const PAGE_SIZE = 20
 
 const KEYS = {
   all: ["admin"] as const,
+  stats: (days: number) => ["admin", "stats", days] as const,
   list: (state: ConversationState | undefined, page: number) => ["admin", "conversations", state ?? "all", page] as const,
   conversation: (id: number) => ["admin", "conversation", id] as const,
   events: (id: number) => ["admin", "events", id] as const,
@@ -52,4 +53,16 @@ export function useConversationJournal(conversationId: number) {
     queryFn: () => adminApi.events(conversationId),
   })
   return { conversation, events }
+}
+
+/** `staleTime: 0` : les intentions changent sans événement dans la salle admin, on relit à chaque visite. */
+export function useStats(days: number) {
+  return useQuery({
+    queryKey: KEYS.stats(days),
+    queryFn: () => adminApi.stats(days),
+    staleTime: 0,
+    // La réponse d'un conseiller n'est pas diffusée à la salle admin : on relit régulièrement.
+    refetchInterval: 15_000,
+    placeholderData: keepPreviousData, // changer de période ne vide pas l'écran
+  })
 }

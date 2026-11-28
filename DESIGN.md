@@ -415,7 +415,10 @@ Même scène que le client, vue de l'autre côté du comptoir : pas de tableau d
 ### Espace administrateur : supervision (`/admin`)
 Même scène que les espaces client et agent, avec la même sidebar.
 - **Menu :** sidebar fixe de 16rem (logotype et « Administration », liens « Tableau de bord » et « Journal », menu du compte en bas). Sur mobile, un bandeau « Administration » ouvre le même menu dans un drawer droit.
-- **Contenu :** colonne de 56rem qui défile seule. Listes en `ink-raised` à filet `ink-border`, sans ombre ; survol à 8 % de lumière.
+- **Contenu :** défile seul ; le journal tient dans une colonne de 56rem. Listes en `ink-raised` à filet `ink-border`, sans ombre ; survol à 8 % de lumière.
+- **Tableau de bord (`/admin`) :** pleine largeur, grille de 12 colonnes dès 1280px, panneaux `ink-raised` à filet `ink-border` (rayon 14.4px). De haut en bas : « En ce moment » (en grand, les clients en file sans conseiller affecté ; dessous : file, affectés sans réponse, en échange, avec l'assistant, conseillers disponibles, attente moyenne) à côté de l'activité (trois courbes, période 7 ou 30 jours) ; clients, agents, administrateurs, commandes ; équipe, résolution par l'assistant et satisfaction ; intentions, motifs d'escalade, états.
+- **Graphiques (Recharts) :** une série par graphique, teinte unique `chart-line` (bleu doux, hue 260, réservé aux graphiques), effectifs écrits, infobulle au survol. Jamais le citron d'action.
+- **Camembert (motifs d'escalade) :** seul graphique multicolore. Bleu `chart-cat-1` (demande un conseiller), or `chart-cat-2` (réclamation), vert `chart-cat-3` (assistant sans réponse), parts séparées par 2px, légende toujours visible avec effectif et pourcentage.
 - **Filtres :** `DropdownMenu` shadcn (bouton `ink-outline`, choix coché), jamais le `select` natif.
 
 ### Mouvement
