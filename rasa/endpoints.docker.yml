@@ -1,0 +1,5 @@
+# Points de connexion du serveur Rasa dans Docker Compose (docker-compose.yml).
+# Même contenu que endpoints.yml, mais l'hôte du serveur d'actions est le nom
+# de son service Compose au lieu de localhost.
+action_endpoint:
+  url: "http://actions:5055/webhook"

@@ -166,7 +166,7 @@ En cas de retard, on sacrifie d'abord les « Could », puis les « Should ». **
 | 3.5 | `rasa test` (NLU + core) + matrice de confusion pour le livre | `test/rasa` | 1 h | ☑ |
 | — | Livre (soir) : Résultats (captures commentées, tests, mesures) | `docs/livre-resultats` | 1 h | ☐ |
 | **Mercredi 02** | | | | |
-| 3.6 | Dockerfiles + `docker-compose.yml`, test d'un `docker compose up` à froid | `chore/docker` | 1,5 h | ☐ |
+| 3.6 | Dockerfiles + `docker-compose.yml`, test d'un `docker compose up` à froid | `chore/docker` | 1,5 h | ☑ |
 | 3.7 | README complet (avec et sans Docker, comptes de démo) + `requirements.txt` via `uv export` ; remplacer `frontend/README.md` (modèle Vite) et retirer les fichiers inutilisés de `frontend/src/assets/` | `docs/readme` | 1 h | ☐ |
 | 3.8 | Captures finales dans `captures/` | `docs/captures` | 0,5 h | ☐ |
 | 3.9 | Livre : Évaluation, Conclusion, annexes, section « Environnement de test » | `docs/livre-final` | 2 h | ☐ |

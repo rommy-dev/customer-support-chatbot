@@ -1,0 +1,67 @@
+# Lancement complet du projet : docker compose up --build
+# Interface : http://localhost:5173 · API : http://localhost:8000/docs · Rasa : http://localhost:5005
+
+
+services:
+  rasa:
+    build:
+      context: ./rasa
+      dockerfile: Dockerfile
+    ports:
+      - "5005:5005"
+    depends_on:
+      - actions
+    restart: unless-stopped
+
+  actions:
+    build:
+      context: ./rasa
+      dockerfile: Dockerfile.actions
+    environment:
+      BACKEND_URL: http://backend:8000
+      FAQ_PATH: /app/knowledge_base/faq.json
+    volumes:
+      - ./knowledge_base:/app/knowledge_base:ro
+    ports:
+      - "5055:5055"
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./backend
+    environment:
+      DATABASE_URL: sqlite:///backend/db/chatbot.sqlite
+      RASA_URL: http://rasa:5005
+      RASA_TIMEOUT_SECONDS: ${RASA_TIMEOUT_SECONDS:-10}
+      CORS_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
+      FALLBACK_THRESHOLD: ${FALLBACK_THRESHOLD:-0.4}
+      SESSION_TIMEOUT_MINUTES: ${SESSION_TIMEOUT_MINUTES:-15}
+      JWT_SECRET: ${JWT_SECRET:-change-me}
+      JWT_ALGORITHM: ${JWT_ALGORITHM:-HS256}
+      JWT_EXPIRE_MINUTES: ${JWT_EXPIRE_MINUTES:-480}
+      TIMEZONE: ${TIMEZONE:-Indian/Antananarivo}
+    volumes:
+      # Base SQLite persistante : migrations et seed au premier démarrage seulement.
+      - backend-db:/app/backend/db
+      # Les conversations de démo du seed reprennent les réponses de la FAQ.
+      - ./knowledge_base:/app/knowledge_base:ro
+    ports:
+      - "8000:8000"
+    depends_on:
+      - rasa
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: http://localhost:8000/api
+        VITE_WS_URL: ws://localhost:8000/ws
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  backend-db:

@@ -19,7 +19,7 @@ Monorepo avec trois applications indépendantes qui communiquent uniquement en H
 ```
 customer-support-chatbot/
 ├── README.md                     # (à venir, tâche 3.7) Installation, lancement, comptes de démo
-├── docker-compose.yml            # (à venir, tâche 3.6) rasa, rasa-actions, backend, frontend
+├── docker-compose.yml            # rasa, actions, backend, frontend (docker compose up --build)
 ├── .env.example                  # ★ Liste de référence des variables d'environnement
 ├── .gitignore
 ├── PRODUCT.md                    # Produit : utilisateurs, périmètre, principes
@@ -35,6 +35,7 @@ customer-support-chatbot/
 │   ├── config.yml                # Pipeline NLU (DIET, FallbackClassifier, UnknownWordsFallback) + policies
 │   ├── domain.yml                # Intents, entities, slots, responses, forms, actions
 │   ├── endpoints.yml             # action_endpoint (tracker store SQL en commentaire)
+│   ├── endpoints.docker.yml      # Idem dans Docker Compose (hôte actions:5055)
 │   ├── credentials.yml           # Canal REST
 │   ├── data/
 │   │   ├── nlu.yml               # Exemples d'entraînement par intention
@@ -56,7 +57,8 @@ customer-support-chatbot/
 │   │   ├── test_orders.py        # Pytest : suivi de commande
 │   │   └── test_unknown_words.py # Pytest : détection du charabia
 │   ├── models/                   # Modèles entraînés (ignoré par Git)
-│   └── Dockerfile(s)             # (à venir, tâche 3.6)
+│   ├── Dockerfile                # Serveur Rasa (modèle entraîné pendant le build)
+│   └── Dockerfile.actions        # Serveur d'actions (rasa-sdk)
 │
 ├── backend/                      # ── API et logique métier (Python 3.12) ──
 │   ├── pyproject.toml
@@ -117,7 +119,7 @@ customer-support-chatbot/
 │   │   ├── schema.sql            # Script SQL de la base initiale (livrable)
 │   │   └── chatbot.sqlite        # Base de démo, générée par le seed (ignorée par Git, jointe à l'archive)
 │   ├── tests/                    # Pytest : un fichier par domaine (voir docs/tests/test-backend.md)
-│   └── Dockerfile                # (à venir, tâche 3.6)
+│   └── Dockerfile                # Migrations + seed --if-empty, puis uvicorn
 │
 ├── frontend/                     # ── Interface web (React + TS) ──
 │   ├── package.json
@@ -149,7 +151,8 @@ customer-support-chatbot/
 │   │   │   ├── agent/            # AgentQueuePage, AgentConversationPage
 │   │   │   └── admin/            # DashboardPage, JournalPage, JournalDetailPage (★ journal), UsersPage
 │   │   └── test/setup.ts
-│   └── Dockerfile                # (à venir, tâche 3.6)
+│   ├── docker/nginx.conf         # nginx : fichiers du build, routes de la SPA
+│   └── Dockerfile                # Build Vite, puis nginx
 │
 ├── docs/
 │   ├── 01-etapes-detaillees.md
@@ -174,7 +177,7 @@ customer-support-chatbot/
 └── captures/                     # ★ (à venir, tâche 3.8) Captures d'écran (livrable)
 ```
 
-Les éléments marqués ★ répondent directement à une exigence explicite du cahier des charges. Les éléments « à venir » sont prévus aux tâches 3.6 à 3.11 de `03-sprints.md`.
+Les éléments marqués ★ répondent directement à une exigence explicite du cahier des charges. Les éléments « à venir » sont prévus aux tâches 3.7 à 3.11 de `03-sprints.md`.
 
 ---
 
@@ -224,7 +227,13 @@ cd backend && uv sync && uv run alembic upgrade head && uv run python -m scripts
 cd frontend && npm install && npm run dev
 ```
 
-Avec Docker (à venir, tâche 3.6) : `docker compose up --build`.
+## Lancement avec Docker
+
+```bash
+docker compose up --build
+```
+
+Interface sur `http://localhost:5173`, API sur `http://localhost:8000/docs`. Le premier build entraîne le modèle Rasa (quelques minutes). Au premier démarrage, le backend applique les migrations et remplit la base (`seed --if-empty`) dans le volume `backend-db` ; les démarrages suivants gardent les données. `knowledge_base/` est monté en lecture seule dans `actions` (réponses FAQ) et `backend` (conversations de démo du seed) : modifier `faq.json` ne demande qu'un `docker compose restart actions`. `docker compose down -v` supprime le volume et repart d'une base de démo neuve.
 
 ## Conventions
 
