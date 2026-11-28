@@ -93,7 +93,7 @@
         "C'est quoi le numéro CMD ?",
         "J'ai perdu mon numéro de commande"
       ],
-      "answer": "Votre numéro de commande commence par CMD- suivi de 5 chiffres, par exemple CMD-12345. Il figure dans l'email de confirmation envoyé après votre achat. Si vous ne le retrouvez pas, demandez un conseiller : il le retrouvera à partir de votre compte.",
+      "answer": "Votre numéro de commande commence par CMD- suivi de 5 chiffres, par exemple CMD-12345. Vous le trouverez dans « Mes commandes », dans le menu de votre espace client, avec un bouton « Suivre ». Si votre commande n'y figure pas, demandez un conseiller.",
       "keywords": ["numéro", "cmd", "référence", "trouver", "perdu", "email de confirmation", "confirmation"]
     },
     {

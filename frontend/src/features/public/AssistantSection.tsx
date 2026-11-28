@@ -24,7 +24,7 @@ const SCRIPT: Line[] = [
   { kind: "user", text: "où en est ma commande" },
   { kind: "bot", text: "Quel est votre numéro de commande (format CMD-12345) ?" },
   { kind: "user", text: "CMD-10234" },
-  { kind: "bot", text: "Votre commande CMD-10234 a été expédiée le 25/11. Livraison prévue sous 2 jours." },
+  { kind: "bot", text: "Votre commande CMD-10234 a été expédiée, elle est en route." },
   { kind: "user", text: "mon colis précédent est arrivé cassé !!" },
   { kind: "bot", text: "Je suis désolé. Je vous mets en relation avec un conseiller." },
   { kind: "event", text: "Conversation transmise à un conseiller" },

@@ -160,6 +160,7 @@ En cas de retard, on sacrifie d'abord les « Could », puis les « Should ». **
 | 3.2b | Admin : **gestion des utilisateurs** (liste, création d'agents et d'admins, désactivation / réactivation) | `feat/admin-users` | 1,5 h | ☑ |
 | 3.3 | Timeout de session (`session_watcher`) | `feat/session-timeout` | 1 h | ☑ |
 | 3.3b | Action `action_order_status` + validation du form via `GET /api/orders/{id}` | `feat/rasa-order-status` | 1 h | ☑ |
+| 3.3c | Espace client : **« Mes commandes »** (liste et bouton « Suivre ») | `feat/client-orders` | 1 h | ☑ |
 | 3.4 | Tests Pytest : API, pipeline, escalade, WebSocket | `test/backend` | 2 h | ☐ |
 | 3.5 | `rasa test` (NLU + core) + matrice de confusion pour le livre | `test/rasa` | 1 h | ☐ |
 | — | Livre (soir) : Résultats (captures commentées, tests, mesures) | `docs/livre-resultats` | 1 h | ☐ |

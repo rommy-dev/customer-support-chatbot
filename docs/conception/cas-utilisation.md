@@ -18,6 +18,7 @@ flowchart LR
         uc_chat(["Discuter avec le chatbot"])
         uc_faq(["Obtenir une réponse de la FAQ"])
         uc_order(["Suivre une commande"])
+        uc_orders(["Consulter ses commandes"])
         uc_human(["Demander un agent humain"])
         uc_resume(["Reprendre sa conversation"])
         uc_rate(["Évaluer la conversation"])
@@ -40,6 +41,7 @@ flowchart LR
     client --- uc_login
     client --- uc_chat
     client --- uc_order
+    client --- uc_orders
     client --- uc_human
     client --- uc_resume
     client --- uc_rate
@@ -76,6 +78,7 @@ flowchart LR
 | Discuter avec le chatbot | Client | RM4 : une seule conversation active | Must |
 | Obtenir une réponse de la FAQ | Chatbot | Lecture de `knowledge_base/faq.json` | Must |
 | Suivre une commande | Client | Formulaire Rasa, vérification via l'API | Should |
+| Consulter ses commandes | Client | « Mes commandes » : lecture seule, bouton « Suivre » (`GET /api/orders`) | Should |
 | Demander un agent humain | Client | RM1 (demande explicite) | Must |
 | Escalader la conversation | Chatbot | RM1 (2 incompréhensions, réclamation), RM2 (affectation) | Must |
 | Reprendre sa conversation | Client | RM4 (reconnexion), RM3 (expiration à 15 min) | Must |
