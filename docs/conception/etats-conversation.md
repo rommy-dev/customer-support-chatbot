@@ -29,7 +29,6 @@ stateDiagram-v2
     NOUVELLE --> ABANDONNEE : session.timeout (RM3)
     EN_COURS_BOT --> ABANDONNEE : session.timeout (RM3)
     CLARIFICATION --> ABANDONNEE : session.timeout (RM3)
-    EN_ATTENTE_AGENT --> ABANDONNEE : session.timeout (RM3)
 
     FERMEE --> [*]
     ABANDONNEE --> [*]
@@ -53,7 +52,7 @@ stateDiagram-v2
 | `EN_COURS_AGENT` | Un agent a pris la conversation en charge | Agent | Oui |
 | `RESOLUE` | Demande traitée, en attente de l'évaluation du client | — | Non |
 | `FERMEE` | Conversation terminée et archivée | — | Non |
-| `ABANDONNEE` | Le client est parti sans réponse depuis 15 min | — | Non |
+| `ABANDONNEE` | Le client a quitté l'échange avec l'assistant : aucun message depuis 15 min | — | Non |
 
 ## Table des transitions
 
@@ -74,7 +73,6 @@ C'est cette table qui sera codée dans `backend/app/domain/state_machine.py` (`T
 | `CLARIFICATION` | `session.timeout` | `ABANDONNEE` | RM3 |
 | `NOUVELLE` | `session.timeout` | `ABANDONNEE` | RM3 |
 | `EN_ATTENTE_AGENT` | `agent.assigned` | `EN_COURS_AGENT` | RM2 |
-| `EN_ATTENTE_AGENT` | `session.timeout` | `ABANDONNEE` | RM3 |
 | `EN_COURS_AGENT` | `conversation.closed` | `RESOLUE` | |
 | `RESOLUE` | `feedback.submitted` | `FERMEE` | |
 | `RESOLUE` | `session.timeout` | `FERMEE` | |
@@ -88,3 +86,4 @@ C'est cette table qui sera codée dans `backend/app/domain/state_machine.py` (`T
 - L'entrée dans `EN_ATTENTE_AGENT` crée une `Escalation` et publie `conversation.escalated`, qui déclenche l'affectation (RM2).
 - L'entrée dans `EN_COURS_BOT` depuis `CLARIFICATION` remet `fallback_count` à zéro (RM1).
 - `session.timeout` sur une conversation `RESOLUE` la ferme sans évaluation (le client n'a pas noté).
+- `session.timeout` n'existe pas en `EN_ATTENTE_AGENT` : une demande transmise reste dans la file jusqu'à ce qu'un conseiller la prenne (RM2), même si le client n'écrit plus.

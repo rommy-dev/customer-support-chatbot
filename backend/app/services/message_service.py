@@ -59,7 +59,10 @@ RASA_DOWN_MESSAGE = (
     "Notre assistant est momentanément indisponible. "
     "Réessayez dans un instant, ou demandez à parler à un conseiller."
 )
-WAITING_MESSAGE = "Un conseiller va vous répondre dans quelques instants."
+WAITING_MESSAGE = (
+    "Votre demande est dans la file d'attente : le premier conseiller disponible "
+    "vous répondra ici."
+)
 
 
 def save_message(

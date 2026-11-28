@@ -23,7 +23,8 @@ from app.models import Conversation
 logger = logging.getLogger(__name__)
 
 CHECK_INTERVAL_SECONDS = 60
-# Les états que la machine à états fait expirer (pas EN_COURS_AGENT : un humain s'en occupe).
+# Les états que la machine à états fait expirer. Ni EN_ATTENTE_AGENT (la demande reste
+# en file jusqu'à sa prise en charge), ni EN_COURS_AGENT (un humain s'en occupe).
 EXPIRABLE_STATES = frozenset(
     state for state, row in TRANSITIONS.items() if EventType.SESSION_TIMEOUT in row
 )

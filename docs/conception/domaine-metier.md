@@ -71,7 +71,7 @@ Si aucun agent n'est disponible, l'escalade reste `en_attente` dans la file. Ell
 
 ### RM3 – Expiration de session
 
-Une conversation **sans nouveau message depuis 15 minutes** passe à l'état `ABANDONNEE`. Cette règle s'applique aux états où personne ne s'occupe activement du client (`NOUVELLE`, `EN_COURS_BOT`, `CLARIFICATION`, `EN_ATTENTE_AGENT`), et pas à `EN_COURS_AGENT`. Une tâche de fond vérifie l'inactivité toutes les 60 secondes. Le délai est réglable par `SESSION_TIMEOUT_MINUTES`.
+Une conversation **sans nouveau message depuis 15 minutes** passe à l'état `ABANDONNEE`. Cette règle s'applique aux états où seul l'assistant répond (`NOUVELLE`, `EN_COURS_BOT`, `CLARIFICATION`). Elle ne s'applique ni à `EN_ATTENTE_AGENT`, où la demande reste dans la file jusqu'à sa prise en charge (RM2), même si le client n'écrit plus, ni à `EN_COURS_AGENT`, où un conseiller s'occupe du client. Une tâche de fond vérifie l'inactivité toutes les 60 secondes. Le délai est réglable par `SESSION_TIMEOUT_MINUTES`.
 
 ### RM4 – Une seule conversation active par client
 

@@ -124,10 +124,14 @@ def build_demo_conversations(db: Session, user: Users) -> list[Conversation]:
         )
         .close(by_agent=True)
         .feedback(2),
-        # 8. Demande d'un humain → personne ne prend la demande → ABANDONNEE
+        # 8. Question FAQ, puis le client part sans répondre (RM3) → ABANDONNEE
         start("toky", days=3)
-        .client_says("Passez-moi un humain", "request_human", 0.95)
-        .escalated()
+        .client_says("Vous êtes ouverts le samedi ?", "ask_faq", 0.9)
+        .bot(
+            "Nos conseillers répondent du lundi au vendredi de 8 h à 18 h et le samedi "
+            "de 8 h à 12 h (heure de Madagascar). L'assistant, lui, répond 24 h/24 et "
+            "7 j/7."
+        )
         .timeout(),
         # 9. Ancienne réclamation, agent aujourd'hui indisponible, compte depuis désactivé
         start("miora", days=20)

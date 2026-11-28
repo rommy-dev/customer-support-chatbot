@@ -42,7 +42,7 @@ Chaque événement est un objet `Event(type, conversation_id, actor_role, actor_
 | `agent.availability_changed` | Route agent ou route admin | La disponibilité d'un agent change | `{agent_id, is_available}` | Affectation (RM2 : traite la file d'attente), WebSocket (admin) | — *(non journalisé : pas lié à une conversation)* |
 | `conversation.closed` | Route de clôture (agent, admin, ou client tant que le bot répond), ou `message_service` (intention `goodbye`) | Fin de la demande | `{closed_by: bot\|client\|agent\|admin}` | Journal, machine à états, WebSocket (conversation) | `EN_COURS_BOT` / `CLARIFICATION` / `EN_COURS_AGENT → RESOLUE` |
 | `feedback.submitted` | Route client | Évaluation de la conversation | `{satisfaction}` | Journal, machine à états | `RESOLUE → FERMEE` |
-| `session.timeout` | `SessionWatcher` | Inactivité > 15 min (RM3) | `{inactive_minutes}` | Journal, machine à états, WebSocket (conversation) | États actifs sans agent → `ABANDONNEE`, `RESOLUE → FERMEE` |
+| `session.timeout` | `SessionWatcher` | Inactivité > 15 min (RM3) | `{inactive_minutes}` | Journal, machine à états, WebSocket (conversation) | `NOUVELLE` / `EN_COURS_BOT` / `CLARIFICATION → ABANDONNEE`, `RESOLUE → FERMEE` |
 
 **Auteur (`actor_role`)** : `client` pour `message.received` et `feedback.submitted`, `agent` pour une réponse, une prise en charge ou une clôture, `system` pour le bot, la machine à états et les tâches de fond.
 
@@ -50,7 +50,7 @@ Les statistiques de l'admin ne sont pas un abonné : elles sont calculées à la
 
 **Implémentation des abonnés** (`backend/app/events/handlers.py`, branchés au démarrage de l'application) :
 - **Journal** : il est abonné à tout et appelé en premier. Il écrit une ligne dans `conversation_events` par événement lié à une conversation. Un événement refusé par la machine à états n'est pas journalisé (RM5).
-- **Machine à états** : elle applique la table des transitions et publie `conversation.state_changed`. Elle remplit aussi `ended_at`, remet `fallback_count` à zéro (RM1) et crée l'`Escalation` en entrant dans `EN_ATTENTE_AGENT`, avant de publier `conversation.escalated`. En cas d'abandon (RM3), elle retire de la file l'escalade restée en attente.
+- **Machine à états** : elle applique la table des transitions et publie `conversation.state_changed`. Elle remplit aussi `ended_at`, remet `fallback_count` à zéro (RM1) et crée l'`Escalation` en entrant dans `EN_ATTENTE_AGENT`, avant de publier `conversation.escalated`. Une conversation en attente d'un conseiller n'expire pas : son escalade reste dans la file jusqu'à sa prise en charge.
 - **Affectation (RM2)** : sur `conversation.escalated` ou quand un agent devient disponible, elle traite la file, de la plus ancienne escalade à la plus récente. L'agent choisi est le moins chargé ; à égalité, celui dont la dernière affectation est la plus ancienne.
 - Chaque abonné a sa propre session et **commite avant de publier** l'événement suivant. Les services relisent leurs objets après chaque publication (`publish_event`).
 

@@ -60,9 +60,9 @@ TRANSITIONS: dict[ConversationState, dict[EventType, ConversationState]] = {
         E.CONVERSATION_CLOSED: S.RESOLUE,  # le client termine lui-même
         E.SESSION_TIMEOUT: S.ABANDONNEE,  # RM3
     },
+    # Pas de session.timeout : la demande reste en file jusqu'à sa prise en charge (RM2, RM3).
     S.EN_ATTENTE_AGENT: {
         E.AGENT_ASSIGNED: S.EN_COURS_AGENT,  # RM2
-        E.SESSION_TIMEOUT: S.ABANDONNEE,  # RM3
     },
     S.EN_COURS_AGENT: {
         E.CONVERSATION_CLOSED: S.RESOLUE,  # clôture par l'agent

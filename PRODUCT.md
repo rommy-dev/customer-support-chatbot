@@ -27,7 +27,7 @@ L'assistant est **à domaine fermé** (Rasa) : il classe chaque message dans une
 - Ouverture de session : l'assistant accueille et propose 6 thèmes en boutons : Livraison, Commande, Retour, Paiement, Compte, Horaires.
 - Suivi de commande : numéro au format `CMD-12345`, statuts `en_preparation`, `expediee`, `livree`, `annulee`.
 - Escalade : sur demande explicite, en cas de réclamation, ou après deux incompréhensions ; l'agent le moins chargé est affecté ; ensuite les messages vont directement à l'agent.
-- Reprise de la conversation à la reconnexion ; abandon après 15 min d'inactivité ; chaque échange est journalisé.
+- Reprise de la conversation à la reconnexion ; abandon après 15 min d'inactivité tant que seul l'assistant répond (une demande transmise reste en file jusqu'à sa prise en charge) ; chaque échange est journalisé.
 - Le chat client vit sur `/client` (connexion requise, rôle client).
 
 ## Capabilities and Constraints
