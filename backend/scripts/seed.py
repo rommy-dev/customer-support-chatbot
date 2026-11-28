@@ -102,6 +102,8 @@ DEMO_ORDERS: tuple[DemoOrder, ...] = (
     DemoOrder("CMD-10042", "toky", OrderStatus.LIVREE, 56_000, 22, 18),
     DemoOrder("CMD-10045", "rova", OrderStatus.EN_PREPARATION, 8_500, 0),
     DemoOrder("CMD-10048", "haja", OrderStatus.ANNULEE, 345_000, 6),
+    # Commande de l'exemple de la landing page (« où en est ma commande » → CMD-10234).
+    DemoOrder("CMD-10234", "rova", OrderStatus.EXPEDIEE, 95_000, 2),
 )
 
 # Ordre de suppression : les tables enfants d'abord (clés étrangères).
