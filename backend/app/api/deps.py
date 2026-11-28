@@ -9,7 +9,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
 from app.core.database import SessionLocal
-from app.core.security import decode_access_token
+from app.core.security import ORDERS_SCOPE, decode_access_token
 from app.models.user import User, UserRole
 
 
@@ -39,15 +39,19 @@ def _unauthorized(detail: str) -> HTTPException:
     )
 
 
-def get_current_user(
-    db: DbSession,
-    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer)],
+Credentials = Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer)]
+
+
+def _user_from_token(
+    db: Session,
+    credentials: HTTPAuthorizationCredentials | None,
+    *,
+    scope: str | None = None,
 ) -> User:
-    """Lit `Authorization: Bearer <jeton>` et renvoie l'utilisateur connecté."""
     if credentials is None:
         raise _unauthorized("Authentification requise")
     try:
-        payload = decode_access_token(credentials.credentials)
+        payload = decode_access_token(credentials.credentials, scope=scope)
         user_id = int(payload["sub"])
     except (jwt.InvalidTokenError, ValueError):
         raise _unauthorized("Jeton invalide ou expiré") from None
@@ -58,7 +62,18 @@ def get_current_user(
     return user
 
 
+def get_current_user(db: DbSession, credentials: Credentials) -> User:
+    """Lit `Authorization: Bearer <jeton>` et renvoie l'utilisateur connecté."""
+    return _user_from_token(db, credentials)
+
+
+def get_order_reader(db: DbSession, credentials: Credentials) -> User:
+    """Comme `get_current_user`, mais accepte aussi le jeton « commandes » de Rasa."""
+    return _user_from_token(db, credentials, scope=ORDERS_SCOPE)
+
+
 CurrentUser = Annotated[User, Depends(get_current_user)]
+OrderReader = Annotated[User, Depends(get_order_reader)]
 
 
 def require_role(*roles: UserRole) -> Callable[[User], User]:

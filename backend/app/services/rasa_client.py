@@ -118,13 +118,19 @@ class RasaClient:
             base_url=self.base_url, timeout=self.timeout, transport=self._transport
         )
 
-    async def process(self, sender_id: str, text: str) -> RasaResponse:
-        """Envoie le message à Rasa et renvoie ses réponses avec l'analyse NLU."""
+    async def process(
+        self, sender_id: str, text: str, metadata: dict[str, str] | None = None
+    ) -> RasaResponse:
+        """Envoie le message à Rasa et renvoie ses réponses avec l'analyse NLU.
+
+        `metadata` accompagne le message jusqu'aux actions (jeton de suivi de commande).
+        """
         try:
             async with self._client() as http:
                 sent = await http.post(
                     "/webhooks/rest/webhook",
-                    json={"sender": sender_id, "message": text},
+                    json={"sender": sender_id, "message": text}
+                    | ({"metadata": metadata} if metadata else {}),
                 )
                 sent.raise_for_status()
                 replies, reason = parse_replies(sent.json())

@@ -6,11 +6,14 @@ importe explicitement pour donner la liste complète en un seul endroit.
 
 from actions.escalation import ActionEscalate, ActionHandleFallback
 from actions.faq import ActionAnswerFaq
+from actions.orders import ActionOrderStatus, ValidateOrderStatusForm
 from actions.session import ActionSessionStart
 
 __all__ = [
     "ActionAnswerFaq",
     "ActionEscalate",
     "ActionHandleFallback",
+    "ActionOrderStatus",
     "ActionSessionStart",
+    "ValidateOrderStatusForm",
 ]
