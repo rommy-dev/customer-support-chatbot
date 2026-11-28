@@ -1,29 +1,14 @@
-import { LayoutDashboardIcon } from "lucide-react"
 import type { CSSProperties } from "react"
-import { Outlet } from "react-router"
+import { Outlet, useLocation } from "react-router"
 
-import { type NavItem, Navbar } from "@/components/layout/Navbar"
 import { SidebarProvider } from "@/components/ui/sidebar"
+import { AdminNavDrawer, AdminSidebar } from "@/features/admin/AdminNav"
+import { useAdminRealtime } from "@/features/admin/use-journal"
 import { AgentSidebar } from "@/features/agent/AgentNav"
 import { useAgentRealtime } from "@/features/agent/use-agent"
 import { ClientSidebar } from "@/features/client/ClientNav"
 
-// Un layout par rôle : même structure, navigation différente.
-// Les liens s'enrichiront au fil des sprints (journal, statistiques, FAQ…).
-const ADMIN_NAV: NavItem[] = [
-  { to: "/admin", label: "Tableau de bord", icon: LayoutDashboardIcon },
-]
-
-function AppShell({ nav }: { nav: NavItem[] }) {
-  return (
-    <div className="flex min-h-svh flex-col bg-background">
-      <Navbar items={nav} />
-      <div className="mx-auto w-full max-w-6xl flex-1 p-4">
-        <Outlet />
-      </div>
-    </div>
-  )
-}
+// Un layout par rôle : même structure (sidebar, drawer sur mobile), menu différent.
 
 /**
  * Espace client : la conversation occupe tout l'écran, sur la scène encre.
@@ -63,6 +48,28 @@ export function AgentLayout() {
   )
 }
 
+/**
+ * Espace admin : même scène que le client et l'agent. Les pages défilent à droite de la
+ * sidebar ; sur mobile, le bandeau du haut ouvre le menu.
+ */
 export function AdminLayout() {
-  return <AppShell nav={ADMIN_NAV} />
+  useAdminRealtime()
+  const { pathname } = useLocation()
+  return (
+    <SidebarProvider className="dark bg-ink h-svh text-ink-foreground [--sidebar-ring:var(--ink-foreground)]">
+      <AdminSidebar />
+      <main className="flex min-h-0 min-w-0 flex-1 flex-col bg-[radial-gradient(44rem_28rem_at_50%_-6rem,oklch(0.6_0.01_260/0.12),transparent_70%)]">
+        <div className="flex items-center justify-between gap-3 border-b border-ink-border px-4 py-3 md:hidden">
+          <p className="font-semibold">Administration</p>
+          <AdminNavDrawer />
+        </div>
+        {/* La clé remet le défilement en haut à chaque changement de page. */}
+        <div key={pathname} className="min-h-0 flex-1 overflow-y-auto">
+          <div className="mx-auto w-full max-w-4xl px-4 py-6 sm:px-6 md:py-10">
+            <Outlet />
+          </div>
+        </div>
+      </main>
+    </SidebarProvider>
+  )
 }
