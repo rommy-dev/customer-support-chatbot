@@ -28,7 +28,7 @@ export function Hero() {
             Votre marché, à&nbsp;portée de&nbsp;main.
           </h1>
           <p className="mt-6 max-w-[34rem] text-lg leading-relaxed text-ink-muted">
-            High-tech, électroménager et déco, en Ariary. Une question avant d'acheter&nbsp;?
+            High-tech, électroménager et déco, en Ariary. Une question sur la livraison ou le paiement&nbsp;?
             L'assistant Tsenako répond tout de suite, et un conseiller prend le relais si besoin.
           </p>
 

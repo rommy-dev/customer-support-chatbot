@@ -321,7 +321,7 @@
         "Je suis obligé d'avoir un compte ?",
         "Quels sont les avantages d'un compte ?"
       ],
-      "answer": "Le compte vous permet de discuter avec l'assistant et les conseillers, de retrouver votre conversation en cours quand vous revenez, et de suivre vos commandes avec leur numéro.",
+      "answer": "Le compte vous permet de discuter avec l'assistant et les conseillers, de retrouver l'historique de vos conversations, et de suivre vos commandes depuis « Mes commandes ».",
       "keywords": ["pourquoi", "sert", "avantages", "obligé", "obligatoire", "utilité", "compte client"]
     },
     {
