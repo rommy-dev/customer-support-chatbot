@@ -2,11 +2,17 @@ import { cn } from "cn"
 
 import type { MessageSender } from "@/types/conversation"
 
-const SPEAKER_SR: Record<MessageSender, string> = {
-  client: "Vous",
-  bot: "Assistant",
-  agent: "Conseiller",
-  system: "Information",
+export type Viewer = "client" | "agent"
+
+/** Qui parle, lu par les lecteurs d'écran, selon qui regarde la conversation. */
+const SPEAKER_SR: Record<Viewer, Record<MessageSender, string>> = {
+  client: { client: "Vous", bot: "Assistant", agent: "Conseiller", system: "Information" },
+  agent: { client: "Client", bot: "Assistant", agent: "Vous", system: "Information" },
+}
+
+/** Les messages de celui qui regarde sont à droite, en lumière. */
+function isMine(sender: MessageSender, viewer: Viewer): boolean {
+  return viewer === "client" ? sender === "client" : sender === "agent"
 }
 
 interface MessageBubbleProps {
@@ -16,11 +22,13 @@ interface MessageBubbleProps {
   label?: string | null
   time?: string | null
   pending?: boolean
+  /** Côté client : le client à droite. Côté agent : le conseiller à droite (miroir). */
+  viewer?: Viewer
 }
 
-/** Bulle de conversation : le client à droite, l'assistant et le conseiller à gauche. */
-export function MessageBubble({ sender, text, label, time, pending }: MessageBubbleProps) {
-  const mine = sender === "client"
+/** Bulle de conversation : celui qui regarde à droite, les autres à gauche. */
+export function MessageBubble({ sender, text, label, time, pending, viewer = "client" }: MessageBubbleProps) {
+  const mine = isMine(sender, viewer)
   return (
     <div className={cn("flex flex-col gap-1", mine ? "items-end" : "items-start")}>
       {label && <p className="px-1 text-xs font-medium text-ink-muted">{label}</p>}
@@ -33,7 +41,7 @@ export function MessageBubble({ sender, text, label, time, pending }: MessageBub
           pending && "opacity-70",
         )}
       >
-        <span className="sr-only">{label ?? SPEAKER_SR[sender]} : </span>
+        <span className="sr-only">{label ?? SPEAKER_SR[viewer][sender]} : </span>
         {text}
       </p>
       {(time || pending) && (
