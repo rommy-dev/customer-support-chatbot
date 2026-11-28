@@ -214,21 +214,14 @@ erDiagram
 
 ---
 
-## Ports et variables d'environnement
+## Variables d'environnement
 
-| Variable | Exemple | Utilisée par |
-|---|---|---|
-| `DATABASE_URL` | `sqlite:///./db/chatbot.sqlite` | backend |
-| `RASA_URL` | `http://localhost:5005` | backend |
-| `BACKEND_URL` | `http://localhost:8000` | actions Rasa |
-| `FAQ_PATH` | `../knowledge_base/faq.json` | actions Rasa, backend |
-| `CORS_ORIGINS` | `http://localhost:5173` | backend |
-| `FALLBACK_THRESHOLD` | `0.4` | backend / Rasa |
-| `SESSION_TIMEOUT_MINUTES` | `15` | backend |
-| `JWT_SECRET` | `change-me` (chaîne aléatoire) | backend |
-| `JWT_EXPIRE_MINUTES` | `480` | backend |
-| `VITE_API_URL` | `http://localhost:8000/api` | frontend |
-| `VITE_WS_URL` | `ws://localhost:8000/ws` | frontend |
+La liste de référence, avec les valeurs par défaut, est **`.env.example`** à la racine du dépôt : on le copie en `.env` avant le premier lancement. Ce document ne la recopie pas, pour qu'il n'y ait qu'une seule source à tenir à jour.
+
+À savoir :
+- **Chemins relatifs à la racine du dépôt.** `DATABASE_URL=sqlite:///backend/db/chatbot.sqlite` et `FAQ_PATH=knowledge_base/faq.json` sont résolus depuis la racine, quel que soit le dossier de lancement (backend et actions Rasa). Un chemin absolu est aussi accepté.
+- **Qui lit le fichier `.env` :** le backend (pydantic-settings) et le frontend (Vite, `envDir` réglé sur la racine, variables `VITE_*`). Le serveur Rasa et le serveur d'actions **ne lisent pas** `.env` : les actions prennent `BACKEND_URL` et `FAQ_PATH` dans l'environnement du processus, sinon leurs valeurs par défaut (`http://localhost:8000`, `knowledge_base/faq.json`), qui suffisent en local.
+- **Seuil commun :** `FALLBACK_THRESHOLD` (backend) doit rester égal au `threshold` du `FallbackClassifier` de `rasa/config.yml` (0,4).
 
 ---
 
