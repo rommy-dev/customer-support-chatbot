@@ -48,7 +48,6 @@ flowchart LR
     rasaclient -- "POST /webhooks/rest/webhook<br/>GET /conversations/{id}/tracker" --> rasaserver
     actions -- "lecture" --> kb
     actions -- "GET /api/orders/{id}" --> api
-    services -- "lecture / écriture (admin)" --> kb
 ```
 
 | Composant | Technologie | Port | Rôle |
@@ -58,7 +57,7 @@ flowchart LR
 | Rasa server | Rasa Open Source 3.6 | 5005 | Compréhension (intention, entités, confiance) et choix de la réponse |
 | Action server | Rasa SDK 3.6 | 5055 | Actions personnalisées : FAQ JSON, suivi de commande, escalade |
 | Base de données | SQLite | — | Utilisateurs, commandes, conversations, messages, escalades, journal |
-| Base de connaissances | Fichier JSON | — | Questions et réponses de la FAQ (exigence du cahier) |
+| Base de connaissances | Fichier JSON | — | Questions et réponses de la FAQ (exigence du cahier). Lue par le serveur d'actions, modifiée à la main (pas d'éditeur dans l'application) |
 
 ## 2. Parcours d'un message client
 

@@ -35,7 +35,7 @@ flowchart LR
         uc_log(["Consulter le journal des conversations"])
         uc_stats(["Consulter les statistiques"])
         uc_users(["Gérer les agents"])
-        uc_kb(["Gérer la base FAQ"])
+        uc_kb(["Gérer la base FAQ (non réalisé)"])
     end
 
     client --- uc_register
@@ -94,4 +94,4 @@ flowchart LR
 | Consulter le journal des conversations | Admin | RM5 : chronologie des événements | Must |
 | Consulter les statistiques | Admin | Taux d'escalade, intentions fréquentes | Should |
 | Gérer les agents | Admin | Liste des comptes, création des `agent` / `admin`, désactivation et réactivation (jamais de suppression), disponibilité des conseillers. Désactivation refusée : son propre compte, un conseiller avec des conversations en cours, un client en attente d'un conseiller ou en échange avec lui | Must |
-| Gérer la base FAQ | Admin | Édition de `faq.json` | Could |
+| Gérer la base FAQ | Admin | **Non réalisé.** La FAQ se modifie directement dans `knowledge_base/faq.json` (validé par `faq.schema.json`), puis on redémarre le serveur d'actions, qui garde le fichier en cache | Could |

@@ -36,7 +36,7 @@ Son service client reçoit chaque jour les mêmes questions : délais de livrais
 | Client | `client` | S'inscrit, discute avec le bot, suit une commande, demande un humain, évalue la conversation |
 | Chatbot | — (système) | Comprend l'intention (NLU), répond via la FAQ, exécute les actions, déclenche l'escalade |
 | Agent | `agent` | Se déclare disponible, reçoit les escalades, prend en charge, répond, clôture |
-| Administrateur | `admin` | Consulte le journal des conversations et les statistiques, gère les agents et la FAQ |
+| Administrateur | `admin` | Consulte le journal des conversations et les statistiques, gère les comptes et la disponibilité des agents |
 
 ## 4. Objets métier
 
