@@ -40,11 +40,13 @@ Chaque événement est un objet `Event(type, conversation_id, actor_role, actor_
 | `conversation.escalated` | Abonné machine à états | Entrée dans `EN_ATTENTE_AGENT` | `{escalation_id, reason}` | Journal, affectation (RM2), WebSocket (agents) | — |
 | `agent.assigned` | Abonné affectation, ou route « prendre en charge » | Un agent est affecté | `{escalation_id, agent_id, mode: auto\|manuel}` | Journal, machine à états, WebSocket (conversation, agents) | `EN_ATTENTE_AGENT → EN_COURS_AGENT` |
 | `agent.availability_changed` | Route agent | Un agent change de disponibilité | `{agent_id, is_available}` | Affectation (RM2 : traite la file d'attente), WebSocket (admin) | — *(non journalisé : pas lié à une conversation)* |
-| `conversation.closed` | Route de clôture (agent, admin, ou client tant que le bot répond), ou `message_service` (intention `goodbye`) | Fin de la demande | `{closed_by: bot\|client\|agent\|admin}` | Journal, machine à états, statistiques, WebSocket (conversation) | `EN_COURS_BOT` / `CLARIFICATION` / `EN_COURS_AGENT → RESOLUE` |
-| `feedback.submitted` | Route client | Évaluation de la conversation | `{satisfaction}` | Journal, machine à états, statistiques | `RESOLUE → FERMEE` |
+| `conversation.closed` | Route de clôture (agent, admin, ou client tant que le bot répond), ou `message_service` (intention `goodbye`) | Fin de la demande | `{closed_by: bot\|client\|agent\|admin}` | Journal, machine à états, WebSocket (conversation) | `EN_COURS_BOT` / `CLARIFICATION` / `EN_COURS_AGENT → RESOLUE` |
+| `feedback.submitted` | Route client | Évaluation de la conversation | `{satisfaction}` | Journal, machine à états | `RESOLUE → FERMEE` |
 | `session.timeout` | `SessionWatcher` | Inactivité > 15 min (RM3) | `{inactive_minutes}` | Journal, machine à états, WebSocket (conversation) | États actifs sans agent → `ABANDONNEE`, `RESOLUE → FERMEE` |
 
 **Auteur (`actor_role`)** : `client` pour `message.received` et `feedback.submitted`, `agent` pour une réponse, une prise en charge ou une clôture, `system` pour le bot, la machine à états et les tâches de fond.
+
+Les statistiques de l'admin ne sont pas un abonné : elles sont calculées à la demande à partir de la base (`GET /api/admin/stats`).
 
 **Implémentation des abonnés** (`backend/app/events/handlers.py`, branchés au démarrage de l'application) :
 - **Journal** : il est abonné à tout et appelé en premier. Il écrit une ligne dans `conversation_events` par événement lié à une conversation. Un événement refusé par la machine à états n'est pas journalisé (RM5).

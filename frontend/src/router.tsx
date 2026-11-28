@@ -3,7 +3,6 @@ import { createBrowserRouter } from "react-router"
 import { GuestRoute } from "@/components/auth/GuestRoute"
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute"
 import { AdminLayout, AgentLayout, ClientLayout } from "@/components/layout/RoleLayouts"
-import AdminDashboardPage from "@/features/admin/DashboardPage"
 import JournalDetailPage from "@/features/admin/JournalDetailPage"
 import JournalPage from "@/features/admin/JournalPage"
 import AgentConversationPage from "@/features/agent/AgentConversationPage"
@@ -52,7 +51,12 @@ export const router = createBrowserRouter([
       {
         element: <AdminLayout />,
         children: [
-          { path: "/admin", element: <AdminDashboardPage /> },
+          {
+            path: "/admin",
+            // Chargé à la demande : la bibliothèque de graphiques ne pèse pas sur les clients.
+            lazy: async () => ({ Component: (await import("@/features/admin/DashboardPage")).default }),
+            HydrateFallback: () => null,
+          },
           { path: "/admin/journal", element: <JournalPage /> },
           { path: "/admin/journal/:conversationId", element: <JournalDetailPage /> },
         ],

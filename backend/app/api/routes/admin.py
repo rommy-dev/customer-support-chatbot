@@ -1,13 +1,13 @@
 """Routes réservées à l'administrateur."""
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, HTTPException, Query, status
 
 from app.api.deps import AdminUser, DbSession
 from app.models import ConversationEvent
 from app.models.user import User
-from app.schemas.admin import AdminUserCreate, ConversationEventRead
+from app.schemas.admin import AdminUserCreate, ConversationEventRead, StatsRead
 from app.schemas.user import UserRead
-from app.services import conversation_service
+from app.services import conversation_service, stats_service
 from app.services.user_service import EmailAlreadyUsedError, create_user
 
 router = APIRouter(prefix="/admin", tags=["admin"])
@@ -40,3 +40,13 @@ def list_conversation_events(
 ) -> list[ConversationEvent]:
     """RM5 : journal d'une conversation, dans l'ordre d'écriture."""
     return conversation_service.get_for_user(db, conversation_id, admin).events
+
+
+@router.get("/stats", response_model=StatsRead)
+def get_stats(
+    db: DbSession,
+    _admin: AdminUser,
+    days: int = Query(7, ge=1, le=90, description="Période de l'activité, en jours"),
+) -> StatsRead:
+    """Tableau de bord : activité, escalades, équipe, comptes et satisfaction."""
+    return stats_service.compute_stats(db, days)

@@ -156,7 +156,7 @@ En cas de retard, on sacrifie d'abord les « Could », puis les « Should ». **
 |---|---|---|---|---|
 | **Mardi 01** | | | | |
 | 3.1 | Admin : **journal des conversations** (liste + chronologie des événements) | `feat/admin-log` | 2 h | ☑ |
-| 3.2 | Admin : statistiques (conversations, taux d'escalade, intentions fréquentes) | `feat/admin-stats` | 1,5 h | ☐ |
+| 3.2 | Admin : statistiques (conversations, taux d'escalade, intentions fréquentes) | `feat/admin-stats` | 1,5 h | ☑ |
 | 3.3 | Timeout de session (`session_watcher`) | `feat/session-timeout` | 1 h | ☐ |
 | 3.3b | Action `action_order_status` + validation du form via `GET /api/orders/{id}` | `feat/rasa-order-status` | 1 h | ☐ |
 | 3.4 | Tests Pytest : API, pipeline, escalade, WebSocket | `test/backend` | 2 h | ☐ |

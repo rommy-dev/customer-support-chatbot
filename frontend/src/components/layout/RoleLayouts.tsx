@@ -65,7 +65,8 @@ export function AdminLayout() {
         </div>
         {/* La clé remet le défilement en haut à chaque changement de page. */}
         <div key={pathname} className="min-h-0 flex-1 overflow-y-auto">
-          <div className="mx-auto w-full max-w-4xl px-4 py-6 sm:px-6 md:py-10">
+          {/* Le tableau de bord prend toute la largeur ; le journal reste une colonne de lecture. */}
+          <div className={pathname === "/admin" ? "w-full p-3 sm:p-4 lg:p-6" : "mx-auto w-full max-w-4xl px-4 py-6 sm:px-6 md:py-10"}>
             <Outlet />
           </div>
         </div>
