@@ -138,7 +138,7 @@ En cas de retard, on sacrifie d'abord les « Could », puis les « Should ». **
 | 2.8 | WebSocket authentifié (`/ws?token=...`) : `ConnectionManager`, salles par conversation et par rôle, abonné WebSocket au bus | `feat/websocket` | 2 h | ☑ |
 | 2.9 | Espace client : composants de chat (ChatWindow, MessageBubble, QuickReplies), bandeau d'état, branchement API + WebSocket (`use-websocket`) | `feat/client-space` | 2,5 h | ☑ |
 | 2.10 | Espace agent : file des escalades, prise en charge, réponse, clôture, disponibilité | `feat/agent-space` | 2,5 h | ☑ |
-| 2.11 | **Test d'intégration manuel** : client → bot → escalade → agent → clôture (2 navigateurs, 2 comptes) | `fix/*` si besoin | 1 h | ☐ |
+| 2.11 | **Test d'intégration manuel** : client → bot → escalade → agent → clôture (2 navigateurs, 2 comptes) | `fix/*` si besoin | 1 h | ☑ |
 | — | Captures d'écran des fonctionnalités terminées | `docs/captures` | 0,5 h | ☐ |
 
 **Définition de terminé :** le scénario complet fonctionne dans deux navigateurs connectés avec deux rôles différents, sans rechargement ; le journal se remplit en base ; `v0.2.0` est taggé.
