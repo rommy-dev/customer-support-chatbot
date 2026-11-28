@@ -77,6 +77,7 @@ class FakeRasa:
 
     def __init__(self) -> None:
         self.calls: list[tuple[str, str]] = []
+        self.metadata: list[dict[str, str] | None] = []
         self.down = False
         self._queue: deque[RasaResponse] = deque()
 
@@ -98,8 +99,11 @@ class FakeRasa:
             RasaResponse(replies, NluResult(intent, confidence), escalation_reason)
         )
 
-    async def process(self, sender_id: str, text: str) -> RasaResponse:
+    async def process(
+        self, sender_id: str, text: str, metadata: dict[str, str] | None = None
+    ) -> RasaResponse:
         self.calls.append((sender_id, text))
+        self.metadata.append(metadata)
         if self.down:
             raise RasaUnavailableError("Rasa arrêté (test)")
         if self._queue:

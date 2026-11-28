@@ -19,6 +19,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.core.database import now
+from app.core.security import create_orders_token
 from app.domain.state_machine import ConversationState, state_machine
 from app.events import Event, EventType
 from app.models import Conversation, EscalationReason, Message, MessageSender, User
@@ -231,7 +232,12 @@ async def handle_client_message(
 
     # 3. Rasa
     try:
-        response = await rasa.process(sender_id_for(conversation.id), content)
+        response = await rasa.process(
+            sender_id_for(conversation.id),
+            content,
+            # Les actions de suivi de commande interrogent l'API au nom du client.
+            metadata={"orders_token": create_orders_token(client.id)},
+        )
     except RasaUnavailableError:
         created.append(await send_system_message(db, conversation, RASA_DOWN_MESSAGE))
         return created

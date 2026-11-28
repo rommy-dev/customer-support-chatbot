@@ -104,3 +104,4 @@ sequenceDiagram
 - **Bus d'événements interne.** Les services publient des événements et ne connaissent pas leurs consommateurs. Le journal, la machine à états, l'affectation et la diffusion WebSocket sont des abonnés indépendants (pattern Observer).
 - **WebSocket pour le temps réel.** Le serveur pousse les événements vers des *salles* (une par conversation, une par rôle). Aucun rechargement de page n'est nécessaire.
 - **Authentification par JWT.** Le jeton porte l'identifiant et le rôle. Il est vérifié sur chaque route REST et à la connexion WebSocket.
+- **Suivi de commande par le bot.** Le backend joint à chaque message du client un jeton de 2 minutes, de portée `orders:read`, dans les métadonnées envoyées à Rasa. Les actions appellent `GET /api/orders/{id}` avec lui : elles ne voient que les commandes de ce client, et ce jeton est refusé par toutes les autres routes.
