@@ -1,6 +1,21 @@
 import type { WsEnvelope } from "@/types/conversation"
 
-export const WS_URL = import.meta.env.VITE_WS_URL ?? "ws://localhost:8000/ws"
+/**
+ * Adresse absolue du WebSocket. Un chemin (`/ws`, image Docker où nginx fait proxy)
+ * est complété avec l'hôte de la page : le même build marche en localhost et depuis
+ * un téléphone du réseau local. `ws:` ou `wss:` suit le protocole de la page.
+ */
+export function resolveWsUrl(
+  value: string | undefined,
+  page: Pick<Location, "protocol" | "host"> = window.location,
+): string {
+  const url = value || "ws://localhost:8000/ws"
+  if (!url.startsWith("/")) return url
+  const scheme = page.protocol === "https:" ? "wss:" : "ws:"
+  return `${scheme}//${page.host}${url}`
+}
+
+export const WS_URL = resolveWsUrl(import.meta.env.VITE_WS_URL)
 
 export type ConnectionStatus = "connecting" | "open" | "closed"
 

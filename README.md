@@ -56,6 +56,26 @@ Ouvrir ensuite **http://localhost:5173** et se connecter avec un [compte de dém
 
 Le fichier `.env` est facultatif avec Docker : s'il existe, `docker-compose.yml` y lit `JWT_SECRET`, `SESSION_TIMEOUT_MINUTES`, etc. Les adresses entre services sont fixées dans `docker-compose.yml`.
 
+Dans l'image Docker, nginx sert l'interface **et** transmet `/api` et `/ws` au backend : le navigateur ne parle qu'au port 5173. Les ports 8000, 5005 et 5055 ne sont ouverts que sur la machine elle-même (`127.0.0.1`).
+
+### Démo sur le réseau local (téléphones, autres PC)
+
+1. **Générer un secret JWT** (la valeur `change-me` d'exemple est publique : sur un réseau partagé, n'importe qui pourrait fabriquer un jeton administrateur). Dans `.env` :
+
+   ```bash
+   openssl rand -hex 32
+   ```
+
+   puis copier le résultat dans `JWT_SECRET=…` et relancer `docker compose up -d`.
+2. **Trouver l'adresse IP de la machine** : `hostname -I` (Linux), `ipconfig` (Windows), `ipconfig getifaddr en0` (macOS).
+3. Sur le téléphone, connecté **au même Wi-Fi**, ouvrir `http://<IP>:5173`. Aucun rebuild n'est nécessaire quand l'adresse IP change.
+
+Si la page ne s'ouvre pas depuis le téléphone :
+- le Wi-Fi isole peut-être les appareils entre eux (fréquent sur les réseaux publics) : utiliser le partage de connexion du téléphone ou du PC ;
+- un pare-feu bloque le port 5173 (sous Windows, autoriser Docker Desktop sur les réseaux privés).
+
+Les mots de passe des comptes de démo étant publiés ci-dessous, changer celui de l'administrateur avant une démo sur un réseau que l'on ne contrôle pas. La page de connexion accepte 5 tentatives par minute et par adresse IP (au-delà : réponse 429).
+
 ---
 
 ## Installation sans Docker
@@ -151,11 +171,13 @@ Exemples de messages : « Quels sont les moyens de paiement ? », « Combien co�
 
 | Service | Adresse |
 |---|---|
-| Interface web | http://localhost:5173 |
+| Interface web | http://localhost:5173 (ou `http://<IP>:5173` depuis le réseau local) |
 | API (documentation Swagger) | http://localhost:8000/docs |
 | WebSocket | ws://localhost:8000/ws |
 | Serveur Rasa | http://localhost:5005 |
 | Serveur d'actions | http://localhost:5055 |
+
+Avec Docker, l'interface appelle l'API et le WebSocket par le proxy nginx (`http://localhost:5173/api`, `ws://localhost:5173/ws`) ; les ports 8000, 5005 et 5055 ne répondent que depuis la machine elle-même.
 
 ---
 

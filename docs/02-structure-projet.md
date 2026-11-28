@@ -154,7 +154,8 @@ customer-support-chatbot/
 │   │   │   ├── agent/            # AgentQueuePage, AgentConversationPage
 │   │   │   └── admin/            # DashboardPage, JournalPage, JournalDetailPage (★ journal), UsersPage
 │   │   └── test/setup.ts
-│   ├── docker/nginx.conf         # nginx : fichiers du build, routes de la SPA
+│   ├── docker/nginx.conf         # nginx : fichiers du build, routes de la SPA, proxy /api et /ws
+│   ├── docker/proxy-headers.inc  # En-têtes transmis au backend par le proxy
 │   └── Dockerfile                # Build Vite, puis nginx
 │
 ├── docs/
@@ -236,7 +237,7 @@ cd frontend && npm install && npm run dev
 docker compose up --build
 ```
 
-Interface sur `http://localhost:5173`, API sur `http://localhost:8000/docs`. Le premier build entraîne le modèle Rasa (quelques minutes). Au premier démarrage, le backend applique les migrations et remplit la base (`seed --if-empty`) dans le volume `backend-db` ; les démarrages suivants gardent les données. `knowledge_base/` est monté en lecture seule dans `actions` (réponses FAQ) et `backend` (conversations de démo du seed) : modifier `faq.json` ne demande qu'un `docker compose restart actions`. `docker compose down -v` supprime le volume et repart d'une base de démo neuve.
+Interface sur `http://localhost:5173`, ou `http://<IP>:5173` depuis un autre appareil du réseau local ; API sur `http://localhost:8000/docs`. nginx (service `frontend`) transmet `/api` et `/ws` au backend : le build utilise des chemins relatifs, donc aucune adresse IP n'y est figée, et seul le port 5173 est ouvert au réseau (8000, 5005 et 5055 sont publiés sur `127.0.0.1`). Le premier build entraîne le modèle Rasa (quelques minutes). Au premier démarrage, le backend applique les migrations et remplit la base (`seed --if-empty`) dans le volume `backend-db` ; les démarrages suivants gardent les données. `knowledge_base/` est monté en lecture seule dans `actions` (réponses FAQ) et `backend` (conversations de démo du seed) : modifier `faq.json` ne demande qu'un `docker compose restart actions`. `docker compose down -v` supprime le volume et repart d'une base de démo neuve.
 
 ## Conventions
 

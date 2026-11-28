@@ -9,6 +9,7 @@ from fastapi.responses import JSONResponse
 from app.api.routes import admin, agents, auth, conversations, escalations, orders
 from app.core.config import settings
 from app.core.database import SessionLocal
+from app.core.log_redaction import install_token_redaction
 from app.domain.state_machine import InvalidTransition
 from app.events import event_bus
 from app.events.handlers import register_handlers
@@ -33,6 +34,9 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     event_bus.clear()
     ws_manager.clear()
 
+
+# uvicorn configure ses journaux avant d'importer l'application : le filtre reste actif.
+install_token_redaction()
 
 app = FastAPI(title="Chatbot événementiel – API", version="0.2.0", lifespan=lifespan)
 # Les tests unitaires de l'API le désactivent pour observer les événements seuls.

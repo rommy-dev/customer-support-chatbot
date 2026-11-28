@@ -25,7 +25,7 @@ Vite lit le fichier `.env` de la **racine du dépôt** (`envDir` dans `vite.conf
 | `VITE_API_URL` | `http://localhost:8000/api` | Adresse de l'API REST |
 | `VITE_WS_URL` | `ws://localhost:8000/ws` | Adresse du WebSocket temps réel |
 
-Ces valeurs sont figées dans le bundle au moment du build (`npm run build`, ou build de l'image Docker).
+Ces valeurs sont figées dans le bundle au moment du build. L'image Docker utilise des chemins relatifs (`/api`, `/ws`) : nginx les transmet au backend, et `resolveWsUrl` (`src/lib/ws.ts`) complète `/ws` avec l'hôte de la page, ce qui permet d'ouvrir l'application depuis un autre appareil du réseau local sans rebuild.
 
 ## Technologies
 
@@ -45,4 +45,4 @@ React 19, TypeScript, Vite, Tailwind CSS 4, shadcn/ui, React Router, TanStack Qu
 
 ## Docker
 
-`Dockerfile` construit l'application avec Node, puis la sert avec nginx (`docker/nginx.conf`, qui renvoie toute route inconnue vers `index.html`). Lancement avec le reste du projet : `docker compose up --build` à la racine.
+`Dockerfile` construit l'application avec Node, puis la sert avec nginx (`docker/nginx.conf`) : fichiers statiques, renvoi de toute route inconnue vers `index.html`, proxy de `/api` et `/ws` vers le backend, limite de 5 tentatives de connexion par minute et par IP, et journal d'accès sans query string (le jeton du WebSocket n'y apparaît pas). Lancement avec le reste du projet : `docker compose up --build` à la racine.
