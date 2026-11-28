@@ -2,7 +2,7 @@ import { CheckIcon, HeadsetIcon, InfoIcon } from "lucide-react"
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { cn } from "cn"
 
-import { MessageBubble, TypingBubble } from "@/components/chat/MessageBubble"
+import { MessageBubble, TypingBubble, type Viewer } from "@/components/chat/MessageBubble"
 import { QuickReplies } from "@/components/chat/QuickReplies"
 import {
   type TimelineItem,
@@ -22,8 +22,11 @@ interface ChatWindowProps {
   conversation: ConversationDetail
   pendingText: string | null
   botThinking: boolean
+  /** L'autre partie écrit (le conseiller côté client, le client côté agent). */
   agentTyping: boolean
-  onQuickReply: (reply: QuickReply) => void
+  onQuickReply?: (reply: QuickReply) => void
+  /** Point de vue : `agent` met les messages du conseiller à droite et masque les réponses rapides. */
+  viewer?: Viewer
 }
 
 function itemKey(item: TimelineItem): string {
@@ -50,11 +53,18 @@ function EventLine({ item }: { item: Extract<TimelineItem, { kind: "event" }> })
 }
 
 /** Fil de la conversation, ancré en bas, avec les réponses rapides du dernier message. */
-export function ChatWindow({ conversation, pendingText, botThinking, agentTyping, onQuickReply }: ChatWindowProps) {
-  const timeline = useMemo(() => buildTimeline(conversation), [conversation])
+export function ChatWindow({
+  conversation,
+  pendingText,
+  botThinking,
+  agentTyping,
+  onQuickReply,
+  viewer = "client",
+}: ChatWindowProps) {
+  const timeline = useMemo(() => buildTimeline(conversation, viewer), [conversation, viewer])
   // Ce qui est déjà là au chargement s'affiche sans animation ; seul le nouveau entre en fondu.
   const [initialKeys] = useState(() => new Set(timeline.map(itemKey)))
-  const quickReplies = pendingText ? [] : currentQuickReplies(conversation)
+  const quickReplies = pendingText || viewer === "agent" || !onQuickReply ? [] : currentQuickReplies(conversation)
   const scrollRef = useRef<HTMLDivElement>(null)
   const stickToBottom = useRef(true)
 
@@ -81,7 +91,12 @@ export function ChatWindow({ conversation, pendingText, botThinking, agentTyping
     if (el && stickToBottom.current) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" })
   }, [timeline.length, pendingText, botThinking, agentTyping])
 
-  const typingLabel = conversation.agent ? firstName(conversation.agent.name) : "Le conseiller"
+  const typingLabel =
+    viewer === "agent"
+      ? firstName(conversation.client.name)
+      : conversation.agent
+        ? firstName(conversation.agent.name)
+        : "Le conseiller"
 
   return (
     <div
@@ -111,12 +126,13 @@ export function ChatWindow({ conversation, pendingText, botThinking, agentTyping
                   text={item.text}
                   label={item.label}
                   time={item.showTime ? formatTime(item.message.created_at) : null}
+                  viewer={viewer}
                 />
               )}
             </li>
           ))}
 
-          {timeline.length === 0 && !pendingText && (
+          {timeline.length === 0 && !pendingText && viewer === "client" && (
             <li className="mt-auto">
               <MessageBubble
                 sender="bot"
@@ -127,13 +143,18 @@ export function ChatWindow({ conversation, pendingText, botThinking, agentTyping
 
           {quickReplies.length > 0 && (
             <li>
-              <QuickReplies replies={quickReplies} onPick={onQuickReply} />
+              <QuickReplies replies={quickReplies} onPick={(reply) => onQuickReply?.(reply)} />
             </li>
           )}
 
           {pendingText && (
             <li className={cn(timeline.length === 0 && "mt-auto")}>
-              <MessageBubble sender="client" text={pendingText} pending />
+              <MessageBubble
+                sender={viewer === "agent" ? "agent" : "client"}
+                text={pendingText}
+                pending
+                viewer={viewer}
+              />
             </li>
           )}
           {botThinking && (

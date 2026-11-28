@@ -136,3 +136,25 @@ describe("ConversationEnd", () => {
     expect(onNew).toHaveBeenCalled()
   })
 })
+
+describe("ChatWindow côté agent", () => {
+  it("met les messages du conseiller à droite, nomme le client et masque les réponses rapides", () => {
+    const agentView: ConversationDetail = {
+      ...conversation,
+      state: "EN_COURS_AGENT",
+      agent: { id: 2, name: "Fanja Rakotomalala", role: "agent" },
+      messages: [
+        ...conversation.messages,
+        { ...conversation.messages[0], id: 2, sender: "client", content: "Colis cassé", buttons: [] },
+        { ...conversation.messages[0], id: 3, sender: "agent", content: "Je regarde.", buttons: [] },
+      ],
+    }
+    render(<ChatWindow conversation={agentView} pendingText={null} botThinking={false} agentTyping viewer="agent" />)
+
+    expect(screen.queryByRole("button", { name: "Livraison" })).not.toBeInTheDocument()
+    expect(screen.getByText("Rova")).toBeInTheDocument() // libellé du client
+    const agentBubble = screen.getByText("Je regarde.").parentElement
+    expect(agentBubble).toHaveClass("items-end")
+    expect(screen.getByText("Rova écrit…")).toBeInTheDocument()
+  })
+})

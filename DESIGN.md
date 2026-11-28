@@ -393,6 +393,26 @@ La conversation est l'écran entier, posée sur la scène encre comme une messag
 - **Fin de conversation :** le compositeur est remplacé par la notation de 1 à 5, sur des rectangles de 44px, la note choisie en lumière. Le bouton citron « Envoyer mon avis » est la seule action principale, avec un lien « Passer » à côté. Une fois la conversation fermée, le citron passe à « Nouvelle conversation ».
 - **Focus sur l'encre :** anneau en `ink-foreground` (`.bg-ink :focus-visible`), car l'anneau `ring` gris y manque de contraste.
 
+### Espace agent : file et conversations (`/agent`)
+Même scène que le client, vue de l'autre côté du comptoir : pas de tableau de bord en cartes ni de tableau de tickets.
+- **Sidebar (18rem, shadcn, sombre) :** logotype et « Service client ».
+  - Interrupteur `Switch` « Disponible / Indisponible » dans un cadre `sidebar-border`, avec une ligne qui dit ce que ça change (RM2).
+  - File d'attente : lignes denses avec le nom du client, le motif (« Réclamation », « Demande un conseiller », « Assistant sans réponse ») et l'attente écoulée en badge tabulaire, mise à jour toutes les 30 s.
+  - « Mes conversations » : une pastille lumière et l'heure de la dernière activité.
+  - « Terminées » : en atténué.
+  - Profil, « Accueil » et « Déconnexion » en bas.
+  - Sur mobile, le même menu passe dans un drawer gauche.
+- **Fil en miroir :** même `ChatWindow`, avec `viewer="agent"`.
+  - Les messages du conseiller sont à droite, en lumière ; le client et l'assistant sont à gauche, nommés au début de chaque suite.
+  - Pas de réponses rapides.
+  - Les trois points signalent que le client écrit.
+- **Bas de page :**
+  - Compositeur quand la conversation est affectée au conseiller.
+  - Sinon, une ligne d'état (motif et attente, autre conseiller, terminée).
+  - Le bouton citron « Prendre en charge » est le seul citron de l'espace.
+- **Clôturer :** un bouton `ink-outline` dans le bandeau (icône seule sur mobile), avec confirmation.
+- **Affectation automatique :** quand une escalade est affectée au conseiller (RM2), un toast « Une conversation vous a été affectée » propose « Ouvrir ».
+
 ### Mouvement
 - **Courbe unique :** `ease-out-expo` (cubic-bezier(0.16, 1, 0.3, 1)).
 - **Entrées :** fondu + montée de 0.5rem, 500ms. **Survols :** 300ms (soulignement, flèches des boutons) à 500ms (zoom photo). **Navbar :** transition de fond 300ms.

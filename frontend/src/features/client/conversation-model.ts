@@ -135,7 +135,10 @@ export type TimelineItem =
  * Fil de la conversation : les messages, regroupés par auteur, plus les lignes
  * d'événement (arrivée du conseiller, transmission, fin, messages système).
  */
-export function buildTimeline(conversation: ConversationDetail): TimelineItem[] {
+export function buildTimeline(
+  conversation: ConversationDetail,
+  viewer: "client" | "agent" = "client",
+): TimelineItem[] {
   const titles = payloadTitles(conversation.messages)
   const items: TimelineItem[] = []
   const agentName = conversation.agent ? firstName(conversation.agent.name) : null
@@ -161,8 +164,14 @@ export function buildTimeline(conversation: ConversationDetail): TimelineItem[] 
     const startsRun = !previous || previous.sender !== message.sender
     const endsRun = !next || next.sender !== message.sender
     let label: string | null = null
-    if (startsRun && message.sender === "bot" && agentJoined) label = "Assistant"
-    if (startsRun && message.sender === "agent") label = agentName ?? "Conseiller"
+    if (viewer === "client") {
+      if (startsRun && message.sender === "bot" && agentJoined) label = "Assistant"
+      if (startsRun && message.sender === "agent") label = agentName ?? "Conseiller"
+    } else {
+      // Le conseiller lit tout l'échange : on nomme le client et l'assistant ; ses messages sont à droite.
+      if (startsRun && message.sender === "client") label = firstName(conversation.client.name)
+      if (startsRun && message.sender === "bot") label = "Assistant"
+    }
     items.push({ kind: "message", message, label, text: displayContent(message, titles), showTime: endsRun })
   })
 

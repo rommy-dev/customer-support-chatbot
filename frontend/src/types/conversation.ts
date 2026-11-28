@@ -63,3 +63,17 @@ export interface WsEnvelope<Data = Record<string, unknown>> {
   ts: string
   actor?: { role: UserRole | "system"; id: number | null }
 }
+
+export type EscalationStatus = "en_attente" | "affectee" | "resolue"
+
+/** Miroir de EscalationRead (app/schemas/escalation.py). */
+export interface Escalation {
+  id: number
+  reason: string
+  status: EscalationStatus
+  agent: UserSummary | null
+  conversation: Conversation
+  created_at: string
+  assigned_at: string | null
+  resolved_at: string | null
+}
