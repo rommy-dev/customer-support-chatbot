@@ -21,6 +21,7 @@ flowchart LR
         uc_orders(["Consulter ses commandes"])
         uc_human(["Demander un agent humain"])
         uc_resume(["Reprendre sa conversation"])
+        uc_history(["Relire ses anciennes conversations"])
         uc_rate(["Évaluer la conversation"])
 
         uc_escalate(["Escalader la conversation"])
@@ -44,6 +45,7 @@ flowchart LR
     client --- uc_orders
     client --- uc_human
     client --- uc_resume
+    client --- uc_history
     client --- uc_rate
 
     agent --- uc_login
@@ -82,6 +84,7 @@ flowchart LR
 | Demander un agent humain | Client | RM1 (demande explicite) | Must |
 | Escalader la conversation | Chatbot | RM1 (2 incompréhensions, réclamation), RM2 (affectation) | Must |
 | Reprendre sa conversation | Client | RM4 (reconnexion), RM3 (expiration à 15 min) | Must |
+| Relire ses anciennes conversations | Client | Historique dans le menu, lecture seule (RM4 : une seule conversation active) | Should |
 | Évaluer la conversation | Client | Note de satisfaction de 1 à 5 en fin de conversation | Could |
 | Changer sa disponibilité | Agent | `is_available`, utilisé par RM2 | Must |
 | Consulter la file des escalades | Agent | Mise à jour en temps réel (WebSocket) | Must |

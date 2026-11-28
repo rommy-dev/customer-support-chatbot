@@ -59,6 +59,8 @@ class ConversationRead(BaseModel):
     started_at: datetime
     last_activity_at: datetime
     ended_at: datetime | None
+    # Première question écrite par le client, pour reconnaître la conversation.
+    preview: str | None = None
 
 
 class ConversationDetail(ConversationRead):

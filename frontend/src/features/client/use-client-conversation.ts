@@ -141,6 +141,11 @@ export function useClientConversation() {
 
   const { status, send } = useWebSocket(onEvent)
   useEffect(() => () => clearTimeout(typingTimer.current), [])
+  // Retour sur l'écran (après avoir relu une ancienne conversation) : des messages ont pu
+  // arriver entre-temps. Sans conversation en cache, `resync` ne fait rien.
+  useEffect(() => {
+    void resync()
+  }, [resync])
 
   const sendMessage = useMutation({
     mutationFn: ({ id, content }: { id: number; content: string }) =>

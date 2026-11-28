@@ -11,6 +11,7 @@ import AgentQueuePage from "@/features/agent/AgentQueuePage"
 import LoginPage from "@/features/auth/LoginPage"
 import RegisterPage from "@/features/auth/RegisterPage"
 import ClientChatPage from "@/features/client/ClientChatPage"
+import PastConversationPage from "@/features/client/PastConversationPage"
 import NotFoundPage from "@/features/NotFoundPage"
 import LandingPage from "@/features/public/LandingPage"
 
@@ -30,7 +31,10 @@ export const router = createBrowserRouter([
     children: [
       {
         element: <ClientLayout />,
-        children: [{ path: "/client", element: <ClientChatPage /> }],
+        children: [
+          { path: "/client", element: <ClientChatPage /> },
+          { path: "/client/conversations/:conversationId", element: <PastConversationPage /> },
+        ],
       },
     ],
   },
