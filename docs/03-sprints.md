@@ -163,7 +163,7 @@ En cas de retard, on sacrifie d'abord les « Could », puis les « Should ». **
 | 3.3c | Espace client : **« Mes commandes »** (liste et bouton « Suivre ») | `feat/client-orders` | 1 h | ☑ |
 | 3.3d | Espace client : **historique des conversations** (conversation en cours incluse, anciennes en lecture seule) | `feat/client-history` | 1,5 h | ☑ |
 | 3.4 | Tests Pytest : API, pipeline, escalade, WebSocket | `test/backend` | 2 h | ☑ |
-| 3.5 | `rasa test` (NLU + core) + matrice de confusion pour le livre | `test/rasa` | 1 h | ☐ |
+| 3.5 | `rasa test` (NLU + core) + matrice de confusion pour le livre | `test/rasa` | 1 h | ☑ |
 | — | Livre (soir) : Résultats (captures commentées, tests, mesures) | `docs/livre-resultats` | 1 h | ☐ |
 | **Mercredi 02** | | | | |
 | 3.6 | Dockerfiles + `docker-compose.yml`, test d'un `docker compose up` à froid | `chore/docker` | 1,5 h | ☐ |

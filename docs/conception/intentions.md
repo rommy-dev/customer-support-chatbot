@@ -2,7 +2,7 @@
 
 **Projet 8 – Chatbot d'assistance client événementiel**
 
-Première version, qui servira de base à `rasa/data/nlu.yml` et `rasa/domain.yml` (tâches 1.8 à 1.11). Langue : **français**. Objectif : **10 à 15 exemples d'entraînement** par intention (au moins 30 pour `ask_faq`, qui couvre 6 thèmes).
+Première version, qui servira de base à `rasa/data/nlu.yml` et `rasa/domain.yml` (tâches 1.8 à 1.11). Langue : **français**. Objectif : **10 à 15 exemples d'entraînement** par intention (au moins 30 pour `ask_faq`, qui couvre 6 thèmes). Après la mesure de la tâche 3.5, les intentions faibles ont été portées à 24-35 exemples (voir `docs/tests/test-rasa.md`).
 
 ## 1. Intentions
 

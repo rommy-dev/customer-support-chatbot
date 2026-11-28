@@ -26,6 +26,18 @@ nlu:
     - Bonjour, je voudrais un renseignement
     - bjr
     - slt
+    - Bonjour à vous
+    - Salut !
+    - Bonsoir Tsenako
+    - Coucou, il y a quelqu'un ?
+    - Hello, vous êtes là ?
+    - Allô
+    - Re bonjour
+    - Hey
+    - Hi
+    - Manahoana
+    - Salama tompoko
+    - Bien le bonjour
 
 - intent: goodbye
   examples: |
@@ -43,6 +55,19 @@ nlu:
     - À la prochaine
     - Veloma
     - bonne fin de journée
+    - À plus tard
+    - À demain
+    - Bonne nuit
+    - Je vais y aller, au revoir
+    - J'ai fini, bonne journée
+    - C'est bon pour moi, au revoir
+    - Ciao
+    - Bye bye
+    - Allez, à bientôt
+    - Je coupe, à plus
+    - Au plaisir
+    - Veloma tompoko
+    - Ce sera tout pour aujourd'hui
 
 - intent: thank
   examples: |
@@ -59,6 +84,17 @@ nlu:
     - Misaotra
     - mrc
     - Merci pour la réponse rapide
+    - Merci à vous
+    - Je vous remercie beaucoup
+    - Un grand merci
+    - Merci infiniment
+    - C'est gentil, merci
+    - Merci pour l'explication
+    - Nickel, merci
+    - Super merci
+    - Merci pour votre réponse
+    - Misaotra betsaka
+    - Thanks
 
 - intent: affirm
   examples: |
@@ -76,6 +112,22 @@ nlu:
     - Oui s'il vous plaît
     - Volontiers
     - Eny
+    - Oui bien sûr
+    - Oui tout à fait
+    - Oui merci de le faire
+    - Absolument, oui
+    - C'est ça
+    - C'est exact
+    - Exact
+    - Parfaitement
+    - Oui j'en ai une
+    - Oui, une autre question
+    - D'accord, allez-y
+    - Ok ça marche
+    - Oui je veux bien
+    - Carrément
+    - Yes
+    - C'est bien cela
 
 - intent: deny
   examples: |
@@ -92,6 +144,21 @@ nlu:
     - Nan
     - Non, pas maintenant
     - Tsia
+    - Non pas du tout
+    - Non c'est faux
+    - Pas cette fois
+    - Non, rien d'autre
+    - Non je ne veux pas
+    - Annulez
+    - Laissez tomber
+    - Finalement non
+    - Ce n'est pas ça du tout
+    - Jamais de la vie
+    - Absolument pas, non
+    - Non, aucune
+    - Surtout pas
+    - Non c'est bon
+    - Tsy mila
 
 # ── Questions couvertes par la FAQ (knowledge_base/faq.json) ──────────────
 
@@ -180,6 +247,22 @@ nlu:
     - [Commande]{"entity": "faq_topic", "value": "commande"}
     - Est-ce que ma [commande](faq_topic) [CMD-10045](order_id) est livrée ?
     - Où est mon [colis]{"entity": "faq_topic", "value": "livraison"} [CMD-10777](order_id) ?
+    - Quand vais-je avoir ma [commande](faq_topic) ?
+    - Je n'ai pas reçu ma [commande](faq_topic)
+    - Ma [commande](faq_topic) n'est toujours pas arrivée
+    - Suivre mon [colis]{"entity": "faq_topic", "value": "livraison"}
+    - Où se trouve mon [colis]{"entity": "faq_topic", "value": "livraison"} ?
+    - Des nouvelles de ma [commande](faq_topic) ?
+    - Je voudrais savoir où en est mon [colis]{"entity": "faq_topic", "value": "livraison"}
+    - Ma [commande](faq_topic) est-elle partie ?
+    - Vérifiez le statut de ma [commande](faq_topic) s'il vous plaît
+    - suivi [commande](faq_topic) [CMD-10019](order_id)
+    - statut de la [commande](faq_topic) [CMD-10023](order_id)
+    - La [commande](faq_topic) [CMD-10031](order_id) a-t-elle été livrée ?
+    - Où en est [CMD-10036](order_id) ?
+    - Pouvez-vous suivre [CMD-10040](order_id) ?
+    - Mon [colis]{"entity": "faq_topic", "value": "livraison"} [CMD-10048](order_id) est-il en route ?
+    - statut [CMD-10015](order_id)
 
 # ── Réponse à une question du bot (remplit les slots) ─────────────────────
 
@@ -238,6 +321,26 @@ nlu:
     - Il manque un article dans mon [colis]{"entity": "faq_topic", "value": "livraison"}
     - Je veux déposer une plainte
     - Le produit est défectueux dès le premier jour
+    - Mon [colis]{"entity": "faq_topic", "value": "livraison"} est abîmé, c'est inacceptable
+    - Le produit reçu est cassé
+    - L'appareil ne marche pas du tout, je suis très en colère
+    - J'ai reçu un [colis]{"entity": "faq_topic", "value": "livraison"} ouvert et il manque des choses
+    - On m'a envoyé le mauvais produit, c'est n'importe quoi
+    - Je suis furieux contre votre service
+    - Je ne suis pas content du tout
+    - C'est une honte
+    - Vous vous moquez de moi
+    - Quelle arnaque
+    - Je veux faire une réclamation
+    - J'ai une plainte à déposer
+    - Le [livreur]{"entity": "faq_topic", "value": "livraison"} a été impoli avec moi
+    - L'article est arrivé en mauvais état
+    - J'attends depuis des semaines, ce n'est pas normal
+    - J'ai été débité deux fois, c'est scandaleux
+    - Très mauvaise expérience, je suis déçu
+    - La qualité est vraiment médiocre, je proteste
+    - Mon article est défectueux et personne ne fait rien
+    - C'est la dernière fois que j'achète chez vous
 
 # ── Hors périmètre ────────────────────────────────────────────────────────
 
@@ -258,6 +361,21 @@ nlu:
     - Tu connais un bon restaurant à Tana ?
     - Parle-moi de football
     - Traduis cette phrase en anglais
+    - Quel jour est la fête nationale ?
+    - Chante-moi une chanson
+    - Combien font 12 fois 8 ?
+    - Tu connais un bon film ?
+    - Qui va gagner les élections ?
+    - Donne-moi les résultats de la loterie
+    - Comment apprendre l'anglais ?
+    - Tu es marié ?
+    - Raconte-moi une histoire
+    - Parle-moi de politique
+    - Où partir en vacances ?
+    - Aide-moi à réparer ma voiture
+    - Quel est le prix de l'essence ?
+    - Tu aimes le football ?
+    - Écris-moi un code en Python
 
 # ── Entités extraites par expression régulière ────────────────────────────
 

@@ -1,6 +1,6 @@
 version: "3.1"
 
-# Stories de test pour `rasa test` (NLU + dialogue). Complétées à la tâche 3.5.
+# Stories de test pour `rasa test` (NLU + dialogue).
 
 stories:
 
@@ -94,3 +94,96 @@ stories:
   - slot_was_set:
     - requested_slot: null
   - action: utter_order_status_cancelled
+
+- story: question sur les retours puis nouvelle question
+  steps:
+  - user: |
+      quel est le délai pour [renvoyer]{"entity": "faq_topic", "value": "retour"} un article
+    intent: ask_faq
+  - action: action_answer_faq
+  - user: |
+      merci bien
+    intent: thank
+  - action: utter_you_are_welcome
+  - user: |
+      oui j'en ai une autre
+    intent: affirm
+  - action: utter_ask_how_can_help
+  - user: |
+      vous ouvrez le [samedi]{"entity": "faq_topic", "value": "horaires"} ?
+    intent: ask_faq
+  - action: action_answer_faq
+
+- story: une incompréhension puis une question comprise
+  steps:
+  - user: |
+      xqzt brrr
+    intent: nlu_fallback
+  - action: action_handle_fallback
+  - user: |
+      j'ai oublié le [mot de passe]{"entity": "faq_topic", "value": "compte"} de mon espace
+    intent: ask_faq
+  - action: action_answer_faq
+
+- story: deux incompréhensions de suite
+  steps:
+  - user: |
+      xqzt brrr
+    intent: nlu_fallback
+  - action: action_handle_fallback
+  - user: |
+      plouf zzz kkk
+    intent: nlu_fallback
+  - action: action_handle_fallback
+  - slot_was_set:
+    - escalated: true
+
+- story: numéro de commande donné dès la question
+  steps:
+  - user: |
+      pouvez-vous suivre la commande [CMD-10042](order_id)
+    intent: ask_order_status
+  - slot_was_set:
+    - order_id: CMD-10042
+  - action: order_status_form
+  - active_loop: order_status_form
+  - slot_was_set:
+    - requested_slot: null
+  - active_loop: null
+  - action: action_order_status
+
+- story: question FAQ pendant le suivi de commande
+  steps:
+  - user: |
+      je cherche à suivre ma commande
+    intent: ask_order_status
+  - action: order_status_form
+  - active_loop: order_status_form
+  - slot_was_set:
+    - requested_slot: order_id
+  - user: |
+      au fait vous prenez la [carte bancaire]{"entity": "faq_topic", "value": "paiement"} ?
+    intent: ask_faq
+  - action: action_answer_faq
+  - action: order_status_form
+  - active_loop: order_status_form
+
+- story: demande d'un conseiller pendant le suivi de commande
+  steps:
+  - user: |
+      où est mon [colis]{"entity": "faq_topic", "value": "livraison"}
+    intent: ask_order_status
+  - action: order_status_form
+  - active_loop: order_status_form
+  - slot_was_set:
+    - requested_slot: order_id
+  - user: |
+      passez-moi quelqu'un du service client
+    intent: request_human
+  - action: action_deactivate_loop
+  - active_loop: null
+  - slot_was_set:
+    - requested_slot: null
+  - action: action_escalate
+  - slot_was_set:
+    - escalated: true
