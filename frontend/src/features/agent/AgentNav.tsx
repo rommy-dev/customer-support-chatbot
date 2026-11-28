@@ -1,8 +1,9 @@
-import { HomeIcon, LogOutIcon, MenuIcon } from "lucide-react"
+import { MenuIcon } from "lucide-react"
 import { useEffect, useId, useState } from "react"
 import { Link, useParams } from "react-router"
 
 import { Wordmark } from "@/components/brand/Wordmark"
+import { UserMenu } from "@/components/layout/UserMenu"
 import {
   Drawer,
   DrawerContent,
@@ -25,17 +26,9 @@ import {
 } from "@/components/ui/sidebar"
 import { Switch } from "@/components/ui/switch"
 import { firstName, formatTime } from "@/features/client/conversation-model"
-import { useAuthSession } from "@/hooks/use-auth-session"
-import { ROLE_LABEL } from "@/lib/roles"
-import { useAuthStore } from "@/stores/auth-store"
 
 import { elapsed, reasonLabel, splitConversations } from "./agent-model"
 import { useAvailability, useMyConversations, useQueue } from "./use-agent"
-
-function initials(name: string): string {
-  const parts = name.trim().split(/\s+/)
-  return ((parts[0]?.[0] ?? "") + (parts.at(-1)?.[0] ?? "")).toUpperCase()
-}
 
 /** Heure courante, rafraîchie toutes les 30 s : les durées d'attente avancent seules. */
 function useNow(intervalMs = 30_000): number {
@@ -79,8 +72,6 @@ function Availability() {
  * disponibilité, file d'attente en direct, conversations du conseiller, compte.
  */
 function AgentNavMenu({ onNavigate }: { onNavigate?: () => void }) {
-  const user = useAuthStore((state) => state.user)
-  const { logout } = useAuthSession()
   const { conversationId } = useParams()
   const currentId = conversationId ? Number(conversationId) : null
   const queue = useQueue()
@@ -91,7 +82,7 @@ function AgentNavMenu({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <>
       <SidebarHeader className="gap-4 px-2 pt-5 pb-3">
-        <div className="flex items-baseline gap-2 px-2">
+        <div className="flex items-center justify-between px-2">
           <Wordmark className="text-lg text-sidebar-foreground" />
           <span className="text-xs text-sidebar-foreground/70">Service client</span>
         </div>
@@ -183,34 +174,7 @@ function AgentNavMenu({ onNavigate }: { onNavigate?: () => void }) {
       </SidebarContent>
 
       <SidebarFooter className="border-t border-sidebar-border pt-3 pb-4">
-        {user && (
-          <div className="flex items-center gap-3 px-2 py-1.5">
-            <span
-              className="flex size-9 shrink-0 items-center justify-center rounded-full bg-sidebar-foreground text-sm font-semibold text-sidebar"
-              aria-hidden
-            >
-              {initials(user.name)}
-            </span>
-            <div className="min-w-0">
-              <p className="truncate text-sm font-medium">{user.name}</p>
-              <p className="truncate text-xs text-sidebar-foreground/70">{ROLE_LABEL[user.role]}</p>
-            </div>
-          </div>
-        )}
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton className="h-10" render={<Link to="/" onClick={onNavigate} />}>
-              <HomeIcon aria-hidden />
-              <span>Accueil</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-          <SidebarMenuItem>
-            <SidebarMenuButton className="h-10" onClick={logout}>
-              <LogOutIcon aria-hidden />
-              <span>Déconnexion</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
+        <UserMenu onNavigate={onNavigate} />
       </SidebarFooter>
     </>
   )
@@ -229,20 +193,20 @@ export function AgentSidebar() {
   )
 }
 
-/** Mobile (< 768px) : le même menu dans un drawer qui glisse depuis la gauche. */
+/** Mobile (< 768px) : le même menu dans un drawer qui glisse depuis la droite. */
 export function AgentNavDrawer() {
   const [open, setOpen] = useState(false)
   return (
-    <Drawer open={open} onOpenChange={setOpen} swipeDirection="left">
+    <Drawer open={open} onOpenChange={setOpen} swipeDirection="right">
       <DrawerTrigger
         aria-label="Ouvrir le menu"
-        className="-ml-1 flex size-10 shrink-0 items-center justify-center rounded-lg text-ink-foreground transition-colors hover:bg-ink-foreground/10 md:hidden"
+        className="-mr-1 flex size-10 shrink-0 items-center justify-center rounded-lg text-ink-foreground transition-colors hover:bg-ink-foreground/10 md:hidden"
       >
         <MenuIcon className="size-5" aria-hidden />
       </DrawerTrigger>
       <DrawerContent className="dark bg-sidebar text-sidebar-foreground [--sidebar-ring:var(--ink-foreground)]">
         <DrawerTitle className="sr-only">Menu de l'espace agent</DrawerTitle>
-        <DrawerDescription className="sr-only">Disponibilité, file d'attente et conversations.</DrawerDescription>
+        <DrawerDescription className="sr-only">Disponibilité, file d'attente, conversations et compte.</DrawerDescription>
         <nav aria-label="Menu de l'espace agent" className="flex h-full w-full flex-col">
           <AgentNavMenu onNavigate={() => setOpen(false)} />
         </nav>

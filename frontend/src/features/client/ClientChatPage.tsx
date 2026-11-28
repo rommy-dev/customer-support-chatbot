@@ -80,7 +80,7 @@ export default function ClientChatPage() {
   if (!conversation) {
     return (
       <>
-        <StatusBanner speaker={speakerFor({ state: "NOUVELLE", agent: null })} connection={chat.connection} leading={<ClientNavDrawer />} />
+        <StatusBanner speaker={speakerFor({ state: "NOUVELLE", agent: null })} connection={chat.connection} menu={<ClientNavDrawer />} />
         <LoadingState />
       </>
     )
@@ -95,7 +95,7 @@ export default function ClientChatPage() {
       <StatusBanner
         speaker={speakerFor(conversation)}
         connection={chat.connection}
-        leading={<ClientNavDrawer />}
+        menu={<ClientNavDrawer />}
         action={
           chat.canEnd ? (
             <EndConversationButton onConfirm={() => void chat.endConversation()} pending={chat.ending} />

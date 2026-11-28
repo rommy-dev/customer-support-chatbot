@@ -22,9 +22,9 @@ export default function AgentQueuePage() {
   return (
     <>
       <h1 className="sr-only">Espace agent</h1>
-      <div className="flex items-center gap-3 border-b border-ink-border px-4 py-3 md:hidden">
-        <AgentNavDrawer />
+      <div className="flex items-center justify-between gap-3 border-b border-ink-border px-4 py-3 md:hidden">
         <p className="font-semibold">Service client</p>
+        <AgentNavDrawer />
       </div>
       <div className="mx-auto flex w-full max-w-[44rem] flex-1 flex-col justify-center gap-8 px-6 py-12">
         <span className="flex size-12 items-center justify-center rounded-full border border-ink-border" aria-hidden>
