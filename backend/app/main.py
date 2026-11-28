@@ -1,5 +1,6 @@
+import asyncio
 from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -12,16 +13,23 @@ from app.domain.state_machine import InvalidTransition
 from app.events import event_bus
 from app.events.handlers import register_handlers
 from app.services.errors import ServiceError
+from app.services.session_watcher import run_session_watcher
 from app.ws import routes as ws_routes
 from app.ws.manager import manager as ws_manager
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-    """Démarrage : branche les abonnés du bus. Arrêt : les retire."""
+    """Démarrage : abonnés du bus et surveillance des sessions (RM3). Arrêt : les retire."""
+    watcher = None
     if app.state.register_event_handlers:
         register_handlers(event_bus, SessionLocal, ws_manager)
+        watcher = asyncio.create_task(run_session_watcher(SessionLocal))
     yield
+    if watcher is not None:
+        watcher.cancel()
+        with suppress(asyncio.CancelledError):
+            await watcher
     event_bus.clear()
     ws_manager.clear()
 
