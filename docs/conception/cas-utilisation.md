@@ -87,5 +87,5 @@ flowchart LR
 | Clôturer la conversation | Agent | Transition `EN_COURS_AGENT → RESOLUE` | Must |
 | Consulter le journal des conversations | Admin | RM5 : chronologie des événements | Must |
 | Consulter les statistiques | Admin | Taux d'escalade, intentions fréquentes | Should |
-| Gérer les agents | Admin | Création des comptes `agent` / `admin` | Must |
+| Gérer les agents | Admin | Liste des comptes, création des `agent` / `admin`, désactivation et réactivation (jamais de suppression), disponibilité des conseillers. Désactivation refusée : son propre compte, un conseiller avec des conversations en cours, un client en attente d'un conseiller ou en échange avec lui | Must |
 | Gérer la base FAQ | Admin | Édition de `faq.json` | Could |

@@ -5,6 +5,7 @@ import { ProtectedRoute } from "@/components/auth/ProtectedRoute"
 import { AdminLayout, AgentLayout, ClientLayout } from "@/components/layout/RoleLayouts"
 import JournalDetailPage from "@/features/admin/JournalDetailPage"
 import JournalPage from "@/features/admin/JournalPage"
+import UsersPage from "@/features/admin/UsersPage"
 import AgentConversationPage from "@/features/agent/AgentConversationPage"
 import AgentQueuePage from "@/features/agent/AgentQueuePage"
 import LoginPage from "@/features/auth/LoginPage"
@@ -59,6 +60,7 @@ export const router = createBrowserRouter([
           },
           { path: "/admin/journal", element: <JournalPage /> },
           { path: "/admin/journal/:conversationId", element: <JournalDetailPage /> },
+          { path: "/admin/users", element: <UsersPage /> },
         ],
       },
     ],

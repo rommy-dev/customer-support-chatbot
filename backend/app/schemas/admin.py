@@ -8,7 +8,7 @@ from pydantic import BaseModel, ConfigDict
 from app.events.types import ActorRole
 from app.models.user import UserRole
 from app.schemas.auth import RegisterRequest
-from app.schemas.user import UserSummary
+from app.schemas.user import UserRead, UserSummary
 
 
 class AdminUserCreate(RegisterRequest):
@@ -16,6 +16,16 @@ class AdminUserCreate(RegisterRequest):
 
     role: UserRole
     is_available: bool = False
+
+
+class UserActiveUpdate(BaseModel):
+    is_active: bool
+
+
+class AdminUserRead(UserRead):
+    """Compte vu par l'admin, avec la raison qui empêche de le désactiver."""
+
+    deactivation_blocked: str | None
 
 
 class ConversationEventRead(BaseModel):

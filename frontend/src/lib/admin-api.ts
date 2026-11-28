@@ -1,9 +1,28 @@
 import { api } from "@/lib/api"
-import type { ConversationEvent, Stats } from "@/types/admin"
+import type { AdminUser, ConversationEvent, Stats } from "@/types/admin"
 import type { Conversation, ConversationState } from "@/types/conversation"
+import type { User, UserRole } from "@/types/user"
 
-// Appels réservés à l'administrateur : journal des conversations (RM5) et statistiques.
+export interface NewAccount {
+  name: string
+  email: string
+  password: string
+  role: UserRole
+}
+
+// Appels réservés à l'administrateur : journal (RM5), statistiques et comptes.
 export const adminApi = {
+  users: async () => (await api.get<AdminUser[]>("/admin/users")).data,
+
+  /** Disponibilité d'un conseiller (RM2), distincte de l'état de son compte. */
+  setAgentAvailability: async (id: number, isAvailable: boolean) =>
+    (await api.patch<User>(`/admin/users/${id}/availability`, { is_available: isAvailable })).data,
+
+  createUser: async (account: NewAccount) => (await api.post<User>("/admin/users", account)).data,
+
+  setUserActive: async (id: number, isActive: boolean) =>
+    (await api.patch<User>(`/admin/users/${id}`, { is_active: isActive })).data,
+
   /** `days` : période de l'activité jour par jour. */
   stats: async (days: number) => (await api.get<Stats>("/admin/stats", { params: { days } })).data,
 
