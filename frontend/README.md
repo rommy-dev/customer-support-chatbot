@@ -35,7 +35,7 @@ React 19, TypeScript, Vite, Tailwind CSS 4, shadcn/ui, React Router, TanStack Qu
 
 | Dossier | Contenu |
 |---|---|
-| `features/` | Pages par espace : `public/`, `auth/`, `client/`, `agent/`, `admin/` |
+| `features/` | Pages par espace : `public/`, `auth/`, `client/`, `agent/`, `admin/`, `profile/` |
 | `components/` | `ui/` (composants shadcn), `chat/` (fenêtre de discussion), `auth/` (routes protégées), `layout/` |
 | `lib/` | Client Axios, client WebSocket avec reconnexion, appels d'API par domaine |
 | `hooks/` | `use-websocket`, `use-auth-session`… |

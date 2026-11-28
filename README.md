@@ -217,6 +217,7 @@ customer-support-chatbot/
 ├── rasa/                # NLU, dialogues, actions personnalisées (Python 3.10)
 ├── backend/             # API FastAPI, événements, états, sessions, journal (Python 3.12)
 ├── frontend/            # Interface web React
+├── captures/            # Captures d'écran de l'application
 └── docs/                # Conception (UML), planning, résultats de tests
 ```
 

@@ -56,7 +56,7 @@ stateDiagram-v2
 
 ## Table des transitions
 
-C'est cette table qui sera codée dans `backend/app/domain/state_machine.py` (`TRANSITIONS: dict[ConversationState, dict[EventType, ConversationState]]`).
+C'est cette table qui est codée dans `backend/app/domain/state_machine.py` (`TRANSITIONS: dict[ConversationState, dict[EventType, ConversationState]]`).
 
 | État de départ | Événement | État d'arrivée | Règle |
 |---|---|---|---|

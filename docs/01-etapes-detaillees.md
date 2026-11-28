@@ -7,7 +7,7 @@ Gel du code : **mercredi 02 décembre 2026 au soir**
 
 > Voir aussi : [02-structure-projet.md](02-structure-projet.md) et [03-sprints.md](03-sprints.md).
 >
-> Ce document suit ce qui est réellement implémenté (mis à jour après la revue de cohérence du 28/11). Les éléments encore à faire sont marqués **à venir**, avec leur tâche de `03-sprints.md`. Le détail de référence est dans `docs/conception/`.
+> Ce document suit ce qui est réellement implémenté (mis à jour le 29/11, après les captures). Les éléments encore à faire sont marqués **à venir**, avec leur tâche de `03-sprints.md`. Le détail de référence est dans `docs/conception/`.
 
 ---
 
@@ -145,7 +145,7 @@ flowchart LR
 
 > Référence détaillée : [`docs/conception/intentions.md`](conception/intentions.md).
 
-1. **Intentions** (10 à 15 exemples au départ ; 24 à 35 après la mesure de la tâche 3.5)
+1. **Intentions** (10 à 15 exemples au départ ; de 15 à 60 depuis la mesure de la tâche 3.5)
    - `greet`, `goodbye`, `thank`, `affirm`, `deny`
    - `ask_faq` (questions couvertes par la base JSON : livraison, commande, retour, paiement, compte, horaires)
    - `ask_order_status`, `inform` (réponse au formulaire : numéro de commande, email)
@@ -315,7 +315,7 @@ Diagramme d'états et table des transitions de référence : [`docs/conception/e
    - `POST /admin/users`, `GET /admin/users`, `PATCH /admin/users/{id}`, `PATCH /admin/users/{id}/availability`
    - `GET /admin/conversations/{id}/events` (journal), `GET /admin/stats?days=`
    - Hors `/api` : `GET /health`, WebSocket `/ws?token=`
-8. **Seed** : `scripts/seed.py` → **au moins 10 enregistrements par table** (exigence du cahier) : 12 comptes, 16 commandes, 17 conversations rejouées par `scripts/replay.py`. Export `db/schema.sql` par `scripts/export_schema.py` ; `db/chatbot.sqlite` est généré (non versionné).
+8. **Seed** : `scripts/seed.py` → **au moins 10 enregistrements par table** (exigence du cahier) : 13 comptes, 16 commandes, 17 conversations rejouées par `scripts/replay.py`. Export `db/schema.sql` par `scripts/export_schema.py` ; `db/chatbot.sqlite` est généré (non versionné).
 9. **Swagger** : décrire les routes (tags, exemples) pour une documentation OpenAPI propre.
 
 **Critère de fin :** toutes les routes testables depuis `/docs`, base initialisée et peuplée.
@@ -346,7 +346,7 @@ Diagramme d'états et table des transitions de référence : [`docs/conception/e
 **Objectif :** trois espaces utilisables et responsive.
 
 1. **Socle et authentification (sprint 1, avec l'étape 7.0)**
-   - React Router : `/` (landing publique), `/login`, `/register`, `/client` et `/client/conversations/:id`, `/agent` et `/agent/conversations/:id`, `/admin`, `/admin/journal`, `/admin/journal/:id`, `/admin/users` ; après connexion, redirection vers l'espace du rôle.
+   - React Router : `/` (landing publique), `/login`, `/register`, `/client` et `/client/conversations/:id`, `/agent` et `/agent/conversations/:id`, `/admin`, `/admin/journal`, `/admin/journal/:id`, `/admin/users`, et une page de profil par rôle (`/client/profile`, `/agent/profile`, `/admin/profile`) ; après connexion, redirection vers l'espace du rôle.
    - `authStore` Zustand persistant (token + utilisateur), action `logout`.
    - Client Axios (`lib/api.ts`) avec intercepteur : ajout du header `Authorization`, déconnexion automatique sur 401.
    - Pages connexion et inscription (React Hook Form + Zod).
@@ -405,21 +405,21 @@ Diagramme d'états et table des transitions de référence : [`docs/conception/e
 | API | Pytest + `TestClient` | CRUD, pipeline d'un message (Rasa simulé), escalade |
 | WebSocket | Pytest | Connexion, diffusion d'un événement |
 | Frontend | Vitest + Testing Library | Composants de chat, « Mes commandes », règles d'affichage (modèles), client WebSocket |
-| Bout en bout | Pytest (`test_end_to_end.py`) + manuel | Scénario client → bot → escalade → agent → clôture (`docs/tests/test-integration-sprint2.md`), captures à la tâche 3.8 |
+| Bout en bout | Pytest (`test_end_to_end.py`) + manuel | Scénario client → bot → escalade → agent → clôture (`docs/tests/test-integration-sprint2.md`), captures dans `captures/` |
 
 - Mesures pour le livre : temps de réponse moyen du bot, précision NLU, nombre de tests et couverture.
 - Corriger les bugs bloquants ; noter les limites restantes pour la partie *Évaluation*.
 
 ---
 
-## Étape 12 – Déploiement et documentation (Docker et README faits ; tâches 3.8 à 3.11 à venir)
+## Étape 12 – Déploiement et documentation (Docker, README et captures faits ; démo à venir, tâche 3.11)
 
 1. **Docker** (fait) : `rasa/Dockerfile` (image `rasa/rasa:3.6.20`, modèle entraîné pendant le build), `rasa/Dockerfile.actions` (`rasa/rasa-sdk:3.6.2` + `requests`), `backend/Dockerfile` (Python 3.12 + uv ; migrations puis `seed --if-empty` au démarrage), `frontend/Dockerfile` (build Vite + nginx).
 2. **`docker-compose.yml`** (fait) : services `rasa`, `actions`, `backend`, `frontend` ; volume nommé `backend-db` pour SQLite, `knowledge_base/` monté en lecture seule dans `actions` et `backend` ; `rasa/endpoints.docker.yml` pointe vers `http://actions:5055/webhook`.
 3. **README.md** (fait) : prérequis, installation **avec et sans Docker**, entraînement du modèle, seed, lancement, comptes de démo, ports, dépannage.
 4. **Documentation technique** (faite) : `docs/conception/` (architecture, événements, machine à états…), Swagger sur `/docs`, résultats de tests dans `docs/tests/`.
-5. **`captures/`** : captures de chaque fonctionnalité principale (nommées `01-accueil-client.png`, `02-faq.png`, …).
-6. **Démo** : scénario chronométré (5–10 min), comptes prêts, base réinitialisable (`make reset-demo`).
+5. **`captures/`** (fait) : les écrans clés du parcours (accueil, connexion, inscription, conversation côté agent, tableau de bord admin), de `01-accueil.jpg` à `05-admin-tableau-de-bord.jpg`.
+6. **Démo** (à venir, tâche 3.11) : scénario chronométré (5–10 min), comptes prêts, base réinitialisable (`make reset-demo`).
 
 ---
 

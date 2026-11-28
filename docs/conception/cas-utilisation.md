@@ -15,6 +15,7 @@ flowchart LR
         direction TB
         uc_register(["S'inscrire"])
         uc_login(["Se connecter"])
+        uc_profile(["Consulter son profil"])
         uc_chat(["Discuter avec le chatbot"])
         uc_faq(["Obtenir une réponse de la FAQ"])
         uc_order(["Suivre une commande"])
@@ -40,6 +41,7 @@ flowchart LR
 
     client --- uc_register
     client --- uc_login
+    client --- uc_profile
     client --- uc_chat
     client --- uc_order
     client --- uc_orders
@@ -49,6 +51,7 @@ flowchart LR
     client --- uc_rate
 
     agent --- uc_login
+    agent --- uc_profile
     agent --- uc_avail
     agent --- uc_queue
     agent --- uc_take
@@ -56,6 +59,7 @@ flowchart LR
     agent --- uc_close
 
     admin --- uc_login
+    admin --- uc_profile
     admin --- uc_log
     admin --- uc_stats
     admin --- uc_users
@@ -75,6 +79,7 @@ flowchart LR
 
 | Cas d'utilisation | Acteur | Règle | Priorité |
 |---|---|---|---|
+| Consulter son profil | Tous | Lecture seule | Could |
 | S'inscrire | Client | Inscription réservée au rôle `client` | Must |
 | Se connecter | Tous | JWT 8 h, redirection vers l'espace du rôle | Must |
 | Discuter avec le chatbot | Client | RM4 : une seule conversation active | Must |
