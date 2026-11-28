@@ -1,75 +1,48 @@
-# React + TypeScript + Vite
+# Frontend – Interface web de Tsenako
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Interface React des trois espaces de l'application : **client** (chat avec l'assistant, « Mes commandes », historique), **agent** (file des escalades, conversations prises en charge) et **administrateur** (journal des conversations, statistiques, utilisateurs), plus la page d'accueil publique.
 
-Currently, two official plugins are available:
+L'installation complète du projet (Rasa, backend, Docker, comptes de démo) est décrite dans le [README de la racine](../README.md).
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Commandes
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+npm install      # dépendances
+npm run dev      # serveur de développement : http://localhost:5173
+npm test         # tests Vitest
+npm run lint     # ESLint
+npm run build    # vérification TypeScript + build de production dans dist/
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+Le backend doit tourner sur `http://localhost:8000` pour se connecter et discuter.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Configuration
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+Vite lit le fichier `.env` de la **racine du dépôt** (`envDir` dans `vite.config.ts`), partagé avec le backend :
 
-```
+| Variable | Défaut | Rôle |
+|---|---|---|
+| `VITE_API_URL` | `http://localhost:8000/api` | Adresse de l'API REST |
+| `VITE_WS_URL` | `ws://localhost:8000/ws` | Adresse du WebSocket temps réel |
+
+Ces valeurs sont figées dans le bundle au moment du build (`npm run build`, ou build de l'image Docker).
+
+## Technologies
+
+React 19, TypeScript, Vite, Tailwind CSS 4, shadcn/ui, React Router, TanStack Query (données serveur), Zustand (session persistée), Axios, React Hook Form + Zod (formulaires), Recharts (statistiques), Vitest + Testing Library.
+
+## Organisation de `src/`
+
+| Dossier | Contenu |
+|---|---|
+| `features/` | Pages par espace : `public/`, `auth/`, `client/`, `agent/`, `admin/` |
+| `components/` | `ui/` (composants shadcn), `chat/` (fenêtre de discussion), `auth/` (routes protégées), `layout/` |
+| `lib/` | Client Axios, client WebSocket avec reconnexion, appels d'API par domaine |
+| `hooks/` | `use-websocket`, `use-auth-session`… |
+| `stores/` | Store Zustand de la session |
+| `types/`, `schemas/` | Types partagés, schémas Zod |
+| `data/` | Catalogue de la vitrine et thèmes de l'assistant |
+
+## Docker
+
+`Dockerfile` construit l'application avec Node, puis la sert avec nginx (`docker/nginx.conf`, qui renvoie toute route inconnue vers `index.html`). Lancement avec le reste du projet : `docker compose up --build` à la racine.

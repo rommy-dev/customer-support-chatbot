@@ -18,7 +18,7 @@ Monorepo avec trois applications indépendantes qui communiquent uniquement en H
 
 ```
 customer-support-chatbot/
-├── README.md                     # (à venir, tâche 3.7) Installation, lancement, comptes de démo
+├── README.md                     # Installation (avec et sans Docker), comptes de démo, tests, dépannage
 ├── docker-compose.yml            # rasa, actions, backend, frontend (docker compose up --build)
 ├── .env.example                  # ★ Liste de référence des variables d'environnement
 ├── .gitignore
@@ -32,6 +32,7 @@ customer-support-chatbot/
 ├── rasa/                         # ── NLU et dialogues (Python 3.10) ──
 │   ├── pyproject.toml
 │   ├── uv.lock
+│   ├── requirements.txt          # Généré par uv export (installation pip possible)
 │   ├── config.yml                # Pipeline NLU (DIET, FallbackClassifier, UnknownWordsFallback) + policies
 │   ├── domain.yml                # Intents, entities, slots, responses, forms, actions
 │   ├── endpoints.yml             # action_endpoint (tracker store SQL en commentaire)
@@ -63,6 +64,7 @@ customer-support-chatbot/
 ├── backend/                      # ── API et logique métier (Python 3.12) ──
 │   ├── pyproject.toml
 │   ├── uv.lock
+│   ├── requirements.txt          # Généré par uv export (installation pip possible)
 │   ├── alembic.ini
 │   ├── alembic/
 │   │   ├── env.py
@@ -122,6 +124,7 @@ customer-support-chatbot/
 │   └── Dockerfile                # Migrations + seed --if-empty, puis uvicorn
 │
 ├── frontend/                     # ── Interface web (React + TS) ──
+│   ├── README.md                 # Commandes, configuration, organisation de src/
 │   ├── package.json
 │   ├── vite.config.ts            # envDir = racine du dépôt (.env partagé)
 │   ├── vitest.config.ts
@@ -177,7 +180,7 @@ customer-support-chatbot/
 └── captures/                     # ★ (à venir, tâche 3.8) Captures d'écran (livrable)
 ```
 
-Les éléments marqués ★ répondent directement à une exigence explicite du cahier des charges. Les éléments « à venir » sont prévus aux tâches 3.7 à 3.11 de `03-sprints.md`.
+Les éléments marqués ★ répondent directement à une exigence explicite du cahier des charges. Les éléments « à venir » sont prévus aux tâches 3.8 à 3.11 de `03-sprints.md`.
 
 ---
 
