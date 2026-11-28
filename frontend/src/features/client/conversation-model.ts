@@ -122,7 +122,7 @@ export function speakerFor(conversation: Pick<ConversationDetail, "state" | "age
       return {
         kind: "ended",
         title: "Conversation fermée",
-        subtitle: "Fermée après 15 minutes sans message",
+        subtitle: "Fermée après une période sans message",
       }
   }
 }

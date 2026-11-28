@@ -1,8 +1,10 @@
-import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query"
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useCallback } from "react"
+import { toast } from "sonner"
 
 import { useWebSocket } from "@/hooks/use-websocket"
 import { adminApi } from "@/lib/admin-api"
+import { getApiErrorMessage } from "@/lib/api"
 import { conversationApi } from "@/lib/conversation-api"
 import type { ConversationState, WsEnvelope } from "@/types/conversation"
 
@@ -53,6 +55,20 @@ export function useConversationJournal(conversationId: number) {
     queryFn: () => adminApi.events(conversationId),
   })
   return { conversation, events }
+}
+
+/** Clôture par l'administrateur (conversation.closed, `closed_by: admin`). */
+export function useCloseConversation() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (conversationId: number) => conversationApi.close(conversationId),
+    onSuccess: () => {
+      toast.success("Conversation clôturée")
+      void queryClient.invalidateQueries({ queryKey: KEYS.all })
+    },
+    onError: (error) =>
+      toast.error("Impossible de clôturer la conversation", { description: getApiErrorMessage(error) }),
+  })
 }
 
 /** `staleTime: 0` : les intentions changent sans événement dans la salle admin, on relit à chaque visite. */

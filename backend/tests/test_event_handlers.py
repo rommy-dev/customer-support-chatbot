@@ -368,9 +368,10 @@ def test_goodbye_resolves_the_conversation(
 
 
 @pytest.mark.anyio
-async def test_rm3_timeout_abandons_and_removes_the_waiting_escalation(
+async def test_rm3_timeout_keeps_a_waiting_conversation_in_the_queue(
     db: Session, client_user: User
 ) -> None:
+    """RM2 : une demande en attente d'un conseiller n'expire pas, même sans message."""
     conversation = Conversation(client_id=client_user.id, state=S.EN_ATTENTE_AGENT)
     escalation = Escalation(conversation=conversation, reason=EscalationReason.COMPLAIN)
     db.add(escalation)
@@ -385,9 +386,11 @@ async def test_rm3_timeout_abandons_and_removes_the_waiting_escalation(
     )
 
     db.expire_all()
-    assert conversation.state is S.ABANDONNEE
-    assert conversation.ended_at is not None
-    assert escalation.status is EscalationStatus.RESOLUE
+    assert conversation.state is S.EN_ATTENTE_AGENT
+    assert conversation.ended_at is None
+    assert escalation.status is EscalationStatus.EN_ATTENTE
+    # Transition refusée : rien n'est journalisé (RM5).
+    assert all(row.type != E.SESSION_TIMEOUT for row in journal(db, conversation.id))
 
 
 @pytest.mark.anyio

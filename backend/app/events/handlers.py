@@ -33,7 +33,6 @@ from app.models import (
     ConversationEvent,
     Escalation,
     EscalationReason,
-    EscalationStatus,
     Message,
     UserRole,
 )
@@ -148,12 +147,6 @@ class StateMachineHandler:
             conversation.fallback_count = 0  # RM1
         if transition.target in ENDED_STATES and conversation.ended_at is None:
             conversation.ended_at = event.ts
-        if transition.target is ConversationState.ABANDONNEE:
-            # RM3 : une escalade restée sans agent sort de la file d'attente.
-            for escalation in conversation.escalations:
-                if escalation.status is EscalationStatus.EN_ATTENTE:
-                    escalation.status = EscalationStatus.RESOLUE
-                    escalation.resolved_at = event.ts
 
         if not transition.is_escalation:
             return None

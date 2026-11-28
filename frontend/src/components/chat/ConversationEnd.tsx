@@ -101,7 +101,7 @@ export function ConversationEnd({ state, satisfaction, onRate, rating, onNew, st
               {satisfaction
                 ? `Merci pour votre avis (${satisfaction}/5). Une autre question ?`
                 : state === "ABANDONNEE"
-                  ? "Cette conversation s'est fermée faute de message. Vous pouvez en ouvrir une nouvelle."
+                  ? "L'échange avec l'assistant s'est fermé après un moment sans message. Vous pouvez en ouvrir un nouveau."
                   : "Cette conversation est terminée. Une autre question ?"}
             </p>
             <Button variant="accent" size="xl" onClick={onNew} disabled={starting} className="shrink-0">

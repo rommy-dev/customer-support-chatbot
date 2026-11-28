@@ -1,7 +1,7 @@
 {
   "$schema": "./faq.schema.json",
-  "version": "1.0.0",
-  "updated_at": "2026-11-27",
+  "version": "1.1.0",
+  "updated_at": "2026-11-28",
   "language": "fr",
   "topics": {
     "livraison": "Livraison",
@@ -45,7 +45,7 @@
         "La livraison est gratuite ?",
         "C'est combien pour livrer en province ?"
       ],
-      "answer": "À Antananarivo, la livraison coûte 5 000 Ar et devient gratuite dès 200 000 Ar d'achat. En province, les frais commencent à 15 000 Ar selon la distance ; le montant exact est affiché avant la validation de la commande.",
+      "answer": "À Antananarivo, la livraison coûte 5 000 Ar et devient gratuite dès 200 000 Ar d'achat. En province, les frais commencent à 15 000 Ar selon la distance ; le montant exact vous est indiqué lors de la commande.",
       "keywords": ["frais", "coût", "coûte", "prix", "tarif", "gratuit", "gratuite", "combien", "ariary"]
     },
     {
@@ -117,7 +117,7 @@
         "Comment ajouter un article à ma commande ?",
         "Je me suis trompé d'article"
       ],
-      "answer": "Une commande peut être modifiée (adresse, article, quantité) tant qu'elle est en préparation. Je ne peux pas le faire moi-même : demandez un conseiller, il effectuera la modification pour vous.",
+      "answer": "Une commande peut être modifiée (adresse, article, quantité) tant qu'elle est en préparation. Je ne peux pas le faire moi-même : demandez un conseiller, il transmet la modification à notre équipe logistique et vous confirme quand elle est faite.",
       "keywords": ["modifier", "modification", "changer", "adresse", "ajouter", "trompé", "quantité"]
     },
     {
@@ -129,7 +129,7 @@
         "Est-ce que je peux annuler une commande expédiée ?",
         "Annulation de commande possible ?"
       ],
-      "answer": "L'annulation est gratuite tant que la commande est en préparation : demandez un conseiller pour qu'il l'annule. Une fois la commande expédiée, elle ne peut plus être annulée, mais vous pourrez la retourner sous 14 jours après réception.",
+      "answer": "L'annulation est gratuite tant que la commande est en préparation : demandez un conseiller, il transmet l'annulation à notre équipe et vous la confirme. Une fois la commande expédiée, elle ne peut plus être annulée, mais vous pourrez la retourner sous 14 jours après réception.",
       "keywords": ["annuler", "annulation", "annulée", "renoncer", "plus besoin"]
     },
     {
@@ -213,7 +213,7 @@
         "Je n'ai pas reçu la demande de paiement sur mon téléphone",
         "Payer avec Airtel Money, comment faire ?"
       ],
-      "answer": "Au moment de valider la commande, choisissez votre opérateur (MVola, Orange Money ou Airtel Money) et saisissez votre numéro. Vous recevez une demande de paiement sur votre téléphone : confirmez-la avec votre code secret. Ne communiquez jamais ce code, même à un conseiller Tsenako.",
+      "answer": "Au moment de payer, choisissez votre opérateur (MVola, Orange Money ou Airtel Money) et indiquez votre numéro. Vous recevez une demande de paiement sur votre téléphone : confirmez-la avec votre code secret. Ne communiquez jamais ce code, même à un conseiller Tsenako.",
       "keywords": ["mobile money", "mvola", "orange money", "airtel money", "téléphone", "code secret", "opérateur", "demande de paiement"]
     },
     {
@@ -225,7 +225,7 @@
         "Je peux payer en espèces au livreur ?",
         "Paiement à la livraison en province ?"
       ],
-      "answer": "Oui, le paiement à la livraison est possible à Antananarivo et en périphérie : vous réglez le livreur en espèces ou par Mobile Money à la réception. En province, la commande doit être payée en ligne avant l'expédition.",
+      "answer": "Oui, le paiement à la livraison est possible à Antananarivo et en périphérie : vous réglez le livreur en espèces ou par Mobile Money à la réception. En province, la commande doit être payée par Mobile Money ou par carte avant l'expédition.",
       "keywords": ["à la livraison", "réception", "espèces", "cash", "livreur", "liquide"]
     },
     {
@@ -297,7 +297,7 @@
         "Réinitialiser le mot de passe",
         "Mot de passe perdu, que faire ?"
       ],
-      "answer": "La réinitialisation automatique du mot de passe n'est pas encore disponible. Demandez un conseiller : après avoir vérifié votre identité, il vous aidera à retrouver l'accès à votre compte.",
+      "answer": "La réinitialisation automatique du mot de passe n'est pas encore disponible. Demandez un conseiller : il vérifie votre identité, puis transmet la demande à notre équipe technique, qui vous aide à retrouver l'accès à votre compte.",
       "keywords": ["mot de passe", "oublié", "oubli", "réinitialiser", "changer", "perdu", "password"]
     },
     {
@@ -309,7 +309,7 @@
         "Comment supprimer mon compte ?",
         "Mettre à jour mon nom sur le compte"
       ],
-      "answer": "La modification de votre nom ou de votre email, comme la suppression du compte, se fait pour l'instant par un conseiller. Demandez-en un et indiquez la modification souhaitée.",
+      "answer": "La modification de votre nom ou de votre email, comme la fermeture du compte, n'est pas encore possible en ligne. Demandez un conseiller et indiquez la modification souhaitée : il la transmet à notre équipe, qui vous confirme quand elle est faite.",
       "keywords": ["modifier", "informations", "changer", "email", "nom", "supprimer", "suppression", "mettre à jour"]
     },
     {
@@ -321,7 +321,7 @@
         "Je suis obligé d'avoir un compte ?",
         "Quels sont les avantages d'un compte ?"
       ],
-      "answer": "Le compte vous permet de discuter avec l'assistant et les conseillers, de retrouver votre conversation en cours quand vous revenez, et de suivre vos commandes avec leur numéro.",
+      "answer": "Le compte vous permet de discuter avec l'assistant et les conseillers, de retrouver l'historique de vos conversations, et de suivre vos commandes depuis « Mes commandes ».",
       "keywords": ["pourquoi", "sert", "avantages", "obligé", "obligatoire", "utilité", "compte client"]
     },
     {

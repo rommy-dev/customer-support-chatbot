@@ -32,7 +32,6 @@ EXPECTED_TRANSITIONS = [
     (S.CLARIFICATION, E.SESSION_TIMEOUT, S.ABANDONNEE),
     (S.NOUVELLE, E.SESSION_TIMEOUT, S.ABANDONNEE),
     (S.EN_ATTENTE_AGENT, E.AGENT_ASSIGNED, S.EN_COURS_AGENT),
-    (S.EN_ATTENTE_AGENT, E.SESSION_TIMEOUT, S.ABANDONNEE),
     (S.EN_COURS_AGENT, E.CONVERSATION_CLOSED, S.RESOLUE),
     (S.RESOLUE, E.FEEDBACK_SUBMITTED, S.FERMEE),
     (S.RESOLUE, E.SESSION_TIMEOUT, S.FERMEE),
@@ -149,7 +148,6 @@ def test_terminal_states_accept_nothing(state) -> None:
 def test_allowed_events_of_an_active_state_include_neutral_ones() -> None:
     assert state_machine.allowed_events(S.EN_ATTENTE_AGENT) == {
         E.AGENT_ASSIGNED,
-        E.SESSION_TIMEOUT,
         *NEUTRAL,
     }
 
@@ -242,16 +240,11 @@ def test_scenario_bot_resolves_then_client_leaves() -> None:
     assert states[-3:] == [S.EN_COURS_BOT, S.RESOLUE, S.FERMEE]
 
 
-def test_scenario_client_abandons_while_waiting_for_an_agent() -> None:
-    states = run(
-        [
-            E.SESSION_STARTED,
-            E.MESSAGE_RECEIVED,
-            E.ESCALATION_REQUESTED,
-            E.SESSION_TIMEOUT,
-        ]
-    )
-    assert states[-1] is S.ABANDONNEE
+def test_waiting_for_an_agent_never_expires() -> None:
+    """RM2 : la demande reste en file jusqu'à sa prise en charge, même sans message."""
+    states = run([E.SESSION_STARTED, E.MESSAGE_RECEIVED, E.ESCALATION_REQUESTED])
+    assert states[-1] is S.EN_ATTENTE_AGENT
+    assert not state_machine.can_transition(S.EN_ATTENTE_AGENT, E.SESSION_TIMEOUT)
 
 
 def test_client_can_close_only_while_the_bot_answers() -> None:

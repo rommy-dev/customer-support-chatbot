@@ -18,11 +18,12 @@ Monorepo avec trois applications indépendantes qui communiquent uniquement en H
 
 ```
 customer-support-chatbot/
-├── README.md                     # Installation, lancement, comptes de démo
-├── Makefile                      # make dev | train | seed | test | reset-demo | package
-├── docker-compose.yml            # rasa, rasa-actions, backend, frontend
-├── .env.example                  # Variables d'environnement documentées
+├── README.md                     # (à venir, tâche 3.7) Installation, lancement, comptes de démo
+├── docker-compose.yml            # (à venir, tâche 3.6) rasa, rasa-actions, backend, frontend
+├── .env.example                  # ★ Liste de référence des variables d'environnement
 ├── .gitignore
+├── PRODUCT.md                    # Produit : utilisateurs, périmètre, principes
+├── DESIGN.md                     # Système de design de l'interface
 │
 ├── knowledge_base/               # ★ Base de connaissances JSON (exigence du cahier)
 │   ├── faq.json                  #   Entrées FAQ : topic, questions, answer, keywords
@@ -31,45 +32,45 @@ customer-support-chatbot/
 ├── rasa/                         # ── NLU et dialogues (Python 3.10) ──
 │   ├── pyproject.toml
 │   ├── uv.lock
-│   ├── requirements.txt          # Généré par `uv export` (pour le livrable)
-│   ├── config.yml                # Pipeline NLU + policies (FallbackClassifier)
+│   ├── config.yml                # Pipeline NLU (DIET, FallbackClassifier, UnknownWordsFallback) + policies
 │   ├── domain.yml                # Intents, entities, slots, responses, forms, actions
-│   ├── endpoints.yml             # action_endpoint (+ tracker_store optionnel)
+│   ├── endpoints.yml             # action_endpoint (tracker store SQL en commentaire)
 │   ├── credentials.yml           # Canal REST
 │   ├── data/
 │   │   ├── nlu.yml               # Exemples d'entraînement par intention
-│   │   ├── lookups/faq_topics.yml # Lookup + synonymes de faq_topic (Rasa 3 : format YAML)
+│   │   ├── lookups/faq_topics.yml # Lookup + synonymes de faq_topic
 │   │   ├── rules.yml
 │   │   └── stories.yml
 │   ├── actions/
 │   │   ├── __init__.py
 │   │   ├── actions.py            # Point d'entrée : importe toutes les actions
 │   │   ├── faq.py                # action_answer_faq (lecture et recherche dans faq.json)
-│   │   ├── orders.py             # validate_order_status_form, action_order_status
+│   │   ├── orders.py             # validate_order_status_form, action_order_status (appel de l'API via requests)
 │   │   ├── escalation.py         # action_handle_fallback, action_escalate
-│   │   ├── session.py            # action_session_start
-│   │   └── backend_client.py     # Client HTTPX vers l'API FastAPI
+│   │   └── session.py            # action_session_start
+│   ├── components/
+│   │   └── unknown_words.py      # UnknownWordsFallback : message sans mot connu → nlu_fallback
 │   ├── tests/
 │   │   ├── test_stories.yml      # rasa test core
-│   │   └── test_actions.py       # Pytest sur les actions
+│   │   ├── test_actions.py       # Pytest : FAQ, fallback, escalade, session
+│   │   ├── test_orders.py        # Pytest : suivi de commande
+│   │   └── test_unknown_words.py # Pytest : détection du charabia
 │   ├── models/                   # Modèles entraînés (ignoré par Git)
-│   ├── Dockerfile                # Image rasa/rasa:3.6.x
-│   └── Dockerfile.actions        # Image rasa/rasa-sdk:3.6.x
+│   └── Dockerfile(s)             # (à venir, tâche 3.6)
 │
 ├── backend/                      # ── API et logique métier (Python 3.12) ──
 │   ├── pyproject.toml
 │   ├── uv.lock
-│   ├── requirements.txt          # Généré par `uv export`
 │   ├── alembic.ini
 │   ├── alembic/
 │   │   ├── env.py
-│   │   └── versions/             # Migrations
+│   │   └── versions/             # 3 migrations : users ; orders, conversations, messages, escalations, events ; boutons
 │   ├── app/
-│   │   ├── main.py               # Création de l'app, CORS, routers, lifespan (bus, tâches de fond)
+│   │   ├── main.py               # Création de l'app, CORS, routers, gestion des erreurs, lifespan (abonnés, session_watcher)
 │   │   ├── core/
-│   │   │   ├── config.py         # Settings (pydantic-settings)
-│   │   │   ├── database.py       # Engine, SessionLocal, Base
-│   │   │   └── security.py       # ★ Hash argon2 (pwdlib), création/validation JWT (PyJWT)
+│   │   │   ├── config.py         # Settings (pydantic-settings, lit le .env de la racine)
+│   │   │   ├── database.py       # Engine, SessionLocal, Base, dates GMT+3 (TZDateTime)
+│   │   │   └── security.py       # ★ Hash argon2 (pwdlib), JWT (PyJWT), jeton « commandes » de Rasa
 │   │   ├── models/               # SQLAlchemy
 │   │   │   ├── user.py
 │   │   │   ├── order.py
@@ -77,92 +78,78 @@ customer-support-chatbot/
 │   │   │   ├── message.py
 │   │   │   ├── escalation.py
 │   │   │   └── conversation_event.py   # ★ Journal des conversations
-│   │   ├── schemas/              # Pydantic (Create / Read / Update)
+│   │   ├── schemas/              # Pydantic : auth, user, conversation, escalation, order, admin
 │   │   ├── events/               # ★ Cœur événementiel
 │   │   │   ├── types.py          # Enum EventType + dataclass Event
 │   │   │   ├── bus.py            # EventBus async (subscribe / publish), pattern Observer
-│   │   │   └── handlers.py       # Abonnés : journal, machine à états, WebSocket, affectation
+│   │   │   └── handlers.py       # Abonnés : journal, WebSocket, machine à états, affectation
 │   │   ├── domain/
 │   │   │   └── state_machine.py  # ★ États, table de transitions, InvalidTransition
 │   │   ├── services/
-│   │   │   ├── conversation_service.py
+│   │   │   ├── conversation_service.py # Ouverture/reprise (RM4), clôture, évaluation
 │   │   │   ├── message_service.py      # Pipeline d'un message client
-│   │   │   ├── escalation_service.py   # Création et affectation (RM2)
+│   │   │   ├── escalation_service.py   # File, prise en charge, affectation (RM2), disponibilité
+│   │   │   ├── order_service.py        # Commandes visibles selon le rôle
+│   │   │   ├── user_service.py         # Création de comptes, désactivation
+│   │   │   ├── stats_service.py        # Tableau de bord admin
 │   │   │   ├── rasa_client.py          # HTTPX async vers Rasa
-│   │   │   ├── faq_service.py          # Lecture/écriture de knowledge_base/faq.json
-│   │   │   ├── stats_service.py
+│   │   │   ├── publishing.py           # publish_event : publie puis relit la session
+│   │   │   ├── errors.py               # Erreurs métier → HTTP
 │   │   │   └── session_watcher.py      # Tâche de fond : timeout d'inactivité (RM3)
 │   │   ├── api/
 │   │   │   ├── deps.py           # get_db, get_current_user, require_role(...)
 │   │   │   └── routes/
-│   │   │       ├── auth.py
-│   │   │       ├── conversations.py
-│   │   │       ├── messages.py
-│   │   │       ├── escalations.py
-│   │   │       ├── orders.py
-│   │   │       ├── faq.py
-│   │   │       └── admin.py
+│   │   │       ├── auth.py           # register, login, me
+│   │   │       ├── conversations.py  # ouverture, historique, messages, clôture, évaluation
+│   │   │       ├── escalations.py    # file, prise en charge
+│   │   │       ├── agents.py         # disponibilité, liste des agents
+│   │   │       ├── orders.py         # « Mes commandes », suivi par Rasa
+│   │   │       └── admin.py          # comptes, journal, statistiques
 │   │   └── ws/
 │   │       ├── manager.py        # ConnectionManager (salles par conversation et par rôle)
 │   │       └── routes.py         # Endpoint /ws
 │   ├── scripts/
-│   │   ├── seed.py               # ★ ≥ 10 enregistrements par table
+│   │   ├── seed.py               # ★ ≥ 10 enregistrements par table (vide la base puis la remplit)
+│   │   ├── demo_conversations.py # Les 17 conversations de démo
+│   │   ├── replay.py             # Rejoue une conversation (messages + journal) sans Rasa
 │   │   └── export_schema.py      # Génère db/schema.sql
 │   ├── db/
 │   │   ├── schema.sql            # Script SQL de la base initiale (livrable)
-│   │   └── chatbot.sqlite        # Base initiale peuplée (livrable)
-│   ├── tests/
-│   │   ├── conftest.py           # Base en mémoire, client de test, Rasa simulé, fixtures par rôle
-│   │   ├── test_auth.py          # Inscription, connexion, JWT, 403 par rôle
-│   │   ├── test_state_machine.py
-│   │   ├── test_event_bus.py
-│   │   ├── test_conversations_api.py
-│   │   ├── test_message_pipeline.py
-│   │   ├── test_escalations.py
-│   │   └── test_websocket.py
-│   └── Dockerfile
+│   │   └── chatbot.sqlite        # Base de démo, générée par le seed (ignorée par Git, jointe à l'archive)
+│   ├── tests/                    # Pytest : un fichier par domaine (voir docs/tests/test-backend.md)
+│   └── Dockerfile                # (à venir, tâche 3.6)
 │
 ├── frontend/                     # ── Interface web (React + TS) ──
 │   ├── package.json
-│   ├── vite.config.ts
+│   ├── vite.config.ts            # envDir = racine du dépôt (.env partagé)
+│   ├── vitest.config.ts
 │   ├── tsconfig.json
 │   ├── components.json           # Config shadcn/ui
 │   ├── index.html
+│   ├── public/images/            # Photos des 12 produits et du hero
 │   ├── src/
 │   │   ├── main.tsx
 │   │   ├── App.tsx
-│   │   ├── router.tsx            # Routes + redirection selon le rôle connecté
-│   │   ├── lib/
-│   │   │   ├── api.ts            # Instance Axios + intercepteur (Bearer, 401 → logout)
-│   │   │   ├── ws.ts             # Client WebSocket (reconnexion)
-│   │   │   ├── query-client.ts
-│   │   │   └── utils.ts
-│   │   ├── types/                # Types partagés (Conversation, Message, Event…)
-│   │   ├── schemas/              # Schémas Zod
-│   │   ├── stores/
-│   │   │   ├── auth-store.ts     # Zustand
-│   │   │   └── chat-store.ts
-│   │   ├── hooks/
-│   │   │   ├── use-websocket.ts
-│   │   │   ├── use-conversations.ts   # TanStack Query
-│   │   │   └── use-escalations.ts
+│   │   ├── router.tsx            # Routes par rôle (ProtectedRoute / GuestRoute)
+│   │   ├── lib/                  # api.ts (Axios + intercepteur), ws.ts (reconnexion), *-api.ts, roles.ts
+│   │   ├── types/                # Types partagés (Conversation, Message, Order, User, admin)
+│   │   ├── schemas/auth.ts       # Schémas Zod des formulaires
+│   │   ├── stores/auth-store.ts  # Zustand (session persistée)
+│   │   ├── hooks/                # use-websocket, use-auth-session, use-in-view, use-mobile…
+│   │   ├── data/                 # Catalogue (products.json), thèmes de l'assistant
 │   │   ├── components/
 │   │   │   ├── ui/               # Composants shadcn générés
-│   │   │   ├── chat/             # ChatWindow, MessageBubble, TypingIndicator, QuickReplies
-│   │   │   ├── auth/             # ProtectedRoute (garde par rôle)
-│   │   │   └── layout/           # ClientLayout, AgentLayout, AdminLayout, Navbar, StateBadge
+│   │   │   ├── chat/             # ChatWindow, MessageBubble, QuickReplies, Composer, StatusBanner, ConversationEnd
+│   │   │   ├── auth/             # ProtectedRoute, GuestRoute, AuthCard
+│   │   │   └── layout/           # RoleLayouts, PublicNavbar, PublicFooter, UserMenu
 │   │   ├── features/
-│   │   │   ├── auth/LoginPage.tsx
-│   │   │   ├── auth/RegisterPage.tsx
-│   │   │   ├── client/ClientChatPage.tsx
-│   │   │   ├── agent/AgentQueuePage.tsx
-│   │   │   ├── agent/AgentConversationPage.tsx
-│   │   │   ├── admin/DashboardPage.tsx
-│   │   │   ├── admin/ConversationLogPage.tsx   # ★ Journal des conversations
-│   │   │   └── admin/FaqEditorPage.tsx         # Optionnel
+│   │   │   ├── public/           # Landing : Hero, CatalogSection, AssistantSection, ClosingSection
+│   │   │   ├── auth/             # LoginPage, RegisterPage
+│   │   │   ├── client/           # ClientChatPage, PastConversationPage, OrderList, ConversationHistory
+│   │   │   ├── agent/            # AgentQueuePage, AgentConversationPage
+│   │   │   └── admin/            # DashboardPage, JournalPage, JournalDetailPage (★ journal), UsersPage
 │   │   └── test/setup.ts
-│   ├── nginx.conf
-│   └── Dockerfile
+│   └── Dockerfile                # (à venir, tâche 3.6)
 │
 ├── docs/
 │   ├── 01-etapes-detaillees.md
@@ -170,25 +157,24 @@ customer-support-chatbot/
 │   ├── 03-sprints.md
 │   ├── conception/
 │   │   ├── domaine-metier.md      # Contexte fictif, acteurs, règles RM1–RM5
-│   │   ├── cas-utilisation.md     # Diagrammes Mermaid
+│   │   ├── cas-utilisation.md
 │   │   ├── classes.md
-│   │   ├── sequences.md
-│   │   ├── etats-conversation.md
+│   │   ├── etats-conversation.md  # Machine à états (diagramme et table)
 │   │   ├── intentions.md          # Catalogue des intentions, entités, slots
 │   │   ├── evenements.md          # Catalogue des événements (Rasa, bus, WebSocket)
-│   │   ├── architecture.md
-│   │   └── img/                   # Exports PNG pour le livre
+│   │   └── architecture.md        # Composants et parcours d'un message (séquence)
+│   ├── tests/
+│   │   ├── test-backend.md        # Résultats Pytest et couverture
+│   │   ├── test-rasa.md           # Évaluation NLU et dialogues
+│   │   ├── test-integration-sprint2.md
+│   │   └── rasa/                  # Matrices de confusion, rapport des intentions
 │   └── livre/
-│       ├── livre.docx             # Source du livre (IMRED, Word)
-│       └── livre.pdf              # Export final
+│       └── livre.docx             # Source du livre (IMRED, Word) ; export PDF à la tâche 3.10
 │
-├── captures/                     # ★ Captures d'écran (livrable)
-│
-└── livraison/
-    └── build-archive.sh          # Prépare les dossiers -code / -livre avant compression WinRAR
+└── captures/                     # ★ (à venir, tâche 3.8) Captures d'écran (livrable)
 ```
 
-Les éléments marqués ★ répondent directement à une exigence explicite du cahier des charges.
+Les éléments marqués ★ répondent directement à une exigence explicite du cahier des charges. Les éléments « à venir » sont prévus aux tâches 3.6 à 3.11 de `03-sprints.md`.
 
 ---
 
@@ -205,30 +191,23 @@ erDiagram
     USERS ||--o{ ESCALATIONS : "traite"
 
     USERS { int id PK; string name; string email UK; string password_hash; string role; bool is_available; bool is_active; datetime created_at }
-    ORDERS { string id PK; int client_id FK; string status; float amount; datetime ordered_at; datetime delivered_at }
+    ORDERS { string id PK; int client_id FK; string status; decimal amount; datetime ordered_at; datetime delivered_at }
     CONVERSATIONS { int id PK; int client_id FK; int agent_id FK; string state; int fallback_count; int satisfaction; datetime started_at; datetime last_activity_at; datetime ended_at }
-    MESSAGES { int id PK; int conversation_id FK; string sender; text content; string intent; float confidence; datetime created_at }
+    MESSAGES { int id PK; int conversation_id FK; string sender; text content; string intent; float confidence; json buttons; datetime created_at }
     ESCALATIONS { int id PK; int conversation_id FK; int agent_id FK; string reason; string status; datetime created_at; datetime assigned_at; datetime resolved_at }
     CONVERSATION_EVENTS { int id PK; int conversation_id FK; string type; string actor_role; int actor_id FK; json payload; datetime created_at }
 ```
 
 ---
 
-## Ports et variables d'environnement
+## Variables d'environnement
 
-| Variable | Exemple | Utilisée par |
-|---|---|---|
-| `DATABASE_URL` | `sqlite:///./db/chatbot.sqlite` | backend |
-| `RASA_URL` | `http://localhost:5005` | backend |
-| `BACKEND_URL` | `http://localhost:8000` | actions Rasa |
-| `FAQ_PATH` | `../knowledge_base/faq.json` | actions Rasa, backend |
-| `CORS_ORIGINS` | `http://localhost:5173` | backend |
-| `FALLBACK_THRESHOLD` | `0.4` | backend / Rasa |
-| `SESSION_TIMEOUT_MINUTES` | `15` | backend |
-| `JWT_SECRET` | `change-me` (chaîne aléatoire) | backend |
-| `JWT_EXPIRE_MINUTES` | `480` | backend |
-| `VITE_API_URL` | `http://localhost:8000/api` | frontend |
-| `VITE_WS_URL` | `ws://localhost:8000/ws` | frontend |
+La liste de référence, avec les valeurs par défaut, est **`.env.example`** à la racine du dépôt : on le copie en `.env` avant le premier lancement. Ce document ne la recopie pas, pour qu'il n'y ait qu'une seule source à tenir à jour.
+
+À savoir :
+- **Chemins relatifs à la racine du dépôt.** `DATABASE_URL=sqlite:///backend/db/chatbot.sqlite` et `FAQ_PATH=knowledge_base/faq.json` sont résolus depuis la racine, quel que soit le dossier de lancement (backend et actions Rasa). Un chemin absolu est aussi accepté.
+- **Qui lit le fichier `.env` :** le backend (pydantic-settings) et le frontend (Vite, `envDir` réglé sur la racine, variables `VITE_*`). Le serveur Rasa et le serveur d'actions **ne lisent pas** `.env` : les actions prennent `BACKEND_URL` et `FAQ_PATH` dans l'environnement du processus, sinon leurs valeurs par défaut (`http://localhost:8000`, `knowledge_base/faq.json`), qui suffisent en local.
+- **Seuil commun :** `FALLBACK_THRESHOLD` (backend) doit rester égal au `threshold` du `FallbackClassifier` de `rasa/config.yml` (0,4).
 
 ---
 
@@ -245,12 +224,12 @@ cd backend && uv sync && uv run alembic upgrade head && uv run python -m scripts
 cd frontend && npm install && npm run dev
 ```
 
-Avec Docker : `docker compose up --build`.
+Avec Docker (à venir, tâche 3.6) : `docker compose up --build`.
 
 ## Conventions
 
 - **Branches** : `main` (stable), `develop` (intégration), `feat/*`, `fix/*`, `docs/*`.
 - **Commits** : Conventional Commits.
 - **Python** : `ruff` pour le lint et le formatage, typage partout.
-- **TypeScript** : `strict: true`, ESLint + Prettier.
+- **TypeScript** : mode strict (par défaut depuis TypeScript 6), `noUnused*`, ESLint ; pas de Prettier configuré.
 - **Nommage des événements** : `domaine.action` au passé (`message.received`, `conversation.escalated`).

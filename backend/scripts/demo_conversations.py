@@ -11,16 +11,58 @@ quelques minutes). Relancer le seed juste avant une démo, car le `session_watch
 (RM3) abandonne les conversations inactives depuis 15 minutes.
 """
 
+import json
 from collections.abc import Callable
-from datetime import timedelta
+from datetime import datetime, timedelta
+from functools import cache
 
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.core.database import now
-from app.models import Conversation, User
+from app.models import Conversation, Order, OrderStatus, User
 from scripts.replay import ConversationReplay
 
 Users = Callable[[str], User]
+
+# Réponses du bot recopiées de rasa/domain.yml (1re variante) : le journal et l'historique
+# de démo montrent exactement ce que l'assistant répond.
+SORRY = "Je suis sincèrement désolé pour ce désagrément."
+REPHRASE = "Je n'ai pas bien compris. Pouvez-vous reformuler votre question ?"
+ASK_ORDER_ID = "Quel est votre numéro de commande (format CMD-12345) ?"
+GOODBYE = "Au revoir et merci de votre visite chez Tsenako !"
+GOODBYE_DAY = "Bonne journée, à bientôt sur Tsenako !"
+
+
+@cache
+def _faq_answers() -> dict[str, str]:
+    with open(settings.faq_path, encoding="utf-8") as file:
+        return {entry["id"]: entry["answer"] for entry in json.load(file)["entries"]}
+
+
+def faq_answer(entry_id: str) -> str:
+    """Réponse de knowledge_base/faq.json, lue comme le fait action_answer_faq."""
+    return _faq_answers()[entry_id]
+
+
+def _day(value: datetime) -> str:
+    return value.astimezone(settings.tz).strftime("%d/%m/%Y")
+
+
+def order_status(order: Order) -> str:
+    """Même texte que `describe()` de rasa/actions/orders.py (action_order_status)."""
+    amount = f"{round(order.amount):,}".replace(",", " ")
+    status = {
+        OrderStatus.EN_PREPARATION: "est en préparation",
+        OrderStatus.EXPEDIEE: "a été expédiée, elle est en route",
+        OrderStatus.LIVREE: "a été livrée"
+        + (f" le {_day(order.delivered_at)}" if order.delivered_at else ""),
+        OrderStatus.ANNULEE: "a été annulée",
+    }[order.status]
+    return (
+        f"Votre commande {order.id} {status}. "
+        f"Passée le {_day(order.ordered_at)}, montant : {amount} Ar."
+    )
 
 
 def build_demo_conversations(db: Session, user: Users) -> list[Conversation]:
@@ -38,12 +80,9 @@ def build_demo_conversations(db: Session, user: Users) -> list[Conversation]:
         .client_says(
             "Bonjour, quels sont les délais de livraison à Tana ?", "ask_faq", 0.94
         )
-        .bot(
-            "À Antananarivo et en périphérie, la livraison se fait sous 24 à 48 h "
-            "après l'expédition."
-        )
+        .bot(faq_answer("livraison-delais"))
         .client_says("Parfait, merci. Au revoir !", "goodbye", 0.97)
-        .bot("Au revoir et merci de votre visite chez Tsenako !")
+        .bot(GOODBYE)
         .close()
         .feedback(5),
         # 2. Réclamation : colis cassé → affectation automatique → résolu
@@ -51,7 +90,7 @@ def build_demo_conversations(db: Session, user: Users) -> list[Conversation]:
         .client_says(
             "Mon colis est arrivé cassé, c'est inadmissible !", "complain", 0.91
         )
-        .bot("Je suis désolé pour ce désagrément.")
+        .bot(SORRY)
         .escalated()
         .assign(user("fanja"))
         .agent_says(
@@ -68,7 +107,7 @@ def build_demo_conversations(db: Session, user: Users) -> list[Conversation]:
         # 3. Deux incompréhensions (RM1) → prise en charge manuelle → fermée sans évaluation
         start("haja", days=6)
         .client_says("euh le truc là", "nlu_fallback", 0.18)
-        .bot("Je n'ai pas bien compris, pouvez-vous reformuler ?")
+        .bot(REPHRASE)
         .client_says("bah le machin de la dernière fois", "nlu_fallback", 0.12)
         .escalated()
         .assign(user("tiana"), mode="manuel", after=240)
@@ -76,24 +115,21 @@ def build_demo_conversations(db: Session, user: Users) -> list[Conversation]:
         .client_says(
             "Je voulais savoir si ma commande CMD-10004 est bien livrée.", "inform"
         )
-        .agent_says("Oui, elle a été livrée le 21 novembre. Autre chose ?")
+        .agent_says(
+            f"Oui, elle a été livrée le {_day(db.get(Order, 'CMD-10004').delivered_at)}. "
+            "Autre chose ?"
+        )
         .client_says("Non c'est tout.", "deny")
         .close(by_agent=True)
         .timeout(),
         # 4. Simple bonjour puis départ du client (RM3) → ABANDONNEE
-        start("nirina", days=5)
-        .client_says("Bonjour", "greet", 0.99)
-        .bot("Bonjour ! Comment puis-je vous aider ?")
-        .timeout(),
+        start("nirina", days=5).client_says("Bonjour", "greet", 0.99).greet().timeout(),
         # 5. FAQ paiement, au revoir, satisfaction moyenne
         start("soa", days=12)
         .client_says("Vous acceptez MVola ?", "ask_faq", 0.89)
-        .bot(
-            "Nous acceptons MVola, Orange Money, Airtel Money, la carte bancaire et le "
-            "paiement à la livraison."
-        )
+        .bot(faq_answer("paiement-moyens"))
         .client_says("Ok merci, bonne journée", "goodbye", 0.88)
-        .bot("Bonne journée, à bientôt sur Tsenako !")
+        .bot(GOODBYE_DAY)
         .close()
         .feedback(3),
         # 6. Demande d'un humain → résolue, en attente de l'évaluation (RESOLUE)
@@ -108,12 +144,15 @@ def build_demo_conversations(db: Session, user: Users) -> list[Conversation]:
             "Je voudrais changer l'adresse de livraison de ma commande CMD-10015.",
             "inform",
         )
-        .agent_says("C'est fait, la nouvelle adresse est enregistrée.")
+        .agent_says(
+            "C'est noté : je transmets la nouvelle adresse à notre équipe logistique, "
+            "elle vous la confirmera."
+        )
         .close(by_agent=True),
         # 7. Incompréhensions → escalade → client déçu
         start("lova", days=15)
         .client_says("ça marche pas votre site", "nlu_fallback", 0.31)
-        .bot("Je n'ai pas bien compris, pouvez-vous reformuler ?")
+        .bot(REPHRASE)
         .client_says("RIEN NE MARCHE", "nlu_fallback", 0.22)
         .escalated()
         .assign(user("tiana"), after=600)
@@ -124,10 +163,10 @@ def build_demo_conversations(db: Session, user: Users) -> list[Conversation]:
         )
         .close(by_agent=True)
         .feedback(2),
-        # 8. Demande d'un humain → personne ne prend la demande → ABANDONNEE
+        # 8. Question FAQ, puis le client part sans répondre (RM3) → ABANDONNEE
         start("toky", days=3)
-        .client_says("Passez-moi un humain", "request_human", 0.95)
-        .escalated()
+        .client_says("Vous êtes ouverts le samedi ?", "ask_faq", 0.9)
+        .bot(faq_answer("horaires-service-client"))
         .timeout(),
         # 9. Ancienne réclamation, agent aujourd'hui indisponible, compte depuis désactivé
         start("miora", days=20)
@@ -135,7 +174,7 @@ def build_demo_conversations(db: Session, user: Users) -> list[Conversation]:
             "Je suis très déçue du service, ma commande a 10 jours de retard",
             "complain",
         )
-        .bot("Je suis désolé pour ce désagrément.")
+        .bot(SORRY)
         .escalated()
         .assign(user("mamy"), mode="manuel")
         .agent_says("Bonjour, je suis Mamy. Je regarde votre commande CMD-10009.")
@@ -179,7 +218,7 @@ def build_demo_conversations(db: Session, user: Users) -> list[Conversation]:
         .client_says(
             "Mon colis n'est jamais arrivé, c'est scandaleux", "complain", 0.86
         )
-        .bot("Je suis désolé pour ce désagrément.")
+        .bot(SORRY)
         .escalated()
         .assign(user("mamy"))
         .agent_says("Bonjour Toky, je suis Mamy. Le livreur n'a pas pu vous joindre.")
@@ -190,11 +229,9 @@ def build_demo_conversations(db: Session, user: Users) -> list[Conversation]:
         # 13. EN_COURS_BOT : suivi de commande avec le formulaire Rasa
         start("rova", minutes=6)
         .client_says("Où en est ma commande ?", "ask_order_status", 0.95)
-        .bot("Quel est le numéro de votre commande ? (format CMD-12345)")
+        .bot(ASK_ORDER_ID)
         .client_says("CMD-10007", "inform", 0.98)
-        .bot(
-            "Votre commande CMD-10007 a été expédiée : livraison prévue sous 24 à 48 h."
-        ),
+        .bot(order_status(db.get(Order, "CMD-10007"))),
         # 14. EN_COURS_AGENT : conversation prise en charge par Voahirana
         start("haja", minutes=9)
         .client_says("Je veux parler à un conseiller", "request_human", 0.97)
@@ -210,12 +247,10 @@ def build_demo_conversations(db: Session, user: Users) -> list[Conversation]:
         .client_says(
             "Mon colis est en retard de 5 jours, je suis furieux", "complain", 0.9
         )
-        .bot("Je suis désolé pour ce désagrément.")
+        .bot(SORRY)
         .escalated(),
         # 16. CLARIFICATION : une incompréhension, le bot demande de reformuler
-        start("toky", minutes=2)
-        .client_says("hmm", "nlu_fallback", 0.27)
-        .bot("Je n'ai pas bien compris, pouvez-vous reformuler ?"),
+        start("toky", minutes=2).client_says("hmm", "nlu_fallback", 0.27).bot(REPHRASE),
         # 17. NOUVELLE : conversation tout juste ouverte, seul l'accueil est affiché
         start("nirina", minutes=1),
     ]

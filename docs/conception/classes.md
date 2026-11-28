@@ -64,7 +64,7 @@ classDiagram
         +str id
         +int client_id
         +OrderStatus status
-        +float amount
+        +Decimal amount
         +datetime ordered_at
         +datetime delivered_at
     }
@@ -78,7 +78,7 @@ classDiagram
         +datetime started_at
         +datetime last_activity_at
         +datetime ended_at
-        +is_active() bool
+        +bool is_active
     }
     class Message {
         +int id
@@ -87,6 +87,7 @@ classDiagram
         +str content
         +str intent
         +float confidence
+        +list buttons
         +datetime created_at
     }
     class Escalation {
@@ -127,7 +128,7 @@ classDiagram
 **Notes de conception**
 
 - `Conversation.fallback_count` compte les incompréhensions consécutives (RM1). Il repart à zéro dès qu'un message est compris.
-- `Conversation.is_active()` est vrai si l'état n'est ni `RESOLUE`, ni `FERMEE`, ni `ABANDONNEE` (RM4).
+- `Conversation.is_active` (propriété) est vrai si l'état n'est ni `RESOLUE`, ni `FERMEE`, ni `ABANDONNEE` (RM4).
 - `ConversationEvent` est le **journal** (RM5). `actor_role` vaut `client`, `agent`, `admin` ou `system` ; `actor_id` est vide pour `system`. Pour une transition, `payload` contient `{"from": ..., "to": ...}`.
 - La composition (losange plein) signifie que messages, escalades et événements n'existent pas sans leur conversation.
 - **Implémentation :**
@@ -170,12 +171,14 @@ classDiagram
     class EventBus {
         -dict subscribers
         +subscribe(type, handler)
+        +subscribe_all(handler)
         +publish(event) async
     }
     class ConversationStateMachine {
         +dict TRANSITIONS
         +next_state(state, event_type) ConversationState
         +can_transition(state, event_type) bool
+        +apply(state, event_type) Transition
     }
     class InvalidTransition {
         <<exception>>
@@ -195,20 +198,24 @@ classDiagram
     }
     class ConnectionManager {
         -dict rooms
-        +connect(ws, user)
+        +connect(ws, peer) async
         +join(ws, room)
-        +broadcast(room, message) async
+        +join_user(user_id, room)
+        +broadcast(rooms, message) async
     }
     class SessionWatcher {
-        +int timeout_minutes
-        +run() async
+        <<module>>
+        +expire_idle_conversations() async
+        +run_session_watcher() async
     }
     class MessageService {
-        +handle_client_message(conversation, text) async
+        <<module>>
+        +send_greeting(conversation) async
+        +handle_client_message(conversation, client, content) async
+        +post_agent_message(conversation, agent, content) async
     }
     class RasaClient {
-        +send(sender_id, text) async
-        +latest_intent(sender_id) async
+        +process(sender_id, text, metadata) async RasaResponse
     }
 
     EventBus --> "0..*" Event : diffuse

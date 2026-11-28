@@ -59,7 +59,10 @@ RASA_DOWN_MESSAGE = (
     "Notre assistant est momentanément indisponible. "
     "Réessayez dans un instant, ou demandez à parler à un conseiller."
 )
-WAITING_MESSAGE = "Un conseiller va vous répondre dans quelques instants."
+WAITING_MESSAGE = (
+    "Votre demande est dans la file d'attente : le premier conseiller disponible "
+    "vous répondra ici."
+)
 
 
 def save_message(
@@ -244,7 +247,13 @@ async def handle_client_message(
 
     # 4. Événement NLU, 5. réponses du bot
     await _publish_nlu(db, conversation, message, response)
-    created += await save_bot_replies(db, conversation, response.replies)
+    replies = response.replies
+    if conversation.state in HUMAN_STATES and response.escalation_reason is None:
+        # Le backend a escaladé (RM1) sans que Rasa le fasse : son tracker, en mémoire,
+        # est reparti de zéro (redémarrage de Rasa, conversation du seed). Sa réponse
+        # (« reformulez… ») contredirait l'état : on annonce la mise en relation.
+        replies = [BotReply(text=ESCALATED_MESSAGE)]
+    created += await save_bot_replies(db, conversation, replies)
 
     # 6. « Au revoir » : le bot clôture si l'état le permet (pas en cours d'escalade).
     if response.nlu.intent == GOODBYE_INTENT and state_machine.can_transition(
@@ -252,10 +261,7 @@ async def handle_client_message(
     ):
         await conversation_service.close(db, conversation, actor=None)
         db.refresh(conversation)
-    elif (
-        conversation.state is ConversationState.EN_ATTENTE_AGENT
-        and not response.replies
-    ):
+    elif conversation.state is ConversationState.EN_ATTENTE_AGENT and not replies:
         created.append(await send_system_message(db, conversation, WAITING_MESSAGE))
     return created
 

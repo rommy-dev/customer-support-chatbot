@@ -29,7 +29,6 @@ stateDiagram-v2
     NOUVELLE --> ABANDONNEE : session.timeout (RM3)
     EN_COURS_BOT --> ABANDONNEE : session.timeout (RM3)
     CLARIFICATION --> ABANDONNEE : session.timeout (RM3)
-    EN_ATTENTE_AGENT --> ABANDONNEE : session.timeout (RM3)
 
     FERMEE --> [*]
     ABANDONNEE --> [*]
@@ -53,7 +52,7 @@ stateDiagram-v2
 | `EN_COURS_AGENT` | Un agent a pris la conversation en charge | Agent | Oui |
 | `RESOLUE` | Demande traitée, en attente de l'évaluation du client | — | Non |
 | `FERMEE` | Conversation terminée et archivée | — | Non |
-| `ABANDONNEE` | Le client est parti sans réponse depuis 15 min | — | Non |
+| `ABANDONNEE` | Le client a quitté l'échange avec l'assistant : aucun message depuis 15 min | — | Non |
 
 ## Table des transitions
 
@@ -74,17 +73,17 @@ C'est cette table qui sera codée dans `backend/app/domain/state_machine.py` (`T
 | `CLARIFICATION` | `session.timeout` | `ABANDONNEE` | RM3 |
 | `NOUVELLE` | `session.timeout` | `ABANDONNEE` | RM3 |
 | `EN_ATTENTE_AGENT` | `agent.assigned` | `EN_COURS_AGENT` | RM2 |
-| `EN_ATTENTE_AGENT` | `session.timeout` | `ABANDONNEE` | RM3 |
 | `EN_COURS_AGENT` | `conversation.closed` | `RESOLUE` | |
 | `RESOLUE` | `feedback.submitted` | `FERMEE` | |
 | `RESOLUE` | `session.timeout` | `FERMEE` | |
 
 **Événements sans changement d'état.** `message.received`, `message.sent` et `nlu.understood` sont acceptés dans tous les états actifs sans changer l'état (par exemple, un client qui écrit en `EN_COURS_BOT` y reste). Ils sont journalisés mais ne publient pas `conversation.state_changed`.
 
-**Qui peut clôturer.** Le bot, quand il comprend « au revoir ». Le conseiller affecté, ou un administrateur. Et le client lui-même, avec le bouton « Terminer » de son espace, **seulement tant que l'assistant lui répond** (`EN_COURS_BOT`, `CLARIFICATION`). Ce bouton ne passe pas par Rasa : il fonctionne même quand l'assistant est indisponible. Dès qu'un conseiller est attendu ou présent, c'est lui qui clôture. Le client n'est donc jamais bloqué dans une conversation qu'il ne peut ni poursuivre ni quitter (RM4).
+**Qui peut clôturer.** Le bot, quand il comprend « au revoir ». Le conseiller affecté, ou un administrateur (bouton « Clôturer » dans le détail du journal, avec confirmation, seulement dans les états qui acceptent `conversation.closed`). Et le client lui-même, avec le bouton « Terminer » de son espace, **seulement tant que l'assistant lui répond** (`EN_COURS_BOT`, `CLARIFICATION`). Ce bouton ne passe pas par Rasa : il fonctionne même quand l'assistant est indisponible. Dès qu'un conseiller est attendu ou présent, c'est lui qui clôture. Le client n'est donc jamais bloqué dans une conversation qu'il ne peut ni poursuivre ni quitter (RM4).
 
 **Effets de bord des transitions.**
 - Chaque transition publie `conversation.state_changed` et crée une ligne dans `conversation_events` (RM5).
 - L'entrée dans `EN_ATTENTE_AGENT` crée une `Escalation` et publie `conversation.escalated`, qui déclenche l'affectation (RM2).
 - L'entrée dans `EN_COURS_BOT` depuis `CLARIFICATION` remet `fallback_count` à zéro (RM1).
 - `session.timeout` sur une conversation `RESOLUE` la ferme sans évaluation (le client n'a pas noté).
+- `session.timeout` n'existe pas en `EN_ATTENTE_AGENT` : une demande transmise reste dans la file jusqu'à ce qu'un conseiller la prenne (RM2), même si le client n'écrit plus.

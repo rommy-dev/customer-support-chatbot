@@ -150,7 +150,7 @@ def test_staff_filters_escalations_by_agent(
     assert [item["id"] for item in listed] == [mine.id]
 
 
-def test_escalation_without_bot_reply_tells_the_client_to_wait(
+def test_escalation_without_bot_reply_announces_the_advisor(
     client: TestClient,
     make_user: Callable[..., User],
     fake_rasa: FakeRasa,
@@ -166,8 +166,63 @@ def test_escalation_without_bot_reply_tells_the_client_to_wait(
         json={"content": "un humain"},
     ).json()
 
+    assert messages[-1]["sender"] == "bot"
+    assert messages[-1]["content"] == message_service.ESCALATED_MESSAGE
+
+
+def test_escalation_by_rasa_without_text_tells_the_client_to_wait(
+    client: TestClient,
+    make_user: Callable[..., User],
+    fake_rasa: FakeRasa,
+    live_bus: None,
+) -> None:
+    headers = auth_headers(make_user(UserRole.CLIENT))
+    conversation_id = client.post("/api/conversations", headers=headers).json()["id"]
+    # Rasa escalade (message custom) mais n'envoie aucun texte.
+    fake_rasa.reply(intent="request_human", escalation_reason="request_human")
+
+    messages = client.post(
+        f"/api/conversations/{conversation_id}/messages",
+        headers=headers,
+        json={"content": "un humain"},
+    ).json()
+
     assert messages[-1]["sender"] == "system"
     assert messages[-1]["content"] == message_service.WAITING_MESSAGE
+
+
+def test_backend_escalation_replaces_a_stale_rephrase_request(
+    client: TestClient,
+    db: Session,
+    make_user: Callable[..., User],
+    fake_rasa: FakeRasa,
+    live_bus: None,
+) -> None:
+    """Tracker Rasa reparti de zéro : 1re incompréhension pour Rasa, 2e pour le backend."""
+    client_user = make_user(UserRole.CLIENT)
+    conversation = Conversation(
+        client_id=client_user.id,
+        state=S.CLARIFICATION,
+        fallback_count=1,
+    )
+    db.add(conversation)
+    db.commit()
+    fake_rasa.reply(
+        "Je n'ai pas bien compris. Pouvez-vous reformuler votre question ?",
+        intent="nlu_fallback",
+        confidence=0.2,
+    )
+
+    messages = client.post(
+        f"/api/conversations/{conversation.id}/messages",
+        headers=auth_headers(client_user),
+        json={"content": "azerty"},
+    ).json()
+
+    db.refresh(conversation)
+    assert conversation.state is S.EN_ATTENTE_AGENT
+    assert [m["sender"] for m in messages] == ["client", "bot"]
+    assert messages[-1]["content"] == message_service.ESCALATED_MESSAGE
 
 
 def test_events_about_an_unknown_conversation_are_ignored(

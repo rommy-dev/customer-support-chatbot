@@ -45,7 +45,7 @@ def make_conversation(
         (S.NOUVELLE, S.ABANDONNEE),
         (S.EN_COURS_BOT, S.ABANDONNEE),
         (S.CLARIFICATION, S.ABANDONNEE),
-        (S.EN_ATTENTE_AGENT, S.ABANDONNEE),
+        (S.EN_ATTENTE_AGENT, S.EN_ATTENTE_AGENT),  # reste en file (RM2)
         (S.RESOLUE, S.FERMEE),
         (S.EN_COURS_AGENT, S.EN_COURS_AGENT),  # un conseiller s'en occupe
     ],
@@ -80,28 +80,44 @@ def test_recent_conversation_is_kept_until_the_delay_has_passed(
     assert conversation.ended_at is not None
 
 
-def test_timeout_is_journaled_once_and_empties_the_queue(
+def test_timeout_is_journaled_once(
     db: Session, make_user: Callable[..., User], live_bus: None
 ) -> None:
-    conversation = make_conversation(db, make_user, S.EN_ATTENTE_AGENT, idle_minutes=20)
-    escalation = Escalation(
-        conversation_id=conversation.id, reason=EscalationReason.REQUEST_HUMAN.value
-    )
-    db.add(escalation)
-    db.commit()
+    conversation = make_conversation(db, make_user, S.EN_COURS_BOT, idle_minutes=20)
     factory = factory_for(db)
 
     asyncio.run(expire_idle_conversations(factory))
     assert asyncio.run(expire_idle_conversations(factory)) == 0
 
     db.expire_all()
-    assert escalation.status is EscalationStatus.RESOLUE
+    assert conversation.state is S.ABANDONNEE
     events = db.scalars(select(ConversationEvent).order_by(ConversationEvent.id)).all()
     assert [event.type for event in events] == [
         "session.timeout",
         "conversation.state_changed",
     ]
     assert events[0].payload == {"inactive_minutes": 15}
+
+
+def test_waiting_conversation_stays_in_the_queue(
+    db: Session, make_user: Callable[..., User], live_bus: None
+) -> None:
+    """RM2 : sans message pendant des heures, la demande attend toujours un conseiller."""
+    conversation = make_conversation(
+        db, make_user, S.EN_ATTENTE_AGENT, idle_minutes=600
+    )
+    escalation = Escalation(
+        conversation_id=conversation.id, reason=EscalationReason.REQUEST_HUMAN.value
+    )
+    db.add(escalation)
+    db.commit()
+
+    assert asyncio.run(expire_idle_conversations(factory_for(db))) == 0
+
+    db.expire_all()
+    assert conversation.state is S.EN_ATTENTE_AGENT
+    assert escalation.status is EscalationStatus.EN_ATTENTE
+    assert db.scalars(select(ConversationEvent)).all() == []
 
 
 def test_watcher_survives_an_error(monkeypatch: pytest.MonkeyPatch) -> None:

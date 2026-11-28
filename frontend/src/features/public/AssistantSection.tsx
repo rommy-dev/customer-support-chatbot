@@ -12,21 +12,38 @@ type Line =
   | { kind: "user"; text: string }
   | { kind: "event"; text: string }
 
-/** Exemple de conversation fourni pour le projet (réponses réelles du bot). */
+/**
+ * Date de CMD-10234 dans les données de démo : passée il y a 2 jours et 3 heures
+ * (backend/scripts/seed.py). La réponse affichée est donc celle que donne le bot sur une
+ * base fraîchement remplie.
+ */
+const DEMO_ORDER_DATE = new Intl.DateTimeFormat("fr-FR").format(new Date(Date.now() - (2 * 24 + 3) * 3_600_000))
+
+/**
+ * Exemple de conversation fourni pour le projet, avec les réponses exactes du bot
+ * (rasa/domain.yml, knowledge_base/faq.json, action_order_status).
+ */
 const SCRIPT: Line[] = [
   { kind: "user", text: "Bonjour" },
-  { kind: "bot", text: "Bonjour ! Je suis l'assistant Tsenako. Sur quoi puis-je vous aider ?", chips: ASSISTANT_THEMES },
+  { kind: "bot", text: "Bonjour, je suis l'assistant Tsenako. Sur quel sujet puis-je vous aider ?", chips: ASSISTANT_THEMES },
   { kind: "user", text: "vous prenez mvola ?" },
   {
     kind: "bot",
-    text: "Oui, nous acceptons MVola, Orange Money, Airtel Money, la carte bancaire et le paiement à la livraison.",
+    text: "Nous acceptons MVola, Orange Money, Airtel Money, la carte bancaire (Visa et Mastercard) et le paiement à la livraison.",
   },
   { kind: "user", text: "où en est ma commande" },
   { kind: "bot", text: "Quel est votre numéro de commande (format CMD-12345) ?" },
   { kind: "user", text: "CMD-10234" },
-  { kind: "bot", text: "Votre commande CMD-10234 a été expédiée, elle est en route." },
+  {
+    kind: "bot",
+    text: `Votre commande CMD-10234 a été expédiée, elle est en route. Passée le ${DEMO_ORDER_DATE}, montant : 95 000 Ar.`,
+  },
   { kind: "user", text: "mon colis précédent est arrivé cassé !!" },
-  { kind: "bot", text: "Je suis désolé. Je vous mets en relation avec un conseiller." },
+  { kind: "bot", text: "Je suis sincèrement désolé pour ce désagrément." },
+  {
+    kind: "bot",
+    text: "Je vous mets en relation avec un conseiller. Il verra tout notre échange : vous n'aurez pas à vous répéter.",
+  },
   { kind: "event", text: "Conversation transmise à un conseiller" },
 ]
 
@@ -42,12 +59,12 @@ const CAPABILITIES = [
   {
     icon: MessagesSquareIcon,
     title: "Les réponses de notre FAQ",
-    text: "Livraison, retours, paiement, compte et horaires. Il comprend « MVola » comme une question de paiement, « colis » comme une question de livraison.",
+    text: "Livraison, commandes, retours, paiement, compte et horaires. Il comprend « MVola » comme une question de paiement, « colis » comme une question de livraison.",
   },
   {
     icon: PackageSearchIcon,
     title: "Le suivi de vos commandes",
-    text: "Donnez votre numéro CMD : il vérifie la commande et vous dit si elle est en préparation, expédiée ou livrée.",
+    text: "Donnez votre numéro CMD : il vérifie la commande et vous dit si elle est en préparation, expédiée, livrée ou annulée.",
   },
   {
     icon: HeadsetIcon,

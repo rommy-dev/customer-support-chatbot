@@ -1,8 +1,19 @@
 import { describe, expect, it } from "vitest"
 
-import { orderSummary, trackMessage } from "./orders-model"
+import { orderSummary, trackBlockedReason, trackMessage } from "./orders-model"
 
 describe("commandes du client", () => {
+  it("laisse suivre tant que l'assistant répond, ou sans conversation active", () => {
+    for (const state of [undefined, "NOUVELLE", "EN_COURS_BOT", "CLARIFICATION", "RESOLUE", "FERMEE", "ABANDONNEE"] as const) {
+      expect(trackBlockedReason(state)).toBeNull()
+    }
+  })
+
+  it("bloque le suivi quand un conseiller est attendu ou présent", () => {
+    expect(trackBlockedReason("EN_ATTENTE_AGENT")).toMatch(/conseiller/)
+    expect(trackBlockedReason("EN_COURS_AGENT")).toMatch(/conseiller/)
+  })
+
   it("demande le suivi d'une commande en une phrase", () => {
     expect(trackMessage("CMD-10007")).toBe("Où en est ma commande CMD-10007 ?")
   })

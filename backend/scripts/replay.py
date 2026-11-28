@@ -262,11 +262,5 @@ class ConversationReplay:
         """RM3 : aucune activité pendant le délai d'inactivité."""
         minutes = settings.session_timeout_minutes
         self.wait(minutes * 60)
-        if (
-            self.escalation is not None
-            and self.escalation.status is EscalationStatus.EN_ATTENTE
-        ):
-            self.escalation.status = EscalationStatus.RESOLUE  # retirée de la file
-            self.escalation.resolved_at = self.ts
         self._event(E.SESSION_TIMEOUT, data={"inactive_minutes": minutes})
         return self
