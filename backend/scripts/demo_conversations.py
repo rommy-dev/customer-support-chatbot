@@ -8,7 +8,7 @@ Couverture voulue pour la démo et le livre :
 
 RM4 : chaque client a au plus une conversation active (les plus récentes, il y a
 quelques minutes). Relancer le seed juste avant une démo, car le `session_watcher`
-(tâche 3.3) abandonne les conversations inactives depuis 15 minutes.
+(RM3) abandonne les conversations inactives depuis 15 minutes.
 """
 
 from collections.abc import Callable
