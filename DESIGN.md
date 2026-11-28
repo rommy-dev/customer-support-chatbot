@@ -372,6 +372,7 @@ La conversation est l'écran entier, posée sur la scène encre comme une messag
   - « Nouvelle conversation » :
     - si l'assistant répond, une confirmation (AlertDialog) termine la conversation en cours puis en ouvre une ;
     - avec un conseiller, ou dans une conversation tout juste ouverte, l'entrée est désactivée avec une ligne d'explication ;
+  - « Mes commandes » : une ligne à filet par commande (numéro, statut, date et montant) avec un bouton `ink-outline` « Suivre » qui pose la question à l'assistant ; encadré en pointillés si aucune commande ;
   - « Historique », pour l'instant un encadré en pointillés « Bientôt disponible » ;
   - tout en bas : le menu du compte (avatar à initiales, nom et rôle). Un clic ouvre vers le haut un `Popover` de la largeur de l'entrée : « Profil » (désactivé, « Bientôt »), « Accueil » (page publique) et « Déconnexion ».
 - **Terminer :** tant que seul l'assistant répond, un bouton `ink-outline` « Terminer » (icône seule sous 640px) se place dans le bandeau. Après confirmation, la conversation passe à « Conversation terminée », puis le panneau de notation apparaît. Il disparaît dès qu'un conseiller est en jeu : c'est lui qui clôture.

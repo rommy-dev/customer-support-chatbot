@@ -24,6 +24,7 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar"
 
+import { OrderList } from "./OrderList"
 import { useConversationControls } from "./use-client-conversation"
 
 /**
@@ -92,6 +93,8 @@ function ClientNavMenu({ onNavigate }: { onNavigate?: () => void }) {
           </SidebarGroupContent>
         </SidebarGroup>
 
+        <OrderList onNavigate={onNavigate} />
+
         <SidebarGroup>
           <SidebarGroupLabel>
             <HistoryIcon aria-hidden />
@@ -137,7 +140,7 @@ export function ClientNavDrawer() {
       <DrawerContent className="dark bg-sidebar text-sidebar-foreground [--sidebar-ring:var(--ink-foreground)]">
         <DrawerTitle className="sr-only">Menu de l'espace client</DrawerTitle>
         <DrawerDescription className="sr-only">
-          Nouvelle conversation, historique et compte.
+          Nouvelle conversation, commandes, historique et compte.
         </DrawerDescription>
         <nav aria-label="Menu de l'espace client" className="flex h-full w-full flex-col">
           <ClientNavMenu onNavigate={() => setOpen(false)} />
