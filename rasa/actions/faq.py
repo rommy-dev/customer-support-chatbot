@@ -5,8 +5,9 @@ La recherche est volontairement simple et explicable (pas de modèle) :
 2. si Rasa a extrait un thème (entité faq_topic), seules les entrées de ce thème sont comparées ;
 3. chaque entrée reçoit un score = mots-clés trouvés + 2 × part des mots de la question
    la plus proche présents dans le message ;
-4. la meilleure entrée est retenue si son score atteint MIN_SCORE, sinon le bot propose
-   les questions du thème (ou les thèmes) en boutons.
+4. une question posée mot pour mot (bouton de question) désigne directement son entrée ;
+5. sinon la meilleure entrée est retenue si son score atteint MIN_SCORE, sinon le bot
+   propose les questions du thème (ou les thèmes) en boutons.
 """
 
 from __future__ import annotations
@@ -90,6 +91,14 @@ class FaqEntry:
 
         return keyword_hits + 2 * best_overlap
 
+    def asks_exactly(self, message: Text) -> bool:
+        """Vrai si le message est l'une des questions de l'entrée (aux accents et à la casse près).
+
+        C'est le cas des boutons de questions : ils renvoient la question de référence.
+        """
+        target = tokenize(message)
+        return bool(target) and any(tokenize(question) == target for question in self.questions)
+
 
 @dataclass(frozen=True)
 class KnowledgeBase:
@@ -102,9 +111,17 @@ class KnowledgeBase:
         return list(self.entries)
 
     def search(self, message: Text, topic: Optional[Text] = None) -> Optional[FaqEntry]:
-        """Meilleure entrée pour ce message, ou None si aucune n'est assez proche."""
+        """Meilleure entrée pour ce message, ou None si aucune n'est assez proche.
+
+        Une question posée mot pour mot l'emporte toujours sur le score : sans cela,
+        une entrée voisine riche en mots-clés (« mobile money ») répondrait à la place.
+        """
+        candidates = self.entries_for(topic)
+        for entry in candidates:
+            if entry.asks_exactly(message):
+                return entry
         best_entry, best_score = None, 0.0
-        for entry in self.entries_for(topic):
+        for entry in candidates:
             score = entry.score(message)
             if score > best_score:
                 best_entry, best_score = entry, score
