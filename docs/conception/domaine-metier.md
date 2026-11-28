@@ -15,7 +15,8 @@ Son service client reçoit chaque jour les mêmes questions : délais de livrais
 | Thème | Exemples de demandes | Traité par |
 |---|---|---|
 | Livraison | délais, zones desservies, frais | FAQ JSON |
-| Commandes | suivi d'une commande `CMD-xxxxx`, modification, annulation | Formulaire Rasa + API backend |
+| Commandes | suivi d'une commande `CMD-xxxxx` | Formulaire Rasa + API backend |
+| | modification, annulation | FAQ JSON, puis conseiller |
 | Retours et remboursements | conditions, délai de retour, remboursement | FAQ JSON |
 | Paiement | Mobile Money, carte bancaire, paiement à la livraison | FAQ JSON |
 | Compte client | création, connexion, mot de passe oublié | FAQ JSON |
@@ -23,6 +24,8 @@ Son service client reçoit chaque jour les mêmes questions : délais de livrais
 | Réclamation, cas non couvert | colis endommagé, litige, demande incomprise | **Escalade vers un agent** |
 
 **Hors périmètre :** prise de commande par le chatbot, paiement en ligne, canaux externes (WhatsApp, Messenger).
+
+**Back-office hors application :** modifier ou annuler une commande, modifier ou fermer un compte, réinitialiser un mot de passe. Ni le bot ni l'espace agent ne le font : le conseiller recueille la demande dans la conversation et la transmet à l'équipe concernée de la boutique fictive, qui la traite hors de l'application. La FAQ le dit au client.
 
 ## 3. Acteurs
 

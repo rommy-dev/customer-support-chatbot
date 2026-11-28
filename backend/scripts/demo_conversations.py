@@ -144,7 +144,10 @@ def build_demo_conversations(db: Session, user: Users) -> list[Conversation]:
             "Je voudrais changer l'adresse de livraison de ma commande CMD-10015.",
             "inform",
         )
-        .agent_says("C'est fait, la nouvelle adresse est enregistrée.")
+        .agent_says(
+            "C'est noté : je transmets la nouvelle adresse à notre équipe logistique, "
+            "elle vous la confirmera."
+        )
         .close(by_agent=True),
         # 7. Incompréhensions → escalade → client déçu
         start("lova", days=15)

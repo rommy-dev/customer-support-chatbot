@@ -1,7 +1,7 @@
 {
   "$schema": "./faq.schema.json",
-  "version": "1.0.0",
-  "updated_at": "2026-11-27",
+  "version": "1.1.0",
+  "updated_at": "2026-11-28",
   "language": "fr",
   "topics": {
     "livraison": "Livraison",
@@ -117,7 +117,7 @@
         "Comment ajouter un article à ma commande ?",
         "Je me suis trompé d'article"
       ],
-      "answer": "Une commande peut être modifiée (adresse, article, quantité) tant qu'elle est en préparation. Je ne peux pas le faire moi-même : demandez un conseiller, il effectuera la modification pour vous.",
+      "answer": "Une commande peut être modifiée (adresse, article, quantité) tant qu'elle est en préparation. Je ne peux pas le faire moi-même : demandez un conseiller, il transmet la modification à notre équipe logistique et vous confirme quand elle est faite.",
       "keywords": ["modifier", "modification", "changer", "adresse", "ajouter", "trompé", "quantité"]
     },
     {
@@ -129,7 +129,7 @@
         "Est-ce que je peux annuler une commande expédiée ?",
         "Annulation de commande possible ?"
       ],
-      "answer": "L'annulation est gratuite tant que la commande est en préparation : demandez un conseiller pour qu'il l'annule. Une fois la commande expédiée, elle ne peut plus être annulée, mais vous pourrez la retourner sous 14 jours après réception.",
+      "answer": "L'annulation est gratuite tant que la commande est en préparation : demandez un conseiller, il transmet l'annulation à notre équipe et vous la confirme. Une fois la commande expédiée, elle ne peut plus être annulée, mais vous pourrez la retourner sous 14 jours après réception.",
       "keywords": ["annuler", "annulation", "annulée", "renoncer", "plus besoin"]
     },
     {
@@ -297,7 +297,7 @@
         "Réinitialiser le mot de passe",
         "Mot de passe perdu, que faire ?"
       ],
-      "answer": "La réinitialisation automatique du mot de passe n'est pas encore disponible. Demandez un conseiller : après avoir vérifié votre identité, il vous aidera à retrouver l'accès à votre compte.",
+      "answer": "La réinitialisation automatique du mot de passe n'est pas encore disponible. Demandez un conseiller : il vérifie votre identité, puis transmet la demande à notre équipe technique, qui vous aide à retrouver l'accès à votre compte.",
       "keywords": ["mot de passe", "oublié", "oubli", "réinitialiser", "changer", "perdu", "password"]
     },
     {
@@ -309,7 +309,7 @@
         "Comment supprimer mon compte ?",
         "Mettre à jour mon nom sur le compte"
       ],
-      "answer": "La modification de votre nom ou de votre email, comme la suppression du compte, se fait pour l'instant par un conseiller. Demandez-en un et indiquez la modification souhaitée.",
+      "answer": "La modification de votre nom ou de votre email, comme la fermeture du compte, n'est pas encore possible en ligne. Demandez un conseiller et indiquez la modification souhaitée : il la transmet à notre équipe, qui vous confirme quand elle est faite.",
       "keywords": ["modifier", "informations", "changer", "email", "nom", "supprimer", "suppression", "mettre à jour"]
     },
     {

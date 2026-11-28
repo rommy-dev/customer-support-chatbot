@@ -34,6 +34,7 @@ L'assistant est **à domaine fermé** (Rasa) : il classe chaque message dans une
 
 - L'assistant sait : accueillir, répondre à la FAQ (livraison, retours, paiement, compte, horaires, avec synonymes comme « MVola » → paiement), donner le statut d'une commande, demander de reformuler, escalader, recadrer le hors-sujet, gérer les politesses.
 - L'assistant ne sait pas : répondre hors FAQ, agir (commander, annuler, modifier, rembourser), personnaliser, comprendre autre chose que le français, traiter plusieurs demandes dans un même message.
+- Les conseillers non plus n'agissent pas dans l'application : modifier ou annuler une commande, modifier ou fermer un compte, réinitialiser un mot de passe relèvent d'un back-office hors périmètre. Le conseiller recueille la demande et la transmet ; la FAQ le formule ainsi.
 - Paiements acceptés (FAQ) : MVola, Orange Money, Airtel Money, carte bancaire, paiement à la livraison.
 - Pas de panier ni de commande en ligne dans le périmètre actuel : le catalogue est une vitrine. Les commandes existantes viennent des données de démo ; le client les consulte dans « Mes commandes ».
 - **Décision ouverte** : l'utilisateur a coché « infos produits / prix / stock » pour l'assistant, mais aucune intention ne le couvre aujourd'hui. Ne pas le promettre tant que ce n'est pas implémenté.
