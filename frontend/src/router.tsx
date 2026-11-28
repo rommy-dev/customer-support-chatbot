@@ -3,6 +3,8 @@ import { createBrowserRouter } from "react-router"
 import { GuestRoute } from "@/components/auth/GuestRoute"
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute"
 import { AdminLayout, AgentLayout, ClientLayout } from "@/components/layout/RoleLayouts"
+import { AgentNavDrawer } from "@/features/agent/AgentNav"
+import { ClientNavDrawer } from "@/features/client/ClientNav"
 import JournalDetailPage from "@/features/admin/JournalDetailPage"
 import JournalPage from "@/features/admin/JournalPage"
 import UsersPage from "@/features/admin/UsersPage"
@@ -13,6 +15,7 @@ import RegisterPage from "@/features/auth/RegisterPage"
 import ClientChatPage from "@/features/client/ClientChatPage"
 import PastConversationPage from "@/features/client/PastConversationPage"
 import NotFoundPage from "@/features/NotFoundPage"
+import ProfilePage from "@/features/profile/ProfilePage"
 import LandingPage from "@/features/public/LandingPage"
 
 
@@ -34,6 +37,7 @@ export const router = createBrowserRouter([
         children: [
           { path: "/client", element: <ClientChatPage /> },
           { path: "/client/conversations/:conversationId", element: <PastConversationPage /> },
+          { path: "/client/profile", element: <ProfilePage mobileMenu={<ClientNavDrawer />} /> },
         ],
       },
     ],
@@ -46,6 +50,7 @@ export const router = createBrowserRouter([
         children: [
           { path: "/agent", element: <AgentQueuePage /> },
           { path: "/agent/conversations/:conversationId", element: <AgentConversationPage /> },
+          { path: "/agent/profile", element: <ProfilePage mobileMenu={<AgentNavDrawer />} /> },
         ],
       },
     ],
@@ -65,6 +70,7 @@ export const router = createBrowserRouter([
           { path: "/admin/journal", element: <JournalPage /> },
           { path: "/admin/journal/:conversationId", element: <JournalDetailPage /> },
           { path: "/admin/users", element: <UsersPage /> },
+          { path: "/admin/profile", element: <ProfilePage /> },
         ],
       },
     ],
