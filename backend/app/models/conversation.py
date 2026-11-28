@@ -86,5 +86,17 @@ class Conversation(Base):
         """Vrai tant que l'état n'est ni RESOLUE, ni FERMEE, ni ABANDONNEE (RM4)."""
         return state_is_active(self.state)
 
+    @property
+    def preview(self) -> str | None:
+        """Première question écrite par le client (historique) ; les clics de boutons (« /… ») sont ignorés."""
+        return next(
+            (
+                message.content[:120]
+                for message in self.messages
+                if message.sender == "client" and not message.content.startswith("/")
+            ),
+            None,
+        )
+
     def __repr__(self) -> str:
         return f"<Conversation id={self.id} client={self.client_id} state={self.state}>"

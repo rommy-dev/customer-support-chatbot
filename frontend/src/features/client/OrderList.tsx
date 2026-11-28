@@ -1,4 +1,5 @@
 import { PackageIcon } from "lucide-react"
+import { useNavigate } from "react-router"
 
 import { Button } from "@/components/ui/button"
 import { SidebarGroup, SidebarGroupContent, SidebarGroupLabel } from "@/components/ui/sidebar"
@@ -12,6 +13,7 @@ const BOX = "mx-2 rounded-md border border-dashed border-sidebar-border px-3 py-
 export function OrderList({ onNavigate }: { onNavigate?: () => void }) {
   const orders = useOrders()
   const track = useTrackOrder()
+  const navigate = useNavigate()
 
   return (
     <SidebarGroup>
@@ -47,6 +49,7 @@ export function OrderList({ onNavigate }: { onNavigate?: () => void }) {
                   aria-label={`Suivre la commande ${order.id}`}
                   onClick={() => {
                     track.mutate(order.id)
+                    navigate("/client") // la réponse arrive dans la conversation en cours
                     onNavigate?.() // referme le drawer sur mobile : la réponse est dans la conversation
                   }}
                 >

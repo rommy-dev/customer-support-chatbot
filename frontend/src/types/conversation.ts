@@ -49,6 +49,8 @@ export interface Conversation {
   started_at: string
   last_activity_at: string
   ended_at: string | null
+  /** Première question écrite par le client (historique). */
+  preview?: string | null
 }
 
 export interface ConversationDetail extends Conversation {
