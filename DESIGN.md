@@ -412,6 +412,12 @@ Même scène que le client, vue de l'autre côté du comptoir : pas de tableau d
 - **Clôturer :** un bouton `ink-outline` dans le bandeau (icône seule sur mobile), avec confirmation.
 - **Affectation automatique :** quand une escalade est affectée au conseiller (RM2), un toast « Une conversation vous a été affectée » propose « Ouvrir ».
 
+### Espace administrateur : supervision (`/admin`)
+Même scène que les espaces client et agent, avec la même sidebar.
+- **Menu :** sidebar fixe de 16rem (logotype et « Administration », liens « Tableau de bord » et « Journal », menu du compte en bas). Sur mobile, un bandeau « Administration » ouvre le même menu dans un drawer droit.
+- **Contenu :** colonne de 56rem qui défile seule. Listes en `ink-raised` à filet `ink-border`, sans ombre ; survol à 8 % de lumière.
+- **Filtres :** `DropdownMenu` shadcn (bouton `ink-outline`, choix coché), jamais le `select` natif.
+
 ### Mouvement
 - **Courbe unique :** `ease-out-expo` (cubic-bezier(0.16, 1, 0.3, 1)).
 - **Entrées :** fondu + montée de 0.5rem, 500ms. **Survols :** 300ms (soulignement, flèches des boutons) à 500ms (zoom photo). **Navbar :** transition de fond 300ms.

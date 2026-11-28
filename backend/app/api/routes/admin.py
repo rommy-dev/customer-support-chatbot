@@ -3,9 +3,11 @@
 from fastapi import APIRouter, HTTPException, status
 
 from app.api.deps import AdminUser, DbSession
+from app.models import ConversationEvent
 from app.models.user import User
-from app.schemas.admin import AdminUserCreate
+from app.schemas.admin import AdminUserCreate, ConversationEventRead
 from app.schemas.user import UserRead
+from app.services import conversation_service
 from app.services.user_service import EmailAlreadyUsedError, create_user
 
 router = APIRouter(prefix="/admin", tags=["admin"])
@@ -27,3 +29,14 @@ def create_account(data: AdminUserCreate, db: DbSession, _admin: AdminUser) -> U
         raise HTTPException(
             status.HTTP_409_CONFLICT, "Cet email est déjà utilisé"
         ) from None
+
+
+@router.get(
+    "/conversations/{conversation_id}/events",
+    response_model=list[ConversationEventRead],
+)
+def list_conversation_events(
+    conversation_id: int, db: DbSession, admin: AdminUser
+) -> list[ConversationEvent]:
+    """RM5 : journal d'une conversation, dans l'ordre d'écriture."""
+    return conversation_service.get_for_user(db, conversation_id, admin).events
