@@ -178,10 +178,15 @@ customer-support-chatbot/
 │   └── livre/
 │       └── livre.docx             # Source du livre (IMRED, Word) ; export PDF à la tâche 3.10
 │
-└── captures/                     # ★ (à venir, tâche 3.8) Captures d'écran (livrable)
+└── captures/                     # ★ Captures d'écran (livrable)
+    ├── 01-accueil.jpg
+    ├── 02-connexion.jpg
+    ├── 03-inscription.jpg
+    ├── 04-agent-conversation.jpg
+    └── 05-admin-tableau-de-bord.jpg
 ```
 
-Les éléments marqués ★ répondent directement à une exigence explicite du cahier des charges. Les éléments « à venir » sont prévus aux tâches 3.8 à 3.11 de `03-sprints.md`.
+Les éléments marqués ★ répondent directement à une exigence explicite du cahier des charges. Les éléments « à venir » sont prévus aux tâches 3.9 à 3.11 de `03-sprints.md`.
 
 ---
 
