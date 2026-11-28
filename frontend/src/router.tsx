@@ -4,6 +4,7 @@ import { GuestRoute } from "@/components/auth/GuestRoute"
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute"
 import { AdminLayout, AgentLayout, ClientLayout } from "@/components/layout/RoleLayouts"
 import AdminDashboardPage from "@/features/admin/DashboardPage"
+import AgentConversationPage from "@/features/agent/AgentConversationPage"
 import AgentQueuePage from "@/features/agent/AgentQueuePage"
 import LoginPage from "@/features/auth/LoginPage"
 import RegisterPage from "@/features/auth/RegisterPage"
@@ -36,7 +37,10 @@ export const router = createBrowserRouter([
     children: [
       {
         element: <AgentLayout />,
-        children: [{ path: "/agent", element: <AgentQueuePage /> }],
+        children: [
+          { path: "/agent", element: <AgentQueuePage /> },
+          { path: "/agent/conversations/:conversationId", element: <AgentConversationPage /> },
+        ],
       },
     ],
   },
