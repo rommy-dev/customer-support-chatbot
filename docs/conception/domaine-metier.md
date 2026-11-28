@@ -25,6 +25,8 @@ Son service client reçoit chaque jour les mêmes questions : délais de livrais
 
 **Hors périmètre :** prise de commande par le chatbot, paiement en ligne, canaux externes (WhatsApp, Messenger).
 
+**Prise de commande hors application :** dans la fiction, la boutique prend les commandes et les paiements par un canal qui n'est pas développé ici. L'application n'a ni panier ni paiement : le catalogue de la landing est une vitrine, et les commandes `CMD-…` viennent des données de démo. La FAQ décrit ce processus sans désigner d'écran du site.
+
 **Back-office hors application :** modifier ou annuler une commande, modifier ou fermer un compte, réinitialiser un mot de passe. Ni le bot ni l'espace agent ne le font : le conseiller recueille la demande dans la conversation et la transmet à l'équipe concernée de la boutique fictive, qui la traite hors de l'application. La FAQ le dit au client.
 
 ## 3. Acteurs

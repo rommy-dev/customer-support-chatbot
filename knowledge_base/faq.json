@@ -45,7 +45,7 @@
         "La livraison est gratuite ?",
         "C'est combien pour livrer en province ?"
       ],
-      "answer": "À Antananarivo, la livraison coûte 5 000 Ar et devient gratuite dès 200 000 Ar d'achat. En province, les frais commencent à 15 000 Ar selon la distance ; le montant exact est affiché avant la validation de la commande.",
+      "answer": "À Antananarivo, la livraison coûte 5 000 Ar et devient gratuite dès 200 000 Ar d'achat. En province, les frais commencent à 15 000 Ar selon la distance ; le montant exact vous est indiqué lors de la commande.",
       "keywords": ["frais", "coût", "coûte", "prix", "tarif", "gratuit", "gratuite", "combien", "ariary"]
     },
     {
@@ -213,7 +213,7 @@
         "Je n'ai pas reçu la demande de paiement sur mon téléphone",
         "Payer avec Airtel Money, comment faire ?"
       ],
-      "answer": "Au moment de valider la commande, choisissez votre opérateur (MVola, Orange Money ou Airtel Money) et saisissez votre numéro. Vous recevez une demande de paiement sur votre téléphone : confirmez-la avec votre code secret. Ne communiquez jamais ce code, même à un conseiller Tsenako.",
+      "answer": "Au moment de payer, choisissez votre opérateur (MVola, Orange Money ou Airtel Money) et indiquez votre numéro. Vous recevez une demande de paiement sur votre téléphone : confirmez-la avec votre code secret. Ne communiquez jamais ce code, même à un conseiller Tsenako.",
       "keywords": ["mobile money", "mvola", "orange money", "airtel money", "téléphone", "code secret", "opérateur", "demande de paiement"]
     },
     {
@@ -225,7 +225,7 @@
         "Je peux payer en espèces au livreur ?",
         "Paiement à la livraison en province ?"
       ],
-      "answer": "Oui, le paiement à la livraison est possible à Antananarivo et en périphérie : vous réglez le livreur en espèces ou par Mobile Money à la réception. En province, la commande doit être payée en ligne avant l'expédition.",
+      "answer": "Oui, le paiement à la livraison est possible à Antananarivo et en périphérie : vous réglez le livreur en espèces ou par Mobile Money à la réception. En province, la commande doit être payée par Mobile Money ou par carte avant l'expédition.",
       "keywords": ["à la livraison", "réception", "espèces", "cash", "livreur", "liquide"]
     },
     {
