@@ -40,11 +40,17 @@ Chaque événement est un objet `Event(type, conversation_id, actor_role, actor_
 | `conversation.escalated` | Abonné machine à états | Entrée dans `EN_ATTENTE_AGENT` | `{escalation_id, reason}` | Journal, affectation (RM2), WebSocket (agents) | — |
 | `agent.assigned` | Abonné affectation, ou route « prendre en charge » | Un agent est affecté | `{escalation_id, agent_id, mode: auto\|manuel}` | Journal, machine à états, WebSocket (conversation, agents) | `EN_ATTENTE_AGENT → EN_COURS_AGENT` |
 | `agent.availability_changed` | Route agent | Un agent change de disponibilité | `{agent_id, is_available}` | Affectation (RM2 : traite la file d'attente), WebSocket (admin) | — *(non journalisé : pas lié à une conversation)* |
-| `conversation.closed` | Route agent, ou `message_service` (intention `goodbye`) | Fin de la demande | `{closed_by}` | Journal, machine à états, statistiques, WebSocket (conversation) | `EN_COURS_BOT` / `EN_COURS_AGENT → RESOLUE` |
+| `conversation.closed` | Route de clôture (agent, admin, ou client tant que le bot répond), ou `message_service` (intention `goodbye`) | Fin de la demande | `{closed_by: bot\|client\|agent\|admin}` | Journal, machine à états, statistiques, WebSocket (conversation) | `EN_COURS_BOT` / `CLARIFICATION` / `EN_COURS_AGENT → RESOLUE` |
 | `feedback.submitted` | Route client | Évaluation de la conversation | `{satisfaction}` | Journal, machine à états, statistiques | `RESOLUE → FERMEE` |
 | `session.timeout` | `SessionWatcher` | Inactivité > 15 min (RM3) | `{inactive_minutes}` | Journal, machine à états, WebSocket (conversation) | États actifs sans agent → `ABANDONNEE`, `RESOLUE → FERMEE` |
 
 **Auteur (`actor_role`)** : `client` pour `message.received` et `feedback.submitted`, `agent` pour une réponse, une prise en charge ou une clôture, `system` pour le bot, la machine à états et les tâches de fond.
+
+**Implémentation des abonnés** (`backend/app/events/handlers.py`, branchés au démarrage de l'application) :
+- **Journal** : il est abonné à tout et appelé en premier. Il écrit une ligne dans `conversation_events` par événement lié à une conversation. Un événement refusé par la machine à états n'est pas journalisé (RM5).
+- **Machine à états** : elle applique la table des transitions et publie `conversation.state_changed`. Elle remplit aussi `ended_at`, remet `fallback_count` à zéro (RM1) et crée l'`Escalation` en entrant dans `EN_ATTENTE_AGENT`, avant de publier `conversation.escalated`. En cas d'abandon (RM3), elle retire de la file l'escalade restée en attente.
+- **Affectation (RM2)** : sur `conversation.escalated` ou quand un agent devient disponible, elle traite la file, de la plus ancienne escalade à la plus récente. L'agent choisi est le moins chargé ; à égalité, celui dont la dernière affectation est la plus ancienne.
+- Chaque abonné a sa propre session et **commite avant de publier** l'événement suivant. Les services relisent leurs objets après chaque publication (`publish_event`).
 
 ### Exemple de chaîne d'événements : escalade après deux incompréhensions
 
@@ -94,3 +100,17 @@ Connexion : `GET /ws?token=<JWT>`. Le rôle contenu dans le jeton détermine les
 | Client → serveur | `conversation.join` | Rejoindre la salle d'une conversation (agent) |
 | Serveur → client | Événements du bus | `message.sent`, `conversation.state_changed`, `conversation.escalated`, `agent.assigned`, `conversation.closed`, `session.timeout` |
 | Serveur → client | `error` | Requête refusée (rôle non autorisé, transition invalide) |
+| Client → serveur | `conversation.leave` | Quitter la salle d'une conversation |
+| Client ↔ serveur | `ping` / `pong` | Maintien de la connexion |
+| Serveur → client | `connection.ready` | Première enveloppe après connexion : `{user, rooms}` |
+| Serveur → client | `conversation.joined` / `conversation.left` | Confirmation d'une entrée ou d'une sortie de salle |
+
+**Implémentation** (`backend/app/ws/`, abonné `WebSocketHandler` dans `app/events/handlers.py`) :
+- **Connexion :** un jeton absent, invalide ou expiré est refusé dès la poignée de main (HTTP 403, code 4401 côté application).
+  - Un client rejoint la salle de sa conversation active.
+  - Un agent rejoint `role:agent` et les salles de ses conversations actives.
+  - Un admin rejoint `role:admin`.
+- **Salles rejointes en cours de route :** le client entre dans une salle quand il ouvre une conversation (`session.started`), l'agent quand il est affecté (`agent.assigned`). L'expéditeur d'un `message.send` entre aussi dans la salle.
+- **Contenu des événements :** ils sont complétés comme dans l'API REST, avec `data.message` pour `message.*`, `data.escalation` pour `conversation.escalated` et `data.conversation` pour les changements d'état, l'affectation et la clôture. Chaque enveloppe porte `actor: {role, id}`.
+- **Ordre :** la diffusion passe juste après le journal et avant la machine à états. Le navigateur reçoit donc la cause avant ses conséquences : `message.received` puis `conversation.state_changed`, ou `conversation.escalated` → `agent.assigned` → `conversation.state_changed`.
+- **Erreurs :** une enveloppe `error` porte `data: {detail, request}`, plus `state` et `event` en cas de transition refusée.

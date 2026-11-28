@@ -358,9 +358,59 @@ Rectangles francs, fermes, à texte semi-gras ; la couleur dit le contexte (scè
 ### Panneau de conversation (signature)
 - **Contenant :** `ink-raised`, filet `ink-border`, rayon 14.4px, ombre « Panneau flottant » ; en-tête avec avatar rond en lumière portant l'icône bulles en encre, nom, sous-titre « Réponses préparées, en français » en `ink-muted`, et pilule « Exemple » (une conversation d'exemple est toujours étiquetée comme telle).
 - **Bulles :** client en lumière/encre alignées à droite, assistant en blanc à 9 % sur encre alignées à gauche ; max 85 % de largeur ; puces de thèmes en pilules contour sous le message d'accueil.
-- **Escalade :** ligne centrée en `ink-foreground`, 0.75rem 500, avec icône casque : c'est la seule ligne d'événement.
+- **Escalade :** ligne centrée en `ink-foreground`, 0.75rem 500, avec icône casque : c'est la seule ligne d'événement de l'exemple. Le vrai chat (espace client, ci-dessous) en a quatre.
 - **Défilement :** hauteur fixe (28rem, 32rem dès 640px) ; la liste défile (`overflow-y: auto`, `overscroll-behavior: contain`, barre fine), reste ancrée en bas à chaque nouveau message, et s'efface en haut par un masque (`mask-image: linear-gradient(to bottom, transparent, black 2.5rem)`).
 - **Rejeu :** 4 lignes visibles d'emblée, la suite se rejoue quand 40 % du panneau est visible ; indicateur de saisie (trois points pulsés décalés de 160ms) avant chaque réponse ; à la fin, 3,5 s de pause, fondu de la liste (400ms) puis reprise du début, en boucle infinie (aucun bouton).
+
+### Espace client : conversation plein écran (`/client`)
+La conversation est l'écran entier, posée sur la scène encre comme une messagerie. Ce n'est pas un widget dans un tableau de bord.
+- **Cadre :** `bg-ink` du haut en bas (`h-svh`) ; seule la liste défile, le compositeur reste en bas. Pas de barre du haut.
+  - Un faisceau très doux (radial, lumière à 12 %) tombe du haut sur la colonne.
+  - L'espace porte la classe `dark` : les composants shadcn y prennent les jetons sombres, avec l'anneau de focus en lumière (`--sidebar-ring: ink-foreground`).
+- **Menu (shadcn) :** sur desktop (≥ 768px), une sidebar fixe de 16rem (`Sidebar collapsible="none"`, fond `sidebar` sombre, filet à droite). Sur mobile, le même menu dans un `Drawer` qui glisse depuis la droite, ouvert par un bouton menu placé à droite du bandeau. Contenu, de haut en bas :
+  - logotype ;
+  - « Nouvelle conversation » :
+    - si l'assistant répond, une confirmation (AlertDialog) termine la conversation en cours puis en ouvre une ;
+    - avec un conseiller, ou dans une conversation tout juste ouverte, l'entrée est désactivée avec une ligne d'explication ;
+  - « Historique », pour l'instant un encadré en pointillés « Bientôt disponible » ;
+  - tout en bas : le menu du compte (avatar à initiales, nom et rôle). Un clic ouvre vers le haut un `Popover` de la largeur de l'entrée : « Profil » (désactivé, « Bientôt »), « Accueil » (page publique) et « Déconnexion ».
+- **Terminer :** tant que seul l'assistant répond, un bouton `ink-outline` « Terminer » (icône seule sous 640px) se place dans le bandeau. Après confirmation, la conversation passe à « Conversation terminée », puis le panneau de notation apparaît. Il disparaît dès qu'un conseiller est en jeu : c'est lui qui clôture.
+- **Bandeau « qui répond » :** pleine largeur, sous la navbar : avatar rond de 40px, nom en 600, sous-titre `ink-muted`, pilule « En direct » / « Reconnexion… » à droite. Sous 640px, la pilule disparaît : un point de 12px cerclé d'encre, en bas à droite de l'avatar, la remplace (le libellé reste lu par les lecteurs d'écran). Quatre personnes :
+  - assistant : avatar lumière, icône bulles ;
+  - file d'attente : contour, icône casque ;
+  - conseiller nommé : avatar lumière, initiales ;
+  - fin : contour, coche.
+
+  Le changement de personne se fait en fondu de 300ms, seulement au passage de main, jamais au chargement.
+- **Fil :** colonne de 44rem ancrée en bas, effacée en haut par un masque de 1.5rem. La liste défile sans barre visible (`scrollbar-width: none`), côté client comme côté agent.
+  - Bulles du panneau signature. Le nom du conseiller (ou « Assistant » après la reprise) est posé au-dessus du premier message d'une suite.
+  - L'heure en 0.7rem `ink-muted` tabulaire, à la fin de chaque suite.
+  - Les nouveaux messages entrent en fondu et montée de 0.5rem, en 500ms ; ce qui est déjà là au chargement ne s'anime pas.
+- **Lignes d'événement :** trois lignes centrées en caption avec icône (casque pour « a rejoint la conversation » et « transmise à un conseiller », coche pour « conversation terminée »). Les messages système, comme l'assistant indisponible, sont un encadré à gauche avec un filet `ink-border` et une icône info, en 0.875rem.
+- **Réponses rapides :** pilules contour de 36px sous le dernier message du bot. « Parler à un conseiller » s'ajoute après une incompréhension ou un message système.
+- **Compositeur :** champ `ink-raised` à filet `ink-border` ; bouton `inverse` « Envoyer ». À vide, le bouton est en contour `ink-border`, jamais en gris plein.
+- **Fin de conversation :** le compositeur est remplacé par la notation de 1 à 5, sur des rectangles de 44px, la note choisie en lumière. Le bouton citron « Envoyer mon avis » est la seule action principale, avec un lien « Passer » à côté. Une fois la conversation fermée, le citron passe à « Nouvelle conversation ».
+- **Focus sur l'encre :** anneau en `ink-foreground` (`.bg-ink :focus-visible`), car l'anneau `ring` gris y manque de contraste.
+
+### Espace agent : file et conversations (`/agent`)
+Même scène que le client, vue de l'autre côté du comptoir : pas de tableau de bord en cartes ni de tableau de tickets.
+- **Sidebar (18rem, shadcn, sombre) :** logotype et « Service client ».
+  - Interrupteur `Switch` « Disponible / Indisponible » dans un cadre `sidebar-border`, avec une ligne qui dit ce que ça change (RM2).
+  - File d'attente : lignes denses avec le nom du client, le motif (« Réclamation », « Demande un conseiller », « Assistant sans réponse ») et l'attente écoulée en badge tabulaire, mise à jour toutes les 30 s.
+  - « Mes conversations » : une pastille lumière et l'heure de la dernière activité.
+  - « Terminées » : en atténué.
+  - En bas, le même menu du compte que l'espace client (popover « Profil », « Accueil », « Déconnexion »).
+  - Sur mobile, le même menu passe dans un drawer droit.
+- **Fil en miroir :** même `ChatWindow`, avec `viewer="agent"`.
+  - Les messages du conseiller sont à droite, en lumière ; le client et l'assistant sont à gauche, nommés au début de chaque suite.
+  - Pas de réponses rapides.
+  - Les trois points signalent que le client écrit.
+- **Bas de page :**
+  - Compositeur quand la conversation est affectée au conseiller.
+  - Sinon, une ligne d'état (motif et attente, autre conseiller, terminée).
+  - Le bouton citron « Prendre en charge » est le seul citron de l'espace.
+- **Clôturer :** un bouton `ink-outline` dans le bandeau (icône seule sur mobile), avec confirmation.
+- **Affectation automatique :** quand une escalade est affectée au conseiller (RM2), un toast « Une conversation vous a été affectée » propose « Ouvrir ».
 
 ### Mouvement
 - **Courbe unique :** `ease-out-expo` (cubic-bezier(0.16, 1, 0.3, 1)).

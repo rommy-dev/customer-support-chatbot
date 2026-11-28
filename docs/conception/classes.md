@@ -130,6 +130,11 @@ classDiagram
 - `Conversation.is_active()` est vrai si l'état n'est ni `RESOLUE`, ni `FERMEE`, ni `ABANDONNEE` (RM4).
 - `ConversationEvent` est le **journal** (RM5). `actor_role` vaut `client`, `agent`, `admin` ou `system` ; `actor_id` est vide pour `system`. Pour une transition, `payload` contient `{"from": ..., "to": ...}`.
 - La composition (losange plein) signifie que messages, escalades et événements n'existent pas sans leur conversation.
+- **Implémentation :**
+  - RM4 est aussi garanti en base par un index unique partiel sur `conversations.client_id`, limité aux états actifs.
+  - `Order.amount` est un `Numeric(12, 2)` (ariary, sans erreur d'arrondi) et `Order.id` est validé au format `CMD-12345`.
+  - `Escalation.reason` prend une valeur de `EscalationReason` (`low_confidence`, `request_human`, `complain`).
+  - `ConversationEvent.type` reste un texte libre : ajouter un type d'événement ne demande pas de migration.
 
 ## 2. Cœur événementiel
 

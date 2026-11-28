@@ -124,6 +124,16 @@ def test_search_finds_the_right_entry(message, topic, expected_id):
     assert entry.id == expected_id
 
 
+def test_every_question_button_answers_its_own_entry():
+    """Un bouton de question renvoie la question de référence : elle doit désigner son entrée,
+    même si une entrée voisine du thème a plus de mots-clés en commun (ex. « Mobile Money »)."""
+    kb = load_knowledge_base()
+    for entry in kb.entries:
+        for question in entry.questions:
+            found = kb.search(question, entry.topic)
+            assert found is not None and found.id == entry.id, question
+
+
 @pytest.mark.parametrize(
     ("message", "topic"),
     [("azerty uiop", None), ("Livraison", "livraison"), ("une question sur la livraison", "livraison")],

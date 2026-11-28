@@ -126,19 +126,19 @@ En cas de retard, on sacrifie d'abord les « Could », puis les « Should ». **
 | # | Tâche | Branche | Durée | Fait |
 |---|---|---|---|---|
 | **Dimanche 29 – Cœur événementiel et API** | | | | |
-| 2.1 | `events/bus.py` + tests unitaires | `feat/event-bus` | 1,5 h | ☐ |
-| 2.2 | `domain/state_machine.py` + tests unitaires | `feat/state-machine` | 1,5 h | ☐ |
-| 2.3 | Modèles restants (`Order`, `Conversation`, `Message`, `Escalation`, `ConversationEvent`) + migration | `feat/backend-models` | 1 h | ☐ |
-| 2.4 | Schémas Pydantic, services, routes REST protégées par rôle (conversations, messages, escalations, orders) | `feat/backend-api` | 2 h | ☐ |
-| 2.5 | `rasa_client` + pipeline d'un message (`message_service`) | `feat/message-pipeline` | 2 h | ☐ |
-| 2.6 | `scripts/seed.py` complété (≥ 10 enregistrements par table) + `db/schema.sql` | `feat/seed-data` | 1 h | ☐ |
+| 2.1 | `events/bus.py` + tests unitaires | `feat/event-bus` | 1,5 h | ☑ |
+| 2.2 | `domain/state_machine.py` + tests unitaires | `feat/state-machine` | 1,5 h | ☑ |
+| 2.3 | Modèles restants (`Order`, `Conversation`, `Message`, `Escalation`, `ConversationEvent`) + migration | `feat/backend-models` | 1 h | ☑ |
+| 2.4 | Schémas Pydantic, services, routes REST protégées par rôle (conversations, messages, escalations, orders) | `feat/backend-api` | 2 h | ☑ |
+| 2.5 | `rasa_client` + pipeline d'un message (`message_service`) | `feat/message-pipeline` | 2 h | ☑ |
+| 2.6 | `scripts/seed.py` complété (≥ 10 enregistrements par table) + `db/schema.sql` | `feat/seed-data` | 1 h | ☑ |
 | — | Livre (soir) : Résultats, partie backend (extraits du bus et de la machine à états) | `docs/livre-resultats` | 0,5 h | ☐ |
 | **Lundi 30 – Temps réel et interfaces** | | | | |
-| 2.7 | Abonnés du bus : journal (`conversation_events`, avec l'auteur de l'événement), machine à états, affectation d'agent | `feat/event-handlers` | 1,5 h | ☐ |
-| 2.8 | WebSocket authentifié (`/ws?token=...`) : `ConnectionManager`, salles par conversation et par rôle, abonné WebSocket au bus | `feat/websocket` | 2 h | ☐ |
-| 2.9 | Espace client : composants de chat (ChatWindow, MessageBubble, QuickReplies), bandeau d'état, branchement API + WebSocket (`use-websocket`) | `feat/client-space` | 2,5 h | ☐ |
-| 2.10 | Espace agent : file des escalades, prise en charge, réponse, clôture, disponibilité | `feat/agent-space` | 2,5 h | ☐ |
-| 2.11 | **Test d'intégration manuel** : client → bot → escalade → agent → clôture (2 navigateurs, 2 comptes) | `fix/*` si besoin | 1 h | ☐ |
+| 2.7 | Abonnés du bus : journal (`conversation_events`, avec l'auteur de l'événement), machine à états, affectation d'agent | `feat/event-handlers` | 1,5 h | ☑ |
+| 2.8 | WebSocket authentifié (`/ws?token=...`) : `ConnectionManager`, salles par conversation et par rôle, abonné WebSocket au bus | `feat/websocket` | 2 h | ☑ |
+| 2.9 | Espace client : composants de chat (ChatWindow, MessageBubble, QuickReplies), bandeau d'état, branchement API + WebSocket (`use-websocket`) | `feat/client-space` | 2,5 h | ☑ |
+| 2.10 | Espace agent : file des escalades, prise en charge, réponse, clôture, disponibilité | `feat/agent-space` | 2,5 h | ☑ |
+| 2.11 | **Test d'intégration manuel** : client → bot → escalade → agent → clôture (2 navigateurs, 2 comptes) | `fix/*` si besoin | 1 h | ☑ |
 | — | Captures d'écran des fonctionnalités terminées | `docs/captures` | 0,5 h | ☐ |
 
 **Définition de terminé :** le scénario complet fonctionne dans deux navigateurs connectés avec deux rôles différents, sans rechargement ; le journal se remplit en base ; `v0.2.0` est taggé.
