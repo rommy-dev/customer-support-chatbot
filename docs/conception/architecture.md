@@ -70,7 +70,7 @@ sequenceDiagram
     participant R as Rasa
     participant A as Action server
 
-    C->>B: message.send (WebSocket)
+    C->>B: POST /api/conversations/{id}/messages (REST + JWT)
     B->>Bus: publish message.received
     Bus-->>B: journal + machine à états
     B->>R: POST /webhooks/rest/webhook
@@ -81,12 +81,15 @@ sequenceDiagram
     R-->>B: intention + confiance
     alt confiance ≥ 0,4
         B->>Bus: publish nlu.understood
-    else confiance < 0,4
+    else confiance < 0,4, ou nlu_fallback
         B->>Bus: publish nlu.low_confidence
     end
     B->>Bus: publish message.sent
-    Bus-->>C: message.sent (WebSocket)
+    Bus-->>C: message.sent (WebSocket, autres onglets et agent)
+    B-->>C: 201 + messages créés (réponse HTTP)
 ```
+
+Le navigateur **envoie** en REST et **reçoit** en WebSocket. La réponse HTTP porte les messages créés ou l'erreur (affichée en *toast*) ; le WebSocket pousse les mêmes messages et les changements d'état à tous les membres de la salle. Les doublons sont écartés par l'identifiant du message.
 
 **Détails du pipeline** (`backend/app/services/message_service.py`) :
 - Une conversation du backend correspond à un *tracker* Rasa : `sender = "conversation-{id}"`.
@@ -94,6 +97,7 @@ sequenceDiagram
 - Les intentions `request_human` et `complain`, ou le message *custom* `{type: escalation}` d'une action Rasa, publient `escalation.requested`. Le motif `complaint` de Rasa devient `complain` côté backend.
 - Les réponses rapides (boutons) du bot sont enregistrées dans `messages.buttons`.
 - Si Rasa ne répond pas, un message `system` invite à réessayer ou à demander un conseiller ; la conversation reste utilisable.
+- Si le backend escalade alors que Rasa ne l'a pas fait (tracker Rasa en mémoire, reparti de zéro après un redémarrage), la réponse de Rasa est remplacée par le message d'escalade : le texte suit toujours l'état de la conversation.
 - À l'ouverture d'une conversation, le backend envoie `/greet` pour afficher l'accueil et les thèmes.
 
 ## 3. Choix d'architecture

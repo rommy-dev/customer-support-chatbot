@@ -97,7 +97,7 @@ Connexion : `GET /ws?token=<JWT>`. Le rôle contenu dans le jeton détermine les
 
 | Sens | Type | Rôle |
 |---|---|---|
-| Client → serveur | `message.send` | Envoyer un message (devient `message.received` sur le bus) |
+| Client → serveur | `message.send` | Envoyer un message (devient `message.received` sur le bus). Accepté par le serveur, mais **l'interface ne l'utilise pas** : elle envoie en REST (`POST /api/conversations/{id}/messages`), dont la réponse donne les messages créés ou l'erreur |
 | Client → serveur | `typing.start` / `typing.stop` | Indicateur « en train d'écrire » (relayé, non journalisé) |
 | Client → serveur | `conversation.join` | Rejoindre la salle d'une conversation (agent) |
 | Serveur → client | Événements du bus | `message.sent`, `conversation.state_changed`, `conversation.escalated`, `agent.assigned`, `conversation.closed`, `session.timeout` |
