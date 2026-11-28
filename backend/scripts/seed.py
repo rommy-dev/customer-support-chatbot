@@ -4,6 +4,11 @@ Lancement depuis backend/ (après `uv run alembic upgrade head`) :
 
     uv run python -m scripts.seed
 
+Option `--if-empty` : ne fait rien si la base contient déjà des conversations (écrites
+au dernier commit du seed : un seed interrompu est donc relancé). C'est ce
+que lance le conteneur Docker du backend à chaque démarrage, pour remplir la base au
+premier lancement sans effacer les données des lancements suivants.
+
 Attention : le script VIDE les tables avant de les remplir. Il peut donc être relancé
 autant de fois que nécessaire pour revenir à un état de démo propre. Chaque table reçoit
 au moins 10 enregistrements (exigence du cahier des charges).
@@ -214,6 +219,11 @@ def main() -> None:
             "lancez d'abord `uv run alembic upgrade head`."
         )
     with SessionLocal() as db:
+        if "--if-empty" in sys.argv[1:] and db.scalar(
+            select(func.count(Conversation.id))
+        ):
+            print("Base déjà remplie : seed ignoré (--if-empty).")
+            return
         result = seed(db)
         _print_summary(db, result)
 

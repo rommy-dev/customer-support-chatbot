@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+# La base de démo est créée dans le volume au premier démarrage.
+db/*.sqlite
+db/*.sqlite-journal
+Dockerfile
+.dockerignore

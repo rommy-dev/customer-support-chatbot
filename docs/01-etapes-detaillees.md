@@ -101,7 +101,7 @@ flowchart LR
    - `npm i react-router @tanstack/react-query @tanstack/react-table zustand axios react-hook-form zod @hookform/resolvers lucide-react sonner recharts`
    - `npm i -D vitest @testing-library/react @testing-library/jest-dom jsdom`
    - Vérifier : `npm run dev` sur `http://localhost:5173`.
-5. **Fichiers racine** : `.env.example` (fait). **À venir :** `docker-compose.yml` (tâche 3.6), `README.md` (tâche 3.7), `Makefile` avec `reset-demo` (tâche 3.11).
+5. **Fichiers racine** : `.env.example` et `docker-compose.yml` (faits). **À venir :** `README.md` (tâche 3.7), `Makefile` avec `reset-demo` (tâche 3.11).
 6. **Compatibilité livrable (à venir, tâche 3.7)** : `uv export --no-hashes > requirements.txt` dans `rasa/` et `backend/` (le cahier cite `requirements.txt`).
 
 **Critère de fin :** les trois services démarrent, premier commit poussé sur GitHub.
@@ -412,10 +412,10 @@ Diagramme d'états et table des transitions de référence : [`docs/conception/e
 
 ---
 
-## Étape 12 – Déploiement et documentation (à venir, tâches 3.6 à 3.11)
+## Étape 12 – Déploiement et documentation (Docker fait ; tâches 3.7 à 3.11 à venir)
 
-1. **Docker** : `rasa/Dockerfile` (image `rasa/rasa:3.6.x` + modèle entraîné), `rasa/Dockerfile.actions` (`rasa/rasa-sdk:3.6.x`), `backend/Dockerfile`, `frontend/Dockerfile` (build Vite + nginx).
-2. **`docker-compose.yml`** : services `rasa`, `rasa-actions`, `backend`, `frontend` ; volumes pour SQLite et `knowledge_base/`.
+1. **Docker** (fait) : `rasa/Dockerfile` (image `rasa/rasa:3.6.20`, modèle entraîné pendant le build), `rasa/Dockerfile.actions` (`rasa/rasa-sdk:3.6.2` + `requests`), `backend/Dockerfile` (Python 3.12 + uv ; migrations puis `seed --if-empty` au démarrage), `frontend/Dockerfile` (build Vite + nginx).
+2. **`docker-compose.yml`** (fait) : services `rasa`, `actions`, `backend`, `frontend` ; volume nommé `backend-db` pour SQLite, `knowledge_base/` monté en lecture seule dans `actions` et `backend` ; `rasa/endpoints.docker.yml` pointe vers `http://actions:5055/webhook`.
 3. **README.md** : prérequis, installation **avec et sans Docker**, entraînement du modèle, seed, lancement, comptes de démo, ports, dépannage.
 4. **Documentation technique** (faite) : `docs/conception/` (architecture, événements, machine à états…), Swagger sur `/docs`, résultats de tests dans `docs/tests/`.
 5. **`captures/`** : captures de chaque fonctionnalité principale (nommées `01-accueil-client.png`, `02-faq.png`, …).

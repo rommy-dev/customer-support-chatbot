@@ -1,0 +1,16 @@
+# Serveur d'actions personnalisées (FAQ JSON, fallback, escalade, suivi de commande).
+FROM rasa/rasa-sdk:3.6.2
+
+WORKDIR /app
+
+# orders.py appelle l'API du backend avec requests, absent de l'image de base.
+USER root
+RUN pip install --no-cache-dir "requests>=2.31,<3"
+USER 1001
+
+COPY --chown=1001:0 actions ./actions
+
+EXPOSE 5055
+
+# La base de connaissances (knowledge_base/) est montée par docker-compose.yml.
+ENTRYPOINT ["python", "-m", "rasa_sdk", "--actions", "actions", "--port", "5055"]
