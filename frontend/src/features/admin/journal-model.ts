@@ -16,6 +16,14 @@ export const STATE_LABEL: Record<ConversationState, string> = {
   ABANDONNEE: "Abandonnée",
 }
 
+/**
+ * États où l'administrateur peut clôturer : ceux où la machine à états accepte
+ * `conversation.closed` (backend/app/domain/state_machine.py).
+ */
+export const ADMIN_CLOSABLE_STATES: ConversationState[] = ["EN_COURS_BOT", "CLARIFICATION", "EN_COURS_AGENT"]
+
+export const canAdminClose = (state: ConversationState) => ADMIN_CLOSABLE_STATES.includes(state)
+
 const EVENT_LABEL: Record<string, string> = {
   "session.started": "Conversation ouverte",
   "message.received": "Message du client",

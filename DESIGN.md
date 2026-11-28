@@ -422,6 +422,7 @@ Même scène que les espaces client et agent, avec la même sidebar.
 - **Camembert (motifs d'escalade) :** seul graphique multicolore. Bleu `chart-cat-1` (demande un conseiller), or `chart-cat-2` (réclamation), vert `chart-cat-3` (assistant sans réponse), parts séparées par 2px, légende toujours visible avec effectif et pourcentage.
 - **Utilisateurs (pleine largeur) :** « Data Table » shadcn (nom, email, rôle, date de création, disponibilité, compte, action sur le compte), 10 comptes par page ; au-dessus, recherche par email (différée de 300 ms), filtre par rôle et heure de la dernière actualisation (toutes les 15 s). Bouton `inverse` « Nouveau compte » qui ouvre un `Dialog` shadcn (pastille d'icône, titre centré, formulaire, pied « Annuler » / « Créer le compte ») ; la désactivation se confirme. Deux actions distinctes et nommées en entier : « Rendre disponible / indisponible » (conseillers, bouton `ink-outline` dans la colonne disponibilité) et « Désactiver / Réactiver le compte » (colonne d'action, `destructive` / `inverse`) ; quand la désactivation est interdite, le bouton est grisé et la raison écrite dessous.
 - **Filtres :** `DropdownMenu` shadcn (bouton `ink-outline`, choix coché), jamais le `select` natif.
+- **Clôture depuis le journal :** dans le détail d'une conversation avec l'assistant ou un conseiller, un bouton `ink-outline` « Clôturer » à droite du titre ouvre la même confirmation (`AlertDialog`) que côté client ; toast de succès ou d'erreur.
 
 ### Mouvement
 - **Courbe unique :** `ease-out-expo` (cubic-bezier(0.16, 1, 0.3, 1)).

@@ -1,12 +1,23 @@
 import { ArrowLeftIcon } from "lucide-react"
+import { useState } from "react"
 import { Link, useParams } from "react-router"
 
+import { ConfirmDialog } from "@/components/chat/ConfirmDialog"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { getApiErrorMessage } from "@/lib/api"
 
-import { actorLabel, eventDetail, eventLabel, formatDateTime, formatDay, formatPreciseTime, STATE_LABEL } from "./journal-model"
-import { useConversationJournal } from "./use-journal"
+import {
+  actorLabel,
+  canAdminClose,
+  eventDetail,
+  eventLabel,
+  formatDateTime,
+  formatDay,
+  formatPreciseTime,
+  STATE_LABEL,
+} from "./journal-model"
+import { useCloseConversation, useConversationJournal } from "./use-journal"
 
 function Fact({ label, value }: { label: string; value: string }) {
   return (
@@ -21,6 +32,8 @@ function Fact({ label, value }: { label: string; value: string }) {
 export default function JournalDetailPage() {
   const id = Number(useParams().conversationId)
   const { conversation, events } = useConversationJournal(id)
+  const close = useCloseConversation()
+  const [confirming, setConfirming] = useState(false)
   const info = conversation.data
   const error = conversation.error ?? events.error
 
@@ -56,6 +69,27 @@ export default function JournalDetailPage() {
                 Conversation #{info.id}
               </h1>
               <Badge variant="outline" className="border-ink-border">{STATE_LABEL[info.state]}</Badge>
+              {canAdminClose(info.state) && (
+                <>
+                  <Button
+                    variant="ink-outline"
+                    className="ml-auto"
+                    disabled={close.isPending}
+                    onClick={() => setConfirming(true)}
+                  >
+                    Clôturer
+                  </Button>
+                  <ConfirmDialog
+                    open={confirming}
+                    onOpenChange={setConfirming}
+                    title={`Clôturer la conversation #${info.id} ?`}
+                    description="Elle passe à « Résolue » : le client ne peut plus y écrire et il est invité à la noter. L'action est journalisée à votre nom."
+                    confirmLabel="Clôturer"
+                    pending={close.isPending}
+                    onConfirm={() => close.mutate(info.id)}
+                  />
+                </>
+              )}
             </div>
             <dl className="grid grid-cols-2 gap-4 sm:grid-cols-5">
               <Fact label="Client" value={info.client.name} />

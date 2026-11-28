@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import type { ConversationEvent } from "@/types/admin"
 
-import { actorLabel, eventDetail, eventLabel } from "./journal-model"
+import { actorLabel, canAdminClose, eventDetail, eventLabel } from "./journal-model"
 
 function event(type: string, payload: Record<string, unknown> = {}, extra: Partial<ConversationEvent> = {}): ConversationEvent {
   return {
@@ -41,5 +41,16 @@ describe("libellés", () => {
     expect(actorLabel(event("message.sent"))).toBe("Système")
     const actor = { id: 2, name: "Fanja", role: "agent" as const }
     expect(actorLabel(event("message.sent", {}, { actor_role: "agent", actor }))).toBe("Fanja (agent)")
+  })
+})
+
+describe("clôture par l'administrateur", () => {
+  it("n'est proposée que là où la machine à états l'accepte", () => {
+    expect(canAdminClose("EN_COURS_BOT")).toBe(true)
+    expect(canAdminClose("CLARIFICATION")).toBe(true)
+    expect(canAdminClose("EN_COURS_AGENT")).toBe(true)
+    for (const state of ["NOUVELLE", "EN_ATTENTE_AGENT", "RESOLUE", "FERMEE", "ABANDONNEE"] as const) {
+      expect(canAdminClose(state)).toBe(false)
+    }
   })
 })
