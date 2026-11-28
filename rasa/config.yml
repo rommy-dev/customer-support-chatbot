@@ -36,6 +36,9 @@ pipeline:
   - name: FallbackClassifier
     threshold: 0.4
     ambiguity_threshold: 0.1
+  # Charabia (« qsdfghjk ») : DIET le classe avec assurance. Aucun mot connu → nlu_fallback.
+  - name: components.unknown_words.UnknownWordsFallback
+    similarity: 0.8
 
 # ── Dialogue ──────────────────────────────────────────────────────────────
 policies:
