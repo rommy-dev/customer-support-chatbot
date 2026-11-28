@@ -47,9 +47,30 @@ Confusions restantes les plus fréquentes : questions de la FAQ prises pour des 
 | `rasa/matrice-dialogues.png` | Actions des stories de test |
 | `rasa/rapport-intentions.json` | Précision, rappel et F1 détaillés (après) |
 
-## Limite connue : le charabia n'est pas détecté
+## Correction : détection du charabia
 
-Des messages sans aucun sens sont souvent reconnus avec assurance : `xqzt brrr` → `affirm` (0,79), `qsdfghjk` → `affirm` (0,91). Le seuil de `FallbackClassifier` (0,4) n'est alors pas franchi, et l'assistant ne demande pas de reformuler. Le modèle précédent avait le même défaut. Les deux incompréhensions de RM1 se produisent donc rarement avec de vrais messages.
+La première évaluation montrait que des messages sans aucun sens étaient reconnus avec assurance (`qsdfghjk` → `affirm` à 0,91). Le seuil de `FallbackClassifier` n'était pas franchi, et les deux incompréhensions de RM1 ne se produisaient presque jamais.
+
+Le composant `rasa/components/unknown_words.py`, placé après `FallbackClassifier`, classe en `nlu_fallback` un message dont **aucun** mot significatif ne figure dans le vocabulaire d'entraînement, même à une faute de frappe près.
+
+| Vérification | Résultat |
+|---|---|
+| 5 charabias (`xqzt brrr`, `qsdfghjk`…) | tous classés `nlu_fallback` |
+| 120 questions de la FAQ | aucune rejetée |
+| Fautes de frappe (`livrason`, `remboursemnt`) | reconnues |
+| Deux charabias de suite | reformulation, puis escalade (RM1) |
+
+### Le prix de cette règle
+
+| Validation croisée, intentions | Sans le composant | Avec le composant |
+|---|---|---|
+| Exactitude | 0,799 | 0,744 |
+| Précision | 0,824 | **0,877** |
+| F1 | 0,798 | 0,787 |
+
+L'assistant se trompe moins souvent d'intention, mais répond plus souvent « reformulez » : un message fait uniquement de mots jamais vus est refusé, même s'il a un sens. En validation croisée, cela touche surtout les salutations et remerciements d'un seul mot, retirés du vocabulaire avec leur pli (rappel de `thank` : 0,54) ; le modèle livré, entraîné sur tous les exemples, les connaît. Pour un client, un mot inconnu isolé donne donc une demande de reformulation, puis un conseiller.
+
+Les chiffres des sections précédentes (« Après ajout d'exemples », F1 par intention) ont été mesurés **sans** le composant. La matrice des intentions, celle des entités et `rapport-intentions.json` correspondent au modèle livré, **avec** le composant.
 
 ## Relancer
 

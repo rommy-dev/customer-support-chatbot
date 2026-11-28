@@ -91,7 +91,7 @@ sequenceDiagram
 
 **Détails du pipeline** (`backend/app/services/message_service.py`) :
 - Une conversation du backend correspond à un *tracker* Rasa : `sender = "conversation-{id}"`.
-- Quand le FallbackClassifier répond `nlu_fallback`, la confiance enregistrée est celle de la meilleure vraie intention (celle qui était trop faible), et non le seuil.
+- Quand le FallbackClassifier répond `nlu_fallback`, la confiance enregistrée est celle de la meilleure vraie intention (celle qui était trop faible), et non le seuil. Un message sans aucun mot connu (composant `UnknownWordsFallback`) est enregistré avec une confiance nulle.
 - Les intentions `request_human` et `complain`, ou le message *custom* `{type: escalation}` d'une action Rasa, publient `escalation.requested`. Le motif `complaint` de Rasa devient `complain` côté backend.
 - Les réponses rapides (boutons) du bot sont enregistrées dans `messages.buttons`.
 - Si Rasa ne répond pas, un message `system` invite à réessayer ou à demander un conseiller ; la conversation reste utilisable.

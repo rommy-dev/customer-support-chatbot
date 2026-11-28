@@ -1,61 +1,81 @@
 {
-  "out_of_scope": {
-    "precision": 0.8333333333333334,
-    "recall": 0.6666666666666666,
-    "f1-score": 0.7407407407407408,
-    "support": 30,
-    "confused_with": {
-      "deny": 3,
-      "ask_faq": 3
-    }
-  },
-  "greet": {
-    "precision": 0.875,
-    "recall": 0.84,
-    "f1-score": 0.8571428571428572,
-    "support": 25,
-    "confused_with": {
-      "request_human": 1,
-      "goodbye": 1
-    }
-  },
   "deny": {
-    "precision": 0.8,
+    "precision": 0.8333333333333334,
     "recall": 0.7142857142857143,
-    "f1-score": 0.7547169811320756,
+    "f1-score": 0.7692307692307692,
     "support": 28,
     "confused_with": {
-      "affirm": 3,
+      "nlu_fallback": 5,
       "thank": 1
     }
   },
-  "complain": {
-    "precision": 0.7428571428571429,
-    "recall": 0.7428571428571429,
-    "f1-score": 0.7428571428571429,
-    "support": 35,
+  "ask_order_status": {
+    "precision": 0.8787878787878788,
+    "recall": 0.8529411764705882,
+    "f1-score": 0.8656716417910447,
+    "support": 34,
     "confused_with": {
-      "ask_faq": 4,
-      "ask_order_status": 2
+      "ask_faq": 3,
+      "inform": 2
     }
   },
-  "affirm": {
-    "precision": 0.7272727272727273,
-    "recall": 0.8,
-    "f1-score": 0.761904761904762,
+  "out_of_scope": {
+    "precision": 0.8571428571428571,
+    "recall": 0.6,
+    "f1-score": 0.7058823529411764,
     "support": 30,
     "confused_with": {
-      "goodbye": 2,
+      "nlu_fallback": 6,
       "ask_faq": 2
     }
   },
-  "inform": {
-    "precision": 0.7777777777777778,
-    "recall": 0.9333333333333333,
-    "f1-score": 0.8484848484848485,
-    "support": 15,
+  "ask_faq": {
+    "precision": 0.8571428571428571,
+    "recall": 0.8,
+    "f1-score": 0.8275862068965518,
+    "support": 60,
     "confused_with": {
-      "ask_order_status": 1
+      "complain": 6,
+      "ask_order_status": 2
+    }
+  },
+  "greet": {
+    "precision": 0.9473684210526315,
+    "recall": 0.6923076923076923,
+    "f1-score": 0.7999999999999999,
+    "support": 26,
+    "confused_with": {
+      "nlu_fallback": 7,
+      "request_human": 1
+    }
+  },
+  "affirm": {
+    "precision": 0.8888888888888888,
+    "recall": 0.8,
+    "f1-score": 0.8421052631578948,
+    "support": 30,
+    "confused_with": {
+      "nlu_fallback": 6
+    }
+  },
+  "complain": {
+    "precision": 0.7714285714285715,
+    "recall": 0.7714285714285715,
+    "f1-score": 0.7714285714285715,
+    "support": 35,
+    "confused_with": {
+      "nlu_fallback": 2,
+      "deny": 2
+    }
+  },
+  "goodbye": {
+    "precision": 0.8888888888888888,
+    "recall": 0.5925925925925926,
+    "f1-score": 0.711111111111111,
+    "support": 27,
+    "confused_with": {
+      "nlu_fallback": 7,
+      "thank": 1
     }
   },
   "request_human": {
@@ -68,63 +88,40 @@
       "ask_faq": 1
     }
   },
-  "goodbye": {
-    "precision": 0.7777777777777778,
-    "recall": 0.7777777777777778,
-    "f1-score": 0.7777777777777778,
-    "support": 27,
-    "confused_with": {
-      "greet": 2,
-      "thank": 1
-    }
-  },
-  "ask_order_status": {
-    "precision": 0.8055555555555556,
-    "recall": 0.8529411764705882,
-    "f1-score": 0.8285714285714286,
-    "support": 34,
-    "confused_with": {
-      "inform": 2,
-      "ask_faq": 2
-    }
+  "inform": {
+    "precision": 0.8333333333333334,
+    "recall": 1.0,
+    "f1-score": 0.9090909090909091,
+    "support": 15,
+    "confused_with": {}
   },
   "thank": {
-    "precision": 0.875,
-    "recall": 0.875,
-    "f1-score": 0.875,
+    "precision": 0.8666666666666667,
+    "recall": 0.5416666666666666,
+    "f1-score": 0.6666666666666667,
     "support": 24,
     "confused_with": {
-      "affirm": 2,
+      "nlu_fallback": 10,
       "complain": 1
     }
   },
-  "ask_faq": {
-    "precision": 0.7903225806451613,
-    "recall": 0.8166666666666667,
-    "f1-score": 0.8032786885245902,
-    "support": 60,
-    "confused_with": {
-      "complain": 5,
-      "ask_order_status": 3
-    }
+  "micro avg": {
+    "precision": 0.8576512455516014,
+    "recall": 0.7438271604938271,
+    "f1-score": 0.7966942148760331,
+    "support": 324
   },
-  "accuracy": 0.7987616099071208,
   "macro avg": {
-    "precision": 0.8065057783532857,
-    "recall": 0.807835922247687,
-    "f1-score": 0.8051947176184447,
-    "support": 323
+    "precision": 0.8626953057575069,
+    "recall": 0.7483535527653175,
+    "f1-score": 0.79413092354376,
+    "support": 324
   },
   "weighted avg": {
-    "precision": 0.8005204093264614,
-    "recall": 0.7987616099071208,
-    "f1-score": 0.7979425219498804,
-    "support": 323
+    "precision": 0.8609667406451031,
+    "recall": 0.7438271604938271,
+    "f1-score": 0.7922915490508825,
+    "support": 324
   },
-  "micro avg": {
-    "precision": 0.7987616099071208,
-    "recall": 0.7987616099071208,
-    "f1-score": 0.7987616099071208,
-    "support": 323
-  }
+  "accuracy": 0.7438271604938271
 }

@@ -3,8 +3,8 @@ version: "3.1"
 # Données d'entraînement NLU de l'assistant Tsenako (français).
 # Source : docs/conception/intentions.md. Le vocabulaire de faq_topic
 # (table de correspondance + synonymes) est dans data/lookups/faq_topics.yml.
-# nlu_fallback n'est pas une intention entraînée : FallbackClassifier la produit
-# quand la confiance est sous le seuil (config.yml).
+# nlu_fallback n'est pas une intention entraînée (config.yml) : FallbackClassifier la produit
+# quand la confiance est sous le seuil, UnknownWordsFallback quand aucun mot n'est connu.
 
 nlu:
 

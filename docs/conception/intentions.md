@@ -19,7 +19,7 @@ Première version, qui servira de base à `rasa/data/nlu.yml` et `rasa/domain.ym
 | `request_human` | parler à un conseiller | « Je veux parler à un humain », « Passez-moi un conseiller », « Un agent svp » | — | `action_escalate` | `escalation.requested` |
 | `complain` | exprimer un mécontentement | « C'est inadmissible », « Mon colis est arrivé cassé », « Je suis très déçu du service » | — | `utter_sorry` + `action_escalate` | `escalation.requested` |
 | `out_of_scope` | parler d'autre chose | « Quel temps fait-il ? », « Raconte-moi une blague », « Qui a gagné le match ? » | — | `utter_out_of_scope` | — |
-| `nlu_fallback` | *(intention système)* message non compris, confiance < 0,4 | « hmm », « azerty », phrases ambiguës | — | `action_handle_fallback` | `nlu.low_confidence` |
+| `nlu_fallback` | *(intention système)* message non compris : confiance < 0,4, ou aucun mot connu | « hmm », « azerty », phrases ambiguës | — | `action_handle_fallback` | `nlu.low_confidence` |
 
 Pour toutes les intentions sauf `nlu_fallback`, le backend publie `nlu.understood` après la réponse de Rasa (voir [evenements.md](evenements.md)).
 
