@@ -15,7 +15,8 @@ Son service client reçoit chaque jour les mêmes questions : délais de livrais
 | Thème | Exemples de demandes | Traité par |
 |---|---|---|
 | Livraison | délais, zones desservies, frais | FAQ JSON |
-| Commandes | suivi d'une commande `CMD-xxxxx`, modification, annulation | Formulaire Rasa + API backend |
+| Commandes | suivi d'une commande `CMD-xxxxx` | Formulaire Rasa + API backend |
+| | modification, annulation | FAQ JSON, puis conseiller |
 | Retours et remboursements | conditions, délai de retour, remboursement | FAQ JSON |
 | Paiement | Mobile Money, carte bancaire, paiement à la livraison | FAQ JSON |
 | Compte client | création, connexion, mot de passe oublié | FAQ JSON |
@@ -24,6 +25,10 @@ Son service client reçoit chaque jour les mêmes questions : délais de livrais
 
 **Hors périmètre :** prise de commande par le chatbot, paiement en ligne, canaux externes (WhatsApp, Messenger).
 
+**Prise de commande hors application :** dans la fiction, la boutique prend les commandes et les paiements par un canal qui n'est pas développé ici. L'application n'a ni panier ni paiement : le catalogue de la landing est une vitrine, et les commandes `CMD-…` viennent des données de démo. La FAQ décrit ce processus sans désigner d'écran du site.
+
+**Back-office hors application :** modifier ou annuler une commande, modifier ou fermer un compte, réinitialiser un mot de passe. Ni le bot ni l'espace agent ne le font : le conseiller recueille la demande dans la conversation et la transmet à l'équipe concernée de la boutique fictive, qui la traite hors de l'application. La FAQ le dit au client.
+
 ## 3. Acteurs
 
 | Acteur | Rôle applicatif | Responsabilités |
@@ -31,7 +36,7 @@ Son service client reçoit chaque jour les mêmes questions : délais de livrais
 | Client | `client` | S'inscrit, discute avec le bot, suit une commande, demande un humain, évalue la conversation |
 | Chatbot | — (système) | Comprend l'intention (NLU), répond via la FAQ, exécute les actions, déclenche l'escalade |
 | Agent | `agent` | Se déclare disponible, reçoit les escalades, prend en charge, répond, clôture |
-| Administrateur | `admin` | Consulte le journal des conversations et les statistiques, gère les agents et la FAQ |
+| Administrateur | `admin` | Consulte le journal des conversations et les statistiques, gère les comptes et la disponibilité des agents |
 
 ## 4. Objets métier
 
@@ -71,7 +76,7 @@ Si aucun agent n'est disponible, l'escalade reste `en_attente` dans la file. Ell
 
 ### RM3 – Expiration de session
 
-Une conversation **sans nouveau message depuis 15 minutes** passe à l'état `ABANDONNEE`. Cette règle s'applique aux états où personne ne s'occupe activement du client (`NOUVELLE`, `EN_COURS_BOT`, `CLARIFICATION`, `EN_ATTENTE_AGENT`), et pas à `EN_COURS_AGENT`. Une tâche de fond vérifie l'inactivité toutes les 60 secondes. Le délai est réglable par `SESSION_TIMEOUT_MINUTES`.
+Une conversation **sans nouveau message depuis 15 minutes** passe à l'état `ABANDONNEE`. Cette règle s'applique aux états où seul l'assistant répond (`NOUVELLE`, `EN_COURS_BOT`, `CLARIFICATION`). Elle ne s'applique ni à `EN_ATTENTE_AGENT`, où la demande reste dans la file jusqu'à sa prise en charge (RM2), même si le client n'écrit plus, ni à `EN_COURS_AGENT`, où un conseiller s'occupe du client. Une tâche de fond vérifie l'inactivité toutes les 60 secondes. Le délai est réglable par `SESSION_TIMEOUT_MINUTES`.
 
 ### RM4 – Une seule conversation active par client
 

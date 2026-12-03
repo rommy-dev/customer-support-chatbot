@@ -48,7 +48,6 @@ flowchart LR
     rasaclient -- "POST /webhooks/rest/webhook<br/>GET /conversations/{id}/tracker" --> rasaserver
     actions -- "lecture" --> kb
     actions -- "GET /api/orders/{id}" --> api
-    services -- "lecture / écriture (admin)" --> kb
 ```
 
 | Composant | Technologie | Port | Rôle |
@@ -58,7 +57,7 @@ flowchart LR
 | Rasa server | Rasa Open Source 3.6 | 5005 | Compréhension (intention, entités, confiance) et choix de la réponse |
 | Action server | Rasa SDK 3.6 | 5055 | Actions personnalisées : FAQ JSON, suivi de commande, escalade |
 | Base de données | SQLite | — | Utilisateurs, commandes, conversations, messages, escalades, journal |
-| Base de connaissances | Fichier JSON | — | Questions et réponses de la FAQ (exigence du cahier) |
+| Base de connaissances | Fichier JSON | — | Questions et réponses de la FAQ (exigence du cahier). Lue par le serveur d'actions, modifiée à la main (pas d'éditeur dans l'application) |
 
 ## 2. Parcours d'un message client
 
@@ -71,7 +70,7 @@ sequenceDiagram
     participant R as Rasa
     participant A as Action server
 
-    C->>B: message.send (WebSocket)
+    C->>B: POST /api/conversations/{id}/messages (REST + JWT)
     B->>Bus: publish message.received
     Bus-->>B: journal + machine à états
     B->>R: POST /webhooks/rest/webhook
@@ -82,19 +81,23 @@ sequenceDiagram
     R-->>B: intention + confiance
     alt confiance ≥ 0,4
         B->>Bus: publish nlu.understood
-    else confiance < 0,4
+    else confiance < 0,4, ou nlu_fallback
         B->>Bus: publish nlu.low_confidence
     end
     B->>Bus: publish message.sent
-    Bus-->>C: message.sent (WebSocket)
+    Bus-->>C: message.sent (WebSocket, autres onglets et agent)
+    B-->>C: 201 + messages créés (réponse HTTP)
 ```
+
+Le navigateur **envoie** en REST et **reçoit** en WebSocket. La réponse HTTP porte les messages créés ou l'erreur (affichée en *toast*) ; le WebSocket pousse les mêmes messages et les changements d'état à tous les membres de la salle. Les doublons sont écartés par l'identifiant du message.
 
 **Détails du pipeline** (`backend/app/services/message_service.py`) :
 - Une conversation du backend correspond à un *tracker* Rasa : `sender = "conversation-{id}"`.
-- Quand le FallbackClassifier répond `nlu_fallback`, la confiance enregistrée est celle de la meilleure vraie intention (celle qui était trop faible), et non le seuil.
+- Quand le FallbackClassifier répond `nlu_fallback`, la confiance enregistrée est celle de la meilleure vraie intention (celle qui était trop faible), et non le seuil. Un message sans aucun mot connu (composant `UnknownWordsFallback`) est enregistré avec une confiance nulle.
 - Les intentions `request_human` et `complain`, ou le message *custom* `{type: escalation}` d'une action Rasa, publient `escalation.requested`. Le motif `complaint` de Rasa devient `complain` côté backend.
 - Les réponses rapides (boutons) du bot sont enregistrées dans `messages.buttons`.
 - Si Rasa ne répond pas, un message `system` invite à réessayer ou à demander un conseiller ; la conversation reste utilisable.
+- Si le backend escalade alors que Rasa ne l'a pas fait (tracker Rasa en mémoire, reparti de zéro après un redémarrage), la réponse de Rasa est remplacée par le message d'escalade : le texte suit toujours l'état de la conversation.
 - À l'ouverture d'une conversation, le backend envoie `/greet` pour afficher l'accueil et les thèmes.
 
 ## 3. Choix d'architecture
@@ -104,3 +107,4 @@ sequenceDiagram
 - **Bus d'événements interne.** Les services publient des événements et ne connaissent pas leurs consommateurs. Le journal, la machine à états, l'affectation et la diffusion WebSocket sont des abonnés indépendants (pattern Observer).
 - **WebSocket pour le temps réel.** Le serveur pousse les événements vers des *salles* (une par conversation, une par rôle). Aucun rechargement de page n'est nécessaire.
 - **Authentification par JWT.** Le jeton porte l'identifiant et le rôle. Il est vérifié sur chaque route REST et à la connexion WebSocket.
+- **Suivi de commande par le bot.** Le backend joint à chaque message du client un jeton de 2 minutes, de portée `orders:read`, dans les métadonnées envoyées à Rasa. Les actions appellent `GET /api/orders/{id}` avec lui : elles ne voient que les commandes de ce client, et ce jeton est refusé par toutes les autres routes.

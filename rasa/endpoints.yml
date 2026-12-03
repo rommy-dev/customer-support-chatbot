@@ -3,7 +3,7 @@
 
 # Serveur d'actions personnalisées (rasa run actions, port 5055) :
 # FAQ JSON, fallback, escalade, suivi de commande.
-# Avec Docker Compose (tâche 3.6), l'hôte devient le nom du service : http://actions:5055/webhook
+# Avec Docker Compose, endpoints.docker.yml remplace ce fichier (hôte http://actions:5055/webhook).
 action_endpoint:
   url: "http://localhost:5055/webhook"
 

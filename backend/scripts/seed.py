@@ -4,6 +4,11 @@ Lancement depuis backend/ (après `uv run alembic upgrade head`) :
 
     uv run python -m scripts.seed
 
+Option `--if-empty` : ne fait rien si la base contient déjà des conversations (écrites
+au dernier commit du seed : un seed interrompu est donc relancé). C'est ce
+que lance le conteneur Docker du backend à chaque démarrage, pour remplir la base au
+premier lancement sans effacer les données des lancements suivants.
+
 Attention : le script VIDE les tables avant de les remplir. Il peut donc être relancé
 autant de fois que nécessaire pour revenir à un état de démo propre. Chaque table reçoit
 au moins 10 enregistrements (exigence du cahier des charges).
@@ -12,13 +17,12 @@ au moins 10 enregistrements (exigence du cahier des charges).
 import sys
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import timedelta
 from decimal import Decimal
 
 from sqlalchemy import delete, func, inspect, select
 from sqlalchemy.orm import Session
 
-from app.core.database import Base, SessionLocal, engine, now
+from app.core.database import Base, SessionLocal, engine
 from app.models import (
     Conversation,
     ConversationEvent,
@@ -31,6 +35,7 @@ from app.models import (
 )
 from app.services.user_service import create_user
 from scripts.demo_conversations import build_demo_conversations
+from scripts.timeline import ago
 
 # Mots de passe des comptes de démo (fictifs, repris dans le README).
 DEMO_PASSWORDS: dict[UserRole, str] = {
@@ -45,15 +50,16 @@ class DemoUser:
     name: str
     email: str
     role: UserRole
-    days_ago: int  # ancienneté du compte, pour des dates de création réalistes
+    days_ago: float  # ancienneté du compte, en jours de démo (voir scripts/timeline.py)
     is_available: bool = False
     is_active: bool = True
 
 
 # Adresses fictives : aucun email n'est jamais envoyé par l'application.
 DEMO_USERS: tuple[DemoUser, ...] = (
-    # Administrateur
-    DemoUser("Ny Aina Rommy", "admin@tsenako.mg", UserRole.ADMIN, 60),
+    # Administrateurs
+    DemoUser("Ny Aina Rommy", "admin-rom@tsenako.mg", UserRole.ADMIN, 60),
+    DemoUser("Suzanno", "admin-suz@tsenako.mg", UserRole.ADMIN, 59),
     # Agents : 3 disponibles, 1 indisponible (pour montrer l'affectation RM2)
     DemoUser("Fanja Rakotomalala", "fanja@tsenako.mg", UserRole.AGENT, 45, True),
     DemoUser("Tiana Randria", "tiana@tsenako.mg", UserRole.AGENT, 40, True),
@@ -64,13 +70,13 @@ DEMO_USERS: tuple[DemoUser, ...] = (
     DemoUser("Nirina Rabe", "nirina.rabe@exemple.mg", UserRole.CLIENT, 25),
     DemoUser("Haja Ranaivo", "haja.ranaivo@exemple.mg", UserRole.CLIENT, 21),
     DemoUser("Soa Rasoanaivo", "soa.rasoanaivo@exemple.mg", UserRole.CLIENT, 14),
-    DemoUser("Lova Andriamanana", "lova.andriamanana@exemple.mg", UserRole.CLIENT, 9),
-    DemoUser("Toky Ravelo", "toky.ravelo@exemple.mg", UserRole.CLIENT, 3),
+    DemoUser("Lova Andriamanana", "lova.andriamanana@exemple.mg", UserRole.CLIENT, 24),
+    DemoUser("Toky Ravelo", "toky.ravelo@exemple.mg", UserRole.CLIENT, 26),
     DemoUser(
         "Miora Rajaonarison",
         "miora.rajaonarison@exemple.mg",
         UserRole.CLIENT,
-        25,
+        35,
         is_active=False,
     ),
 )
@@ -82,8 +88,8 @@ class DemoOrder:
     client: str  # début de l'email du client
     status: OrderStatus
     amount: int  # en ariary
-    days_ago: int
-    delivered_days_ago: int | None = None
+    days_ago: float
+    delivered_days_ago: float | None = None
 
 
 DEMO_ORDERS: tuple[DemoOrder, ...] = (
@@ -91,17 +97,19 @@ DEMO_ORDERS: tuple[DemoOrder, ...] = (
     DemoOrder("CMD-10004", "haja", OrderStatus.LIVREE, 35_000, 10, 7),
     DemoOrder("CMD-10007", "rova", OrderStatus.EXPEDIEE, 152_000, 3),
     DemoOrder("CMD-10009", "miora", OrderStatus.LIVREE, 64_500, 30, 20),
-    DemoOrder("CMD-10011", "nirina", OrderStatus.LIVREE, 45_000, 11, 8),
-    DemoOrder("CMD-10015", "soa", OrderStatus.LIVREE, 27_900, 4, 1),
+    DemoOrder("CMD-10011", "nirina", OrderStatus.LIVREE, 45_000, 11, 9),
+    DemoOrder("CMD-10015", "soa", OrderStatus.LIVREE, 27_900, 4, 0.5),
     DemoOrder("CMD-10019", "nirina", OrderStatus.EN_PREPARATION, 210_000, 1),
     DemoOrder("CMD-10023", "haja", OrderStatus.EXPEDIEE, 18_500, 4),
     DemoOrder("CMD-10027", "soa", OrderStatus.ANNULEE, 99_000, 13),
     DemoOrder("CMD-10031", "lova", OrderStatus.LIVREE, 74_000, 17, 14),
     DemoOrder("CMD-10036", "lova", OrderStatus.EXPEDIEE, 129_000, 8),
-    DemoOrder("CMD-10040", "toky", OrderStatus.EN_PREPARATION, 12_000, 0),
+    DemoOrder("CMD-10040", "toky", OrderStatus.EN_PREPARATION, 12_000, 0.3),
     DemoOrder("CMD-10042", "toky", OrderStatus.LIVREE, 56_000, 22, 18),
-    DemoOrder("CMD-10045", "rova", OrderStatus.EN_PREPARATION, 8_500, 0),
+    DemoOrder("CMD-10045", "rova", OrderStatus.EN_PREPARATION, 8_500, 0.4),
     DemoOrder("CMD-10048", "haja", OrderStatus.ANNULEE, 345_000, 6),
+    # Commande de l'exemple de la landing page (« où en est ma commande » → CMD-10234).
+    DemoOrder("CMD-10234", "rova", OrderStatus.EXPEDIEE, 95_000, 2),
 )
 
 # Ordre de suppression : les tables enfants d'abord (clés étrangères).
@@ -132,7 +140,7 @@ def seed_users(db: Session) -> list[User]:
             role=demo.role,
             is_available=demo.is_available,
         )
-        user.created_at = now() - timedelta(days=demo.days_ago)
+        user.created_at = ago(demo.days_ago)
         user.is_active = demo.is_active
         users.append(user)
     db.commit()
@@ -152,9 +160,9 @@ def seed_orders(db: Session, find: Callable[[str], User]) -> list[Order]:
             client_id=find(demo.client).id,
             status=demo.status,
             amount=Decimal(demo.amount),
-            ordered_at=now() - timedelta(days=demo.days_ago, hours=3),
+            ordered_at=ago(demo.days_ago),
             delivered_at=(
-                now() - timedelta(days=demo.delivered_days_ago)
+                ago(demo.delivered_days_ago)
                 if demo.delivered_days_ago is not None
                 else None
             ),
@@ -212,6 +220,11 @@ def main() -> None:
             "lancez d'abord `uv run alembic upgrade head`."
         )
     with SessionLocal() as db:
+        if "--if-empty" in sys.argv[1:] and db.scalar(
+            select(func.count(Conversation.id))
+        ):
+            print("Base déjà remplie : seed ignoré (--if-empty).")
+            return
         result = seed(db)
         _print_summary(db, result)
 

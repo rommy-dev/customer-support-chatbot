@@ -372,7 +372,8 @@ La conversation est l'écran entier, posée sur la scène encre comme une messag
   - « Nouvelle conversation » :
     - si l'assistant répond, une confirmation (AlertDialog) termine la conversation en cours puis en ouvre une ;
     - avec un conseiller, ou dans une conversation tout juste ouverte, l'entrée est désactivée avec une ligne d'explication ;
-  - « Historique », pour l'instant un encadré en pointillés « Bientôt disponible » ;
+  - « Mes commandes » : une ligne à filet par commande (numéro, statut, date et montant) avec un bouton `ink-outline` « Suivre » qui pose la question à l'assistant ; encadré en pointillés si aucune commande. Quand un conseiller est attendu ou présent, les boutons « Suivre » sont désactivés et une ligne en caption explique « Un conseiller s'occupe de vous : donnez-lui directement le numéro de commande. » ;
+  - « Historique » : toutes les conversations, la conversation en cours comprise (pastille `success`), titrées par la première question écrite, avec état et date ; celle à l'écran est surlignée. Une ancienne s'ouvre en lecture seule (`/client/conversations/:id`) : bandeau « Ancienne conversation » avec retour, pas de compositeur ni de réponses rapides, et une ligne « Lecture seule » avec « Revenir à l'assistant » ;
   - tout en bas : le menu du compte (avatar à initiales, nom et rôle). Un clic ouvre vers le haut un `Popover` de la largeur de l'entrée : « Profil » (désactivé, « Bientôt »), « Accueil » (page publique) et « Déconnexion ».
 - **Terminer :** tant que seul l'assistant répond, un bouton `ink-outline` « Terminer » (icône seule sous 640px) se place dans le bandeau. Après confirmation, la conversation passe à « Conversation terminée », puis le panneau de notation apparaît. Il disparaît dès qu'un conseiller est en jeu : c'est lui qui clôture.
 - **Bandeau « qui répond » :** pleine largeur, sous la navbar : avatar rond de 40px, nom en 600, sous-titre `ink-muted`, pilule « En direct » / « Reconnexion… » à droite. Sous 640px, la pilule disparaît : un point de 12px cerclé d'encre, en bas à droite de l'avatar, la remplace (le libellé reste lu par les lecteurs d'écran). Quatre personnes :
@@ -411,6 +412,17 @@ Même scène que le client, vue de l'autre côté du comptoir : pas de tableau d
   - Le bouton citron « Prendre en charge » est le seul citron de l'espace.
 - **Clôturer :** un bouton `ink-outline` dans le bandeau (icône seule sur mobile), avec confirmation.
 - **Affectation automatique :** quand une escalade est affectée au conseiller (RM2), un toast « Une conversation vous a été affectée » propose « Ouvrir ».
+
+### Espace administrateur : supervision (`/admin`)
+Même scène que les espaces client et agent, avec la même sidebar.
+- **Menu :** sidebar fixe de 16rem (logotype et « Administration », liens « Tableau de bord », « Journal » et « Utilisateurs », menu du compte en bas). Sur mobile, un bandeau « Administration » ouvre le même menu dans un drawer droit.
+- **Contenu :** défile seul ; le journal tient dans une colonne de 56rem, le tableau de bord et les comptes prennent toute la largeur. Listes en `ink-raised` à filet `ink-border`, sans ombre ; survol à 8 % de lumière.
+- **Tableau de bord (`/admin`) :** pleine largeur, grille de 12 colonnes dès 1280px, panneaux `ink-raised` à filet `ink-border` (rayon 14.4px). De haut en bas : « En ce moment » (en grand, les clients en file sans conseiller affecté ; dessous : file, affectés sans réponse, en échange, avec l'assistant, conseillers disponibles, attente moyenne) à côté de l'activité (trois courbes, période 7 ou 30 jours) ; clients, agents, administrateurs, commandes ; équipe, résolution par l'assistant et satisfaction ; intentions, motifs d'escalade, états.
+- **Graphiques (Recharts) :** une série par graphique, teinte unique `chart-line` (bleu doux, hue 260, réservé aux graphiques), effectifs écrits, infobulle au survol. Jamais le citron d'action.
+- **Camembert (motifs d'escalade) :** seul graphique multicolore. Bleu `chart-cat-1` (demande un conseiller), or `chart-cat-2` (réclamation), vert `chart-cat-3` (assistant sans réponse), parts séparées par 2px, légende toujours visible avec effectif et pourcentage.
+- **Utilisateurs (pleine largeur) :** « Data Table » shadcn (nom, email, rôle, date de création, disponibilité, compte, action sur le compte), 10 comptes par page ; au-dessus, recherche par email (différée de 300 ms), filtre par rôle et heure de la dernière actualisation (toutes les 15 s). Bouton `inverse` « Nouveau compte » qui ouvre un `Dialog` shadcn (pastille d'icône, titre centré, formulaire, pied « Annuler » / « Créer le compte ») ; la désactivation se confirme. Deux actions distinctes et nommées en entier : « Rendre disponible / indisponible » (conseillers, bouton `ink-outline` dans la colonne disponibilité) et « Désactiver / Réactiver le compte » (colonne d'action, `destructive` / `inverse`) ; quand la désactivation est interdite, le bouton est grisé et la raison écrite dessous.
+- **Filtres :** `DropdownMenu` shadcn (bouton `ink-outline`, choix coché), jamais le `select` natif.
+- **Clôture depuis le journal :** dans le détail d'une conversation avec l'assistant ou un conseiller, un bouton `ink-outline` « Clôturer » à droite du titre ouvre la même confirmation (`AlertDialog`) que côté client ; toast de succès ou d'erreur.
 
 ### Mouvement
 - **Courbe unique :** `ease-out-expo` (cubic-bezier(0.16, 1, 0.3, 1)).

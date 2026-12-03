@@ -33,8 +33,8 @@ export function ClosingSection() {
               {user ? "Votre espace vous attend." : "Un compte, et l'assistant garde le fil."}
             </h2>
             <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
-              Avec votre compte client, vous discutez avec l'assistant et retrouvez votre conversation en cours
-              quand vous revenez.
+              Avec votre compte client, vous discutez avec l'assistant et les conseillers, suivez vos commandes
+              et retrouvez l'historique de vos conversations.
             </p>
           </div>
           <div className="flex flex-col gap-3 sm:flex-row">

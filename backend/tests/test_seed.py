@@ -1,12 +1,14 @@
 """Tests du seed : ≥ 10 lignes par table, cohérence avec la machine à états et les règles RM1–RM5."""
 
 from collections import Counter
+from datetime import datetime
 
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.core.database import Base, now
 from app.domain.state_machine import ACTIVE_STATES, ConversationState, state_machine
 from app.events import EventType
 from app.models import (
@@ -16,11 +18,13 @@ from app.models import (
     EscalationReason,
     EscalationStatus,
     Message,
+    Order,
     User,
     UserRole,
 )
 from scripts.export_schema import build_schema
 from scripts.seed import DEMO_PASSWORDS, SeedResult, count_rows, seed
+from scripts.timeline import PROJECT_START
 
 S = ConversationState
 
@@ -48,11 +52,40 @@ def test_every_table_has_at_least_ten_rows(db: Session, seeded: SeedResult) -> N
 def test_users_cover_every_role(seeded: SeedResult) -> None:
     roles = Counter(user.role for user in seeded.users)
 
-    assert roles[UserRole.ADMIN] == 1
+    assert roles[UserRole.ADMIN] == 2
     assert roles[UserRole.AGENT] >= 2
     assert roles[UserRole.CLIENT] >= 5
     assert any(u.role is UserRole.AGENT and u.is_available for u in seeded.users)
     assert any(u.role is UserRole.AGENT and not u.is_available for u in seeded.users)
+
+
+def test_dates_stay_between_project_start_and_now(
+    db: Session, seeded: SeedResult
+) -> None:
+    dates = []
+    for table in Base.metadata.sorted_tables:
+        for row in db.execute(select(table)).mappings():
+            dates += [value for value in row.values() if isinstance(value, datetime)]
+
+    assert dates
+    assert min(dates) >= PROJECT_START
+    assert max(dates) <= now()
+
+
+def test_accounts_and_orders_precede_what_they_lead_to(
+    db: Session, seeded: SeedResult
+) -> None:
+    for order in db.scalars(select(Order)):
+        client_account = db.get(User, order.client_id)
+        assert client_account.created_at <= order.ordered_at, order.id
+        if order.delivered_at:
+            assert order.ordered_at < order.delivered_at, order.id
+    for conversation in seeded.conversations:
+        client_account = db.get(User, conversation.client_id)
+        assert client_account.created_at <= conversation.started_at, conversation.id
+        if conversation.agent_id:
+            agent = db.get(User, conversation.agent_id)
+            assert agent.created_at <= conversation.started_at, conversation.id
 
 
 def test_seed_can_be_run_twice(db: Session) -> None:

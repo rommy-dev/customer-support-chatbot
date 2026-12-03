@@ -1,0 +1,75 @@
+# Lancement complet du projet : docker compose up --build
+# Interface : http://localhost:5173, ou http://<IP de la machine>:5173 depuis un autre
+# appareil du réseau local. nginx (service frontend) transmet /api et /ws au backend.
+#
+# Seul le port 5173 est ouvert au réseau. Rasa (API sans jeton), le serveur d'actions et
+# le backend ne sont publiés que sur 127.0.0.1 : accessibles depuis cette machine
+# (Swagger sur http://localhost:8000/docs), pas depuis le Wi-Fi.
+
+
+services:
+  rasa:
+    build:
+      context: ./rasa
+      dockerfile: Dockerfile
+    ports:
+      - "127.0.0.1:5005:5005"
+    depends_on:
+      - actions
+    restart: unless-stopped
+
+  actions:
+    build:
+      context: ./rasa
+      dockerfile: Dockerfile.actions
+    environment:
+      BACKEND_URL: http://backend:8000
+      FAQ_PATH: /app/knowledge_base/faq.json
+    volumes:
+      - ./knowledge_base:/app/knowledge_base:ro
+    ports:
+      - "127.0.0.1:5055:5055"
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./backend
+    environment:
+      DATABASE_URL: sqlite:///backend/db/chatbot.sqlite
+      RASA_URL: http://rasa:5005
+      RASA_TIMEOUT_SECONDS: ${RASA_TIMEOUT_SECONDS:-10}
+      # Le navigateur passe par le proxy nginx (même origine) : CORS ne sert qu'au
+      # frontend de développement (npm run dev) branché sur ce backend.
+      CORS_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
+      FALLBACK_THRESHOLD: ${FALLBACK_THRESHOLD:-0.4}
+      SESSION_TIMEOUT_MINUTES: ${SESSION_TIMEOUT_MINUTES:-15}
+      JWT_SECRET: ${JWT_SECRET:-change-me}
+      JWT_ALGORITHM: ${JWT_ALGORITHM:-HS256}
+      JWT_EXPIRE_MINUTES: ${JWT_EXPIRE_MINUTES:-480}
+      TIMEZONE: ${TIMEZONE:-Indian/Antananarivo}
+    volumes:
+      # Base SQLite persistante : migrations et seed au premier démarrage seulement.
+      - backend-db:/app/backend/db
+      # Les conversations de démo du seed reprennent les réponses de la FAQ.
+      - ./knowledge_base:/app/knowledge_base:ro
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      - rasa
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        # Chemins relatifs, servis par le proxy nginx : valables quel que soit l'hôte.
+        VITE_API_URL: /api
+        VITE_WS_URL: /ws
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  backend-db:

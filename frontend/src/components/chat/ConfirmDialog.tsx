@@ -20,8 +20,8 @@ interface ConfirmDialogProps {
 }
 
 /**
- * Confirmation avant une action qui termine la conversation (shadcn AlertDialog).
- * Rendu dans un portail, hors de l'espace client : la classe `dark` lui redonne le thème sombre.
+ * Confirmation avant une action sensible : fin de conversation, déconnexion… (shadcn AlertDialog).
+ * Rendu dans un portail, hors des espaces connectés : la classe `dark` lui redonne le thème sombre.
  */
 export function ConfirmDialog({
   open,

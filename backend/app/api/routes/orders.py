@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter, Query
 
-from app.api.deps import CurrentUser, DbSession
+from app.api.deps import CurrentUser, DbSession, OrderReader
 from app.models import Order
 from app.schemas.order import OrderRead
 from app.services import order_service
@@ -22,5 +22,5 @@ def list_orders(
 
 
 @router.get("/{order_id}", response_model=OrderRead)
-def get_order(order_id: str, db: DbSession, user: CurrentUser) -> Order:
+def get_order(order_id: str, db: DbSession, user: OrderReader) -> Order:
     return order_service.get_order_for_user(db, order_id, user)

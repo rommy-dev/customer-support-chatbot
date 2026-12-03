@@ -31,6 +31,7 @@
     --color-chart-3: var(--chart-3);
     --color-chart-2: var(--chart-2);
     --color-chart-1: var(--chart-1);
+    --color-chart-line: var(--chart-line);
     --color-ring: var(--ring);
     --color-input: var(--input);
     --color-border: var(--border);
@@ -99,6 +100,12 @@
     --chart-3: oklch(0.46 0.012 260);
     --chart-4: oklch(0.52 0.13 152);
     --chart-5: oklch(0.78 0.01 260);
+    /* Série unique des graphiques du tableau de bord (jamais ailleurs). */
+    --chart-line: oklch(0.55 0.13 260);
+    /* Parts d'un camembert : bleu, or et vert de la charte, validés daltonisme sur ink-raised. */
+    --chart-cat-1: #4d84df;
+    --chart-cat-2: #ab9104;
+    --chart-cat-3: #008760;
     --radius: 0.5rem;
     --sidebar: oklch(0.985 0.002 260);
     --sidebar-foreground: oklch(0.16 0.012 260);
@@ -137,6 +144,7 @@
     --chart-3: oklch(0.74 0.012 260);
     --chart-4: oklch(0.72 0.15 152);
     --chart-5: oklch(0.4 0.012 260);
+    --chart-line: oklch(0.8 0.09 260);
     --sidebar: oklch(0.18 0.013 262);
     --sidebar-foreground: oklch(0.97 0.003 260);
     --sidebar-primary: oklch(0.905 0.175 101);

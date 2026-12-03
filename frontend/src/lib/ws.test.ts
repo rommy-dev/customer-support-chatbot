@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
-import { RealtimeClient, retryDelay } from "@/lib/ws"
+import { RealtimeClient, resolveWsUrl, retryDelay } from "@/lib/ws"
 
 /** Faux WebSocket : le test déclenche lui-même ouverture, messages et fermeture. */
 class FakeSocket {
@@ -132,5 +132,25 @@ describe("RealtimeClient", () => {
 describe("retryDelay", () => {
   it("double à chaque tentative et plafonne à 15 s", () => {
     expect([0, 1, 2, 3, 4, 10].map(retryDelay)).toEqual([1000, 2000, 4000, 8000, 15000, 15000])
+  })
+})
+
+describe("resolveWsUrl", () => {
+  const http = { protocol: "http:", host: "192.168.1.20:5173" }
+
+  it("garde une adresse absolue telle quelle", () => {
+    expect(resolveWsUrl("ws://localhost:8000/ws", http)).toBe("ws://localhost:8000/ws")
+  })
+
+  it("complète un chemin avec l'hôte de la page", () => {
+    expect(resolveWsUrl("/ws", http)).toBe("ws://192.168.1.20:5173/ws")
+  })
+
+  it("passe en wss quand la page est en https", () => {
+    expect(resolveWsUrl("/ws", { protocol: "https:", host: "demo.test" })).toBe("wss://demo.test/ws")
+  })
+
+  it("prend l'adresse locale par défaut sans variable", () => {
+    expect(resolveWsUrl(undefined, http)).toBe("ws://localhost:8000/ws")
   })
 })

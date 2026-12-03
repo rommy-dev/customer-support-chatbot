@@ -2,7 +2,7 @@
 
 **Projet 8 – Chatbot d'assistance client événementiel**
 
-Première version, qui servira de base à `rasa/data/nlu.yml` et `rasa/domain.yml` (tâches 1.8 à 1.11). Langue : **français**. Objectif : **10 à 15 exemples d'entraînement** par intention (au moins 30 pour `ask_faq`, qui couvre 6 thèmes).
+Catalogue de référence de `rasa/data/nlu.yml` et `rasa/domain.yml`. Langue : **français**. Objectif : **10 à 15 exemples d'entraînement** par intention (au moins 30 pour `ask_faq`, qui couvre 6 thèmes). Après la mesure de la tâche 3.5, les intentions faibles ont été portées à 24-35 exemples (voir `docs/tests/test-rasa.md`).
 
 ## 1. Intentions
 
@@ -19,7 +19,7 @@ Première version, qui servira de base à `rasa/data/nlu.yml` et `rasa/domain.ym
 | `request_human` | parler à un conseiller | « Je veux parler à un humain », « Passez-moi un conseiller », « Un agent svp » | — | `action_escalate` | `escalation.requested` |
 | `complain` | exprimer un mécontentement | « C'est inadmissible », « Mon colis est arrivé cassé », « Je suis très déçu du service » | — | `utter_sorry` + `action_escalate` | `escalation.requested` |
 | `out_of_scope` | parler d'autre chose | « Quel temps fait-il ? », « Raconte-moi une blague », « Qui a gagné le match ? » | — | `utter_out_of_scope` | — |
-| `nlu_fallback` | *(intention système)* message non compris, confiance < 0,4 | « hmm », « azerty », phrases ambiguës | — | `action_handle_fallback` | `nlu.low_confidence` |
+| `nlu_fallback` | *(intention système)* message non compris : confiance < 0,4, deux intentions trop proches (écart < 0,1), ou aucun mot connu | « hmm », « azerty », phrases ambiguës | — | `action_handle_fallback` | `nlu.low_confidence` |
 
 Pour toutes les intentions sauf `nlu_fallback`, le backend publie `nlu.understood` après la réponse de Rasa (voir [evenements.md](evenements.md)).
 
@@ -47,14 +47,17 @@ Les 6 valeurs de `faq_topic` correspondent aux 6 thèmes du [domaine métier](do
 
 | Nom | Type | Rôle |
 |---|---|---|
-| `utter_greet` | réponse | Accueil + boutons des 6 thèmes |
+| `utter_greet` | réponse | Accueil + boutons des 6 thèmes. Le bouton « Commande » y lance directement le suivi (`/ask_order_status`), la demande la plus fréquente ; dans la liste de thèmes qu'`action_answer_faq` propose quand elle ne trouve rien, « Commande » affiche les questions FAQ du thème (modifier, annuler, numéro…). |
 | `utter_goodbye` | réponse | Au revoir |
 | `utter_you_are_welcome` | réponse | Réponse à un remerciement |
-| `utter_ask_rephrase` | réponse | « Je n'ai pas bien compris, pouvez-vous reformuler ? » |
+| `utter_ask_rephrase` | réponse | « Je n'ai pas bien compris. Pouvez-vous reformuler votre question ? » |
 | `utter_ask_order_id` | réponse | Demande du numéro de commande (formulaire) |
-| `utter_escalated` | réponse | « Je vous mets en relation avec un conseiller. » |
+| `utter_escalated` | réponse | « Je vous mets en relation avec un conseiller. Il verra tout notre échange : vous n'aurez pas à vous répéter. » |
 | `utter_sorry` | réponse | Excuse en cas de réclamation |
 | `utter_out_of_scope` | réponse | Rappel du périmètre du service client |
+| `utter_order_status_cancelled` | réponse | Le client renonce au suivi de commande (`deny` pendant le formulaire) |
+| `utter_ask_how_can_help` | réponse | « Je vous écoute, quelle est votre question ? » (le client a une autre question) |
+| `utter_default` | réponse | Utilisée par `action_default_fallback` quand le dialogue hésite (`core_fallback_threshold`) |
 | `action_session_start` | action | Initialise les slots (pas de message : le backend envoie `/greet` à l'ouverture pour afficher l'accueil) |
 | `action_answer_faq` | action | Recherche par thème et mots-clés dans `faq.json` |
 | `action_handle_fallback` | action | Compte les `nlu_fallback` consécutifs dans le tracker ; 1re fois → `utter_ask_rephrase`, 2e → escalade (RM1) |
