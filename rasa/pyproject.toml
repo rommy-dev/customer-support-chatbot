@@ -1,6 +1,6 @@
 [project]
 name = "chatbot-rasa"
-version = "0.1.0"
+version = "1.0.0"
 requires-python = "==3.10.*"
 dependencies = [
     "rasa>=3.6,<3.7",
