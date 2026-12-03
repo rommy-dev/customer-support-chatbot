@@ -2,6 +2,8 @@
 
 Projet 8 du cours **Programmation Événementielle** (M1-EN 2026), Groupe 8.
 
+**Version 1.0.0** (tag `v1.0.0` sur `main`) : projet terminé.
+
 Tsenako est une boutique en ligne fictive (high-tech, électroménager, maison & déco, prix en Ariary) dont le service client passe d'abord par un assistant automatique :
 
 - l'assistant répond aux **questions fréquentes** à partir d'une **base de connaissances JSON** (`knowledge_base/faq.json`) ;

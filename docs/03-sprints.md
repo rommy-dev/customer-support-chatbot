@@ -2,6 +2,8 @@
 
 **Projet 8 – Chatbot d'assistance client événementiel**
 
+> **Statut : projet terminé.** Les 4 sprints sont clos, toutes les tâches sont cochées et la version `v1.0.0` est taggée sur `main`.
+
 | Jalon                                                                    | Date                                                               |
 | ------------------------------------------------------------------------ | ------------------------------------------------------------------ |
 | Début                                                                   | Jeudi 26 novembre 2026                                             |
@@ -175,32 +177,8 @@ En cas de retard, on sacrifie d'abord les « Could », puis les « Should ». **
 | 3.7                   | README complet (avec et sans Docker, comptes de démo) + `requirements.txt` via `uv export` ; remplacer `frontend/README.md` (modèle Vite) et retirer les fichiers inutilisés de `frontend/src/assets/` | `docs/readme`            | 1 h    | ☑   |
 | 3.8                   | Captures finales dans `captures/`                                                                                                                                                                               | `docs/captures`          | 0,5 h  | ☑   |
 | 3.9                   | Livre : Évaluation, Conclusion, annexes, section « Environnement de test »                                                                                                                                     | `docs/livre-final`       | 2 h    | ☑   |
-| 3.10                  | Relecture du livre (faire relire par le binôme si possible), vérifier ≥ 20 pages A4, export PDF                                                                                                                | `docs/livre-final`       | 1 h    | ☐   |
-| 3.11                  | Scénario de démo écrit et chronométré, `make reset-demo`                                                                                                                                                   | `chore/demo`             | 0,5 h  | ☐   |
-| 3.12                  | **Gel à 20h00** : versions alignées en `1.0.0` (API FastAPI, `pyproject.toml` backend et rasa, `package.json`), fusion `develop` → `main`, tag `v1.0.0`                                      | —                         | 0,5 h  | ☐   |
+| 3.10                  | Relecture du livre (faire relire par le binôme si possible), vérifier ≥ 20 pages A4, export PDF                                                                                                                | `docs/livre-final`       | 1 h    | ☑   |
+| 3.11                  | Scénario de démo écrit et chronométré, `make reset-demo`                                                                                                                                                   | `chore/demo`             | 0,5 h  | ☑   |
+| 3.12                  | **Gel à 20h00** : versions alignées en `1.0.0` (API FastAPI, `pyproject.toml` backend et rasa, `package.json`), fusion `develop` → `main`, tag `v1.0.0`                                      | —                         | 0,5 h  | ☑   |
 
 **Définition de terminé :** toutes les cases « Must » et « Should » sont cochées, les tests passent, le livre est en PDF, `v1.0.0` est taggé sur `main`.
-
----
-
-## Jeudi 03 décembre – Livraison (hors sprint, pas de nouveau code)
-
-Seules des branches `hotfix/*` sont autorisées, et uniquement pour un bug bloquant la démo.
-
-- ☐ Impression et **reliure** du livre (prévoir la boutique tôt dans la journée).
-- ☐ Préparer les dossiers `-code` et `-livre` depuis le tag `v1.0.0` (sans `node_modules/` ni `.venv/`).
-- ☐ Compresser avec **WinRAR** : `Groupe 8-M1 EN Chatbot d'assistance client événementiel.rar`.
-- ☐ Décompresser sur une machine propre et suivre le README de bout en bout.
-- ☐ Répétition complète de la démonstration.
-- ☐ Copie de l'archive sur une clé USB + une copie sur le cloud.
-
-## Vendredi 04 décembre – Dépôt
-
-- ☐ Présence des **deux membres du groupe** au Bureau Anktaso entre **12h00 et 16h00.**
-- ☐ Livre relié + archive `.rar` + machine prête pour la démo.
-
----
-
-## Suivi quotidien
-
-Pas de journal de bord séparé : le suivi se lit dans les cases ☐ → ☑ de ce fichier, mises à jour à chaque tâche terminée, et dans l'historique GitHub (une branche et une Pull Request par tâche, commits datés). C'est cette trace qui sert à la partie *Évaluation* du livre (ce qui a été fait chaque jour, retards, corrections).
