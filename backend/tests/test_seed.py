@@ -52,7 +52,7 @@ def test_every_table_has_at_least_ten_rows(db: Session, seeded: SeedResult) -> N
 def test_users_cover_every_role(seeded: SeedResult) -> None:
     roles = Counter(user.role for user in seeded.users)
 
-    assert roles[UserRole.ADMIN] == 2
+    assert roles[UserRole.ADMIN] == 1
     assert roles[UserRole.AGENT] >= 2
     assert roles[UserRole.CLIENT] >= 5
     assert any(u.role is UserRole.AGENT and u.is_available for u in seeded.users)

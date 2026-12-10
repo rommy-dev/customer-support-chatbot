@@ -1,44 +1,162 @@
-# Tsenako – Chatbot d'assistance client événementiel
+# Tsenako — Service client en temps réel avec assistant conversationnel
 
-Projet 8 du cours **Programmation Événementielle** (M1-EN 2026), Groupe 8.
+Application web complète pour le service client d'une boutique en ligne : un assistant répond aux questions courantes et suit les commandes, puis **passe la main à un conseiller humain** avec tout l'historique. Clients, agents et administrateurs sont synchronisés en direct.
 
-**Version 1.0.0** (tag `v1.0.0` sur `main`) : projet terminé.
+**Python · FastAPI · Rasa · React · TypeScript · WebSocket · Docker**
 
-Tsenako est une boutique en ligne fictive (high-tech, électroménager, maison & déco, prix en Ariary) dont le service client passe d'abord par un assistant automatique :
+![Page d'accueil de Tsenako](captures/01-accueil.jpg)
 
-- l'assistant répond aux **questions fréquentes** à partir d'une **base de connaissances JSON** (`knowledge_base/faq.json`) ;
-- il donne le **statut d'une commande** (numéro au format `CMD-12345`) ;
-- il **escalade vers un agent humain** sur demande, en cas de réclamation ou après deux incompréhensions ; l'agent disponible le moins chargé est affecté ;
-- chaque conversation suit une **machine à états** et chaque événement est inscrit au **journal des conversations**, consultable par les administrateurs ;
-- clients, agents et administrateurs reçoivent les mises à jour **en temps réel** (WebSocket).
+> Conçu et développé par **Ny Aina Rommy** ([@rommy-dev](https://github.com/rommy-dev)). Projet académique de Master 1 (Programmation événementielle, 2026), version 1.0.0. La boutique, ses clients et ses commandes sont fictifs.
 
-L'assistant est à domaine fermé (Rasa) : il classe chaque message dans une intention prévue et répond par un texte préparé, une entrée de la FAQ ou une action codée. Ce n'est pas une IA générative.
+## Sommaire
 
-Côté interface : page de **profil** en lecture seule pour les trois rôles, bouton pour afficher ou masquer les mots de passe, et **confirmation avant la déconnexion**.
+[En bref](#en-bref) · [Fonctionnalités](#fonctionnalités) · [Architecture](#architecture) · [Qualité](#qualité-et-limites) · [Lancer le projet](#lancer-le-projet) · [Documentation](#documentation)
 
----
+## En bref
+
+- **Trois espaces** protégés par rôle : client, conseiller, administrateur.
+- **Architecture événementielle** : un bus interne (publication / abonnement) alimente la machine à états, le journal, l'affectation des conseillers et le temps réel.
+- **Assistant à domaine fermé** (Rasa) : il reconnaît l'intention puis répond depuis une base de connaissances JSON (30 réponses) ou exécute une action. Ce n'est pas une IA générative.
+- **Escalade automatique** sur demande, en cas de réclamation ou après deux incompréhensions, vers le conseiller disponible le moins chargé.
+- **Traçabilité** : chaque événement d'une conversation est inscrit dans un journal consultable.
+
+## Fonctionnalités
+
+### Vitrine et authentification
+
+Catalogue de démonstration (sans panier ni paiement), inscription et connexion par jeton JWT, limitation des tentatives de connexion.
+
+<table>
+<tr>
+<td width="50%" valign="top"><img src="captures/02-catalogue.jpg" alt="Catalogue"><br><sub>Catalogue en Ariary, trois rayons</sub></td>
+<td width="50%" valign="top"><img src="captures/03-presentation-assistant.jpg" alt="Présentation de l'assistant"><br><sub>Ce que fait l'assistant, expliqué au visiteur</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="captures/04-connexion.jpg" alt="Connexion"><br><sub>Connexion commune aux trois rôles</sub></td>
+<td width="50%" valign="top"><img src="captures/05-inscription.jpg" alt="Inscription"><br><sub>Inscription client</sub></td>
+</tr>
+</table>
+
+### Espace client : l'assistant
+
+<table>
+<tr>
+<td width="50%" valign="top"><img src="captures/06-assistant-accueil.jpg" alt="Accueil de l'assistant"><br><sub>Réponses rapides, commandes et historique à portée de main</sub></td>
+<td width="50%" valign="top"><img src="captures/07-reponse-faq.jpg" alt="Réponse issue de la FAQ"><br><sub>Question fréquente répondue depuis la base de connaissances</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="captures/08-suivi-commande.jpg" alt="Suivi de commande"><br><sub>Suivi par numéro `CMD-12345`</sub></td>
+<td width="50%" valign="top"><img src="captures/09-reformulation.jpg" alt="Demande de reformulation"><br><sub>Message incompris : l'assistant demande de reformuler</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="captures/10-escalade-incomprehension.jpg" alt="Escalade après deux incompréhensions"><br><sub>Deuxième échec : transfert à un conseiller</sub></td>
+<td width="50%" valign="top"><img src="captures/11-attente-conseiller.jpg" alt="Attente d'un conseiller"><br><sub>Réclamation : mise en file quand aucun conseiller n'est disponible</sub></td>
+</tr>
+</table>
+
+### Espace client : après le transfert
+
+<table>
+<tr>
+<td width="50%" valign="top"><img src="captures/12-client-avec-conseiller.jpg" alt="Échange avec un conseiller"><br><sub>Le conseiller reprend l'échange, sans rien faire répéter</sub></td>
+<td width="50%" valign="top"><img src="captures/13-evaluation.jpg" alt="Évaluation"><br><sub>Note de satisfaction à la clôture</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="captures/14-historique.jpg" alt="Historique"><br><sub>Anciennes conversations en lecture seule</sub></td>
+<td width="50%" valign="top"><img src="captures/23-profil.jpg" alt="Profil"><br><sub>Profil, présent dans les trois espaces</sub></td>
+</tr>
+</table>
+
+### Espace conseiller
+
+Interrupteur de disponibilité, file d'attente en direct, conversations en cours et terminées.
+
+<table>
+<tr>
+<td width="50%" valign="top"><img src="captures/15-agent-file-attente.jpg" alt="File d'attente"><br><sub>La demande apparaît sans recharger la page</sub></td>
+<td width="50%" valign="top"><img src="captures/16-agent-conversation.jpg" alt="Conversation côté conseiller"><br><sub>Tout l'échange avec l'assistant est visible</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="captures/17-agent-cloture.jpg" alt="Confirmation de clôture"><br><sub>Clôture avec confirmation</sub></td>
+<td width="50%" valign="top"><img src="captures/24-deconnexion.jpg" alt="Confirmation de déconnexion"><br><sub>Déconnexion confirmée, dans tous les espaces</sub></td>
+</tr>
+</table>
+
+### Espace administrateur
+
+![Tableau de bord administrateur](captures/18-admin-tableau-de-bord.jpg)
+
+Activité, performance de l'équipe, part résolue par l'assistant, satisfaction, intentions et motifs d'escalade.
+
+<table>
+<tr>
+<td width="50%" valign="top"><img src="captures/19-admin-journal.jpg" alt="Journal des conversations"><br><sub>Journal filtrable par état</sub></td>
+<td width="50%" valign="top"><img src="captures/20-admin-chronologie.jpg" alt="Chronologie d'une conversation"><br><sub>Chaque événement, horodaté, avec son auteur</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="captures/21-admin-utilisateurs.jpg" alt="Gestion des utilisateurs"><br><sub>Comptes, disponibilité, activation</sub></td>
+<td width="50%" valign="top"><img src="captures/22-admin-nouveau-compte.jpg" alt="Création d'un compte"><br><sub>Création de conseillers et d'administrateurs</sub></td>
+</tr>
+</table>
+
+### Sur mobile
+
+![Accueil, conversation et menu sur mobile](captures/25-mobile.jpg)
 
 ## Architecture
 
-```
-Navigateur (React)  ──HTTP / WebSocket──▶  Backend FastAPI  ──HTTP──▶  Serveur Rasa  ──▶  Serveur d'actions
-   :5173                                      :8000                      :5005               :5055
-                                          SQLite (journal,                               FAQ JSON + suivi de
-                                          sessions, commandes)                           commande via l'API
+```mermaid
+flowchart LR
+    SPA["Frontend React"] -- "REST + JWT" --> API["Backend FastAPI"]
+    API <-- "WebSocket" --> SPA
+    API --> BUS(("Bus d'événements"))
+    BUS --> SM["Machine à états"]
+    BUS --> LOG["Journal"]
+    BUS --> ESC["Affectation"]
+    BUS --> PUSH["Diffusion temps réel"]
+    API --> DB[("SQLite")]
+    API -- "HTTP" --> RASA["Serveur Rasa"]
+    RASA --> ACT["Serveur d'actions"]
+    ACT --> FAQ[/"faq.json"/]
+    ACT -- "commandes" --> API
 ```
 
-| Application | Rôle | Technologies |
+| Dossier | Rôle | Technologies |
 |---|---|---|
-| `rasa/` | Compréhension (NLU), dialogues, actions personnalisées | Python 3.10, Rasa Open Source 3.6, Rasa SDK |
-| `backend/` | API, bus d'événements, machine à états, sessions, escalade, journal, WebSocket | Python 3.12, FastAPI, SQLAlchemy, Alembic, SQLite |
-| `frontend/` | Espaces client, agent et administrateur | React, TypeScript, Vite, Tailwind CSS, shadcn/ui, TanStack Query, Zustand |
-| `knowledge_base/` | Base de connaissances de la FAQ | JSON + schéma JSON |
+| `frontend/` | Interfaces des trois rôles | React, TypeScript, Vite, Tailwind CSS, shadcn/ui, TanStack Query, Zustand |
+| `backend/` | API, événements, états, sessions, escalade, journal | Python 3.12, FastAPI, SQLAlchemy, Alembic, SQLite |
+| `rasa/` | Compréhension, dialogues, actions | Python 3.10, Rasa Open Source 3.6 |
+| `knowledge_base/` | Base de connaissances | JSON + schéma JSON |
 
-Les deux projets Python sont séparés parce que Rasa 3.6 ne fonctionne qu'avec Python 3.10 et fige des dépendances incompatibles avec FastAPI et Pydantic v2.
+**Choix techniques**
 
----
+- Les transitions d'une conversation sont décrites dans une [table unique](backend/app/domain/state_machine.py) : toute transition non prévue est refusée.
+- Le navigateur ne parle jamais à Rasa : le backend reste le seul point d'entrée.
+- Rasa et le backend sont deux projets Python séparés, car Rasa 3.6 impose Python 3.10 et des dépendances incompatibles avec la pile FastAPI.
 
-## Démarrage rapide avec Docker (recommandé)
+Voir le [diagramme d'états](docs/conception/etats-conversation.md) et le [parcours d'un message](docs/conception/architecture.md).
+
+## Qualité et limites
+
+| Vérification | Résultat |
+|---|---|
+| Tests backend (Pytest) | 310 réussis |
+| Tests frontend (Vitest) | 76 réussis |
+| Tests des actions Rasa (Pytest) | 55 réussis |
+| Dialogues Rasa ([évaluation](docs/tests/test-rasa.md)) | 14 scénarios sur 14 |
+| Intentions, validation croisée en 5 plis | F1 de 0,65 à **0,80** après enrichissement des données |
+
+**Limites connues**
+
+- Le score des intentions est probablement un peu optimiste : une partie des exemples ajoutés se ressemblent, et aucun message de vrai client n'a été testé.
+- L'assistant ne comprend que le français et les sujets prévus.
+- SQLite et un bus d'événements en mémoire : l'application est pensée pour une seule instance.
+- Modifier ou annuler une commande reste hors de l'application.
+- Pas de démo en ligne : le projet se lance en local.
+
+## Lancer le projet
+
+### Démarrage rapide avec Docker (recommandé)
 
 **Prérequis :** Docker et Docker Compose (Docker Desktop sous Windows et macOS), environ 6 Go d'espace disque. Les images Rasa n'existent qu'en `linux/amd64` : sur un Mac Apple Silicon, Docker passe par l'émulation (plus lent).
 
@@ -62,7 +180,7 @@ Le fichier `.env` est facultatif avec Docker : s'il existe, `docker-compose.yml`
 
 Dans l'image Docker, nginx sert l'interface **et** transmet `/api` et `/ws` au backend : le navigateur ne parle qu'au port 5173. Les ports 8000, 5005 et 5055 ne sont ouverts que sur la machine elle-même (`127.0.0.1`).
 
-### Démo sur le réseau local (téléphones, autres PC)
+#### Démo sur le réseau local (téléphones, autres PC)
 
 1. **Générer un secret JWT** (la valeur `change-me` d'exemple est publique : sur un réseau partagé, n'importe qui pourrait fabriquer un jeton administrateur). Dans `.env` :
 
@@ -82,9 +200,9 @@ Les mots de passe des comptes de démo étant publiés ci-dessous, avant une dé
 
 ---
 
-## Installation sans Docker
+### Installation sans Docker
 
-### Prérequis
+#### Prérequis
 
 - [uv](https://docs.astral.sh/uv/) (installe lui-même Python 3.10 et 3.12 si besoin) ;
 - Node.js 20.19 ou plus récent et npm ;
@@ -92,7 +210,7 @@ Les mots de passe des comptes de démo étant publiés ci-dessous, avant une dé
 
 Les fichiers `rasa/requirements.txt` et `backend/requirements.txt` (générés par `uv export`) permettent aussi une installation avec `pip` dans deux environnements virtuels séparés (Python 3.10 pour Rasa, 3.12 pour le backend), mais uv reste la méthode de référence.
 
-### 1. Configuration
+#### 1. Configuration
 
 À la racine du dépôt :
 
@@ -102,7 +220,7 @@ cp .env.example .env
 
 Sous Windows (invite de commandes) : `copy .env.example .env`. Les valeurs par défaut conviennent pour un lancement local ; changer `JWT_SECRET` pour tout usage hors démonstration. La liste des variables et leur rôle sont décrits dans [`docs/02-structure-projet.md`](docs/02-structure-projet.md#variables-denvironnement).
 
-### 2. Rasa : entraînement et serveurs (2 terminaux)
+#### 2. Rasa : entraînement et serveurs (2 terminaux)
 
 ```bash
 cd rasa
@@ -120,7 +238,7 @@ uv run rasa run actions
 
 Le serveur Rasa écoute sur le port 5005, le serveur d'actions sur le port 5055. `rasa train` n'est à relancer qu'après une modification de `data/`, `domain.yml` ou `config.yml`.
 
-### 3. Backend : base de données et API
+#### 3. Backend : base de données et API
 
 ```bash
 cd backend
@@ -132,7 +250,7 @@ uv run uvicorn app.main:app --reload
 
 `scripts.seed` **vide les tables** puis les remplit avec les données de démo (au moins 10 enregistrements par table) : il sert aussi à revenir à un état de démo propre. La base est créée dans `backend/db/chatbot.sqlite` ; le script SQL de la base initiale est [`backend/db/schema.sql`](backend/db/schema.sql).
 
-### 4. Frontend
+#### 4. Frontend
 
 ```bash
 cd frontend
@@ -142,16 +260,13 @@ npm run dev
 
 Ouvrir **http://localhost:5173**.
 
----
-
-## Comptes de démo
+### Comptes de démo
 
 Créés par le seed. Les adresses sont fictives : l'application n'envoie aucun email.
 
 | Rôle | Email | Mot de passe | Remarque |
 |---|---|---|---|
-| Administrateur | `admin-rom@tsenako.mg` | `Admin2026!` | Ny Aina Rommy : journal, statistiques, utilisateurs |
-| Administrateur | `admin-suz@tsenako.mg` | `Admin2026!` | Suzanno : mêmes droits |
+| Administrateur | `admin-rom@tsenako.mg` | `Admin2026!` | Journal, statistiques, utilisateurs |
 | Agent | `fanja@tsenako.mg` | `Agent2026!` | Disponible |
 | Agent | `tiana@tsenako.mg` | `Agent2026!` | Disponible |
 | Agent | `voahirana@tsenako.mg` | `Agent2026!` | Disponible |
@@ -172,9 +287,7 @@ Les conversations de démo de Rova, Nirina et Toky, où seul l'assistant a répo
 
 Exemples de messages : « Quels sont les moyens de paiement ? », « Combien coûte la livraison ? », « Je veux suivre ma commande » puis un numéro de « Mes commandes », « Je veux parler à un conseiller ».
 
----
-
-## Ports et adresses
+### Ports et adresses
 
 | Service | Adresse |
 |---|---|
@@ -186,60 +299,18 @@ Exemples de messages : « Quels sont les moyens de paiement ? », « Combien co�
 
 Avec Docker, l'interface appelle l'API et le WebSocket par le proxy nginx (`http://localhost:5173/api`, `ws://localhost:5173/ws`) ; les ports 8000, 5005 et 5055 ne répondent que depuis la machine elle-même.
 
----
-
-## Tests
+### Tests
 
 ```bash
-# Backend : API, pipeline des messages, escalade, WebSocket, machine à états
 cd backend && uv run pytest
-
-# Actions Rasa (FAQ, suivi de commande, escalade, détection du charabia)
 cd rasa && uv run pytest
-
-# Modèle Rasa : dialogues et compréhension
 cd rasa && uv run rasa test core --stories tests/test_stories.yml
 cd rasa && uv run rasa test nlu --nlu data --cross-validation --folds 5
-
-# Frontend : tests, lint et build
 cd frontend && npm test && npm run lint && npm run build
 ```
 
-Les résultats commentés sont dans [`docs/tests/`](docs/tests/).
-
----
-
-## Structure du dépôt
-
-```
-customer-support-chatbot/
-├── docker-compose.yml   # rasa, actions, backend, frontend
-├── .env.example         # Variables d'environnement de référence
-├── knowledge_base/      # Base de connaissances JSON (FAQ) et son schéma
-├── rasa/                # NLU, dialogues, actions personnalisées (Python 3.10)
-├── backend/             # API FastAPI, événements, états, sessions, journal (Python 3.12)
-├── frontend/            # Interface web React
-├── captures/            # Captures d'écran de l'application
-└── docs/                # Conception (UML), planning, résultats de tests
-```
-
-L'arborescence détaillée, le modèle de données et les conventions sont dans [`docs/02-structure-projet.md`](docs/02-structure-projet.md).
-
-## Documentation
-
-| Document | Contenu |
-|---|---|
-| [`docs/conception/architecture.md`](docs/conception/architecture.md) | Composants et parcours d'un message |
-| [`docs/conception/evenements.md`](docs/conception/evenements.md) | Catalogue des événements (Rasa, bus interne, WebSocket) |
-| [`docs/conception/etats-conversation.md`](docs/conception/etats-conversation.md) | Machine à états d'une conversation |
-| [`docs/conception/intentions.md`](docs/conception/intentions.md) | Intentions, entités et slots de l'assistant |
-| [`docs/conception/domaine-metier.md`](docs/conception/domaine-metier.md) | Contexte, acteurs et règles métier |
-| [`docs/conception/cas-utilisation.md`](docs/conception/cas-utilisation.md), [`classes.md`](docs/conception/classes.md) | Diagrammes UML |
-| [`docs/03-sprints.md`](docs/03-sprints.md) | Planning et suivi des sprints |
-
----
-
-## Dépannage
+<details>
+<summary><b>Dépannage</b></summary>
 
 | Symptôme | Cause probable et solution |
 |---|---|
@@ -251,3 +322,22 @@ L'arborescence détaillée, le modèle de données et les conventions sont dans 
 | Un client voit une conversation déjà en cours | Comportement normal (reprise de session) : utiliser `soa.rasoanaivo@exemple.mg`, créer un compte, ou relancer le seed. |
 | Port déjà utilisé | Arrêter le processus qui occupe le port (5005, 5055, 8000 ou 5173), ou l'autre lancement (Docker ou local). |
 | Rasa refuse de s'installer | Rasa 3.6 exige Python 3.10 : `uv sync` le télécharge, sinon utiliser Docker. |
+
+</details>
+
+## Documentation
+
+| Document | Contenu |
+|---|---|
+| [Architecture](docs/conception/architecture.md) | Composants et parcours d'un message |
+| [Événements](docs/conception/evenements.md) | Catalogue des événements |
+| [Machine à états](docs/conception/etats-conversation.md) | Cycle de vie d'une conversation |
+| [Domaine métier](docs/conception/domaine-metier.md) | Acteurs et règles de gestion |
+| [Intentions](docs/conception/intentions.md) | Intentions, entités et slots |
+| [Cas d'utilisation](docs/conception/cas-utilisation.md), [classes](docs/conception/classes.md) | Diagrammes UML |
+| [Structure du projet](docs/02-structure-projet.md) | Arborescence, modèle de données, conventions |
+| [Tests](docs/tests/) | Résultats commentés |
+
+## Auteur
+
+**Ny Aina Rommy** — conception, développement et tests · [github.com/rommy-dev](https://github.com/rommy-dev)

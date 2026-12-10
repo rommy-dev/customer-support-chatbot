@@ -184,12 +184,12 @@ customer-support-chatbot/
 │   └── livre/
 │       └── livre.docx             # Source du livre (IMRED, Word) ; export PDF à la tâche 3.10
 │
-└── captures/                     # ★ Captures d'écran (livrable)
-    ├── 01-accueil.jpg
-    ├── 02-connexion.jpg
-    ├── 03-inscription.jpg
-    ├── 04-agent-conversation.jpg
-    └── 05-admin-tableau-de-bord.jpg
+└── captures/                     # ★ Captures d'écran (livrable), numérotées par espace
+    ├── 01 à 05  vitrine et authentification
+    ├── 06 à 14  espace client
+    ├── 15 à 17  espace conseiller
+    ├── 18 à 22  espace administrateur
+    └── 23 à 25  profil, déconnexion, mobile
 ```
 
 Les éléments marqués ★ répondent directement à une exigence explicite du cahier des charges. Les éléments « à venir » sont prévus aux tâches 3.9 à 3.11 de `03-sprints.md`.
