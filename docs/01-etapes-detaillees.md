@@ -418,7 +418,7 @@ Diagramme d'états et table des transitions de référence : [`docs/conception/e
 2. **`docker-compose.yml`** (fait) : services `rasa`, `actions`, `backend`, `frontend` ; volume nommé `backend-db` pour SQLite, `knowledge_base/` monté en lecture seule dans `actions` et `backend` ; `rasa/endpoints.docker.yml` pointe vers `http://actions:5055/webhook`.
 3. **README.md** (fait) : prérequis, installation **avec et sans Docker**, entraînement du modèle, seed, lancement, comptes de démo, ports, dépannage.
 4. **Documentation technique** (faite) : `docs/conception/` (architecture, événements, machine à états…), Swagger sur `/docs`, résultats de tests dans `docs/tests/`.
-5. **`captures/`** (fait) : les écrans clés du parcours (accueil, connexion, inscription, conversation côté agent, tableau de bord admin), de `01-accueil.jpg` à `05-admin-tableau-de-bord.jpg`.
+5. **`captures/`** (fait) : les écrans de toutes les fonctionnalités, de `01-accueil.jpg` à `25-mobile.jpg`.
 6. **Démo** (à venir, tâche 3.11) : scénario chronométré (5–10 min), comptes prêts, base réinitialisable (`make reset-demo`).
 
 ---
