@@ -59,7 +59,6 @@ class DemoUser:
 DEMO_USERS: tuple[DemoUser, ...] = (
     # Administrateurs
     DemoUser("Ny Aina Rommy", "admin-rom@tsenako.mg", UserRole.ADMIN, 60),
-    DemoUser("Suzanno", "admin-suz@tsenako.mg", UserRole.ADMIN, 59),
     # Agents : 3 disponibles, 1 indisponible (pour montrer l'affectation RM2)
     DemoUser("Fanja Rakotomalala", "fanja@tsenako.mg", UserRole.AGENT, 45, True),
     DemoUser("Tiana Randria", "tiana@tsenako.mg", UserRole.AGENT, 40, True),
