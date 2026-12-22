@@ -4,7 +4,7 @@ version = "1.0.0"
 requires-python = "==3.10.*"
 dependencies = [
     "rasa>=3.6,<3.7",
-    "setuptools<70",
+    "setuptools<85",
 ]
 
 [tool.pytest.ini_options]

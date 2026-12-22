@@ -14,7 +14,7 @@ aiofiles==25.1.0
     # via sanic
 aiogram==2.15
     # via rasa
-aiohttp==3.9.5
+aiohttp==3.14.4
     # via
     #   aiogram
     #   aiohttp-retry
@@ -94,7 +94,7 @@ cycler==0.12.1
     # via matplotlib
 dask==2022.10.2
     # via rasa
-dnspython==2.3.0
+dnspython==2.8.0
     # via
     #   pymongo
     #   rasa
@@ -184,7 +184,7 @@ jsonpickle==3.0.4
     # via rasa
 jsonschema==4.17.3
     # via rasa
-keras==2.12.0
+keras==3.12.4
     # via
     #   tensorflow
     #   tensorflow-cpu-aws
@@ -304,7 +304,7 @@ pyjwt==2.15.1
     #   webexteamssdk
 pykwalify==1.8.0
     # via rasa
-pymongo==4.3.3
+pymongo==4.18.3
     # via rasa
 pyparsing==3.3.3
     # via
@@ -379,12 +379,12 @@ ruamel-yaml-clib==0.2.15 ; platform_python_implementation == 'CPython'
     # via ruamel-yaml
 s3transfer==0.19.3
     # via boto3
-sanic==21.12.2
+sanic==24.12.1
     # via
     #   rasa
     #   rasa-sdk
     #   sanic-cors
-sanic-cors==2.0.1
+sanic-cors==2.2.0
     # via
     #   rasa
     #   rasa-sdk
@@ -406,7 +406,7 @@ sentry-sdk==1.14.0
     # via
     #   rasa
     #   structlog-sentry
-setuptools==69.5.1
+setuptools==84.1.0
     # via
     #   apscheduler
     #   chatbot-rasa
